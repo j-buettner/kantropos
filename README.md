@@ -1,7 +1,5 @@
 # Kantropos
 
----
-
 Monorepo with Webapp, API and LLM.
 
 ## Getting started 
