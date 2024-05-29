@@ -1,10 +1,10 @@
-import '@/app/globals.css'
+import '@/styles/globals.css'
 import type { Metadata } from 'next'
 import { ReactNode } from 'react'
-import { Inter as FontSans } from 'next/font/google'
+import { Inter } from 'next/font/google'
 import { cn } from '@/lib/utils'
 
-const fontSans = FontSans({
+const fontSans = Inter({
   subsets: ['latin'],
   variable: '--font-sans',
 })

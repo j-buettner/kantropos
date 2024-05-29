@@ -12,14 +12,22 @@ export default function Home() {
 
   async function sendQuestion() {
     const question = inputRef.current?.value ?? ''
-    const response = await fetch('http://localhost:8080/test', {
-      method: 'POST',
-      body: question
-    })
-    const answer = await response.text()
+    try {
+      const response = await fetch('http://localhost:8080/test', {
+        method: 'POST',
+        body: question
+      })
+      const answer = await response.text()
 
-    setQuestion(question)
-    setOutput(answer)
+      setQuestion(question)
+      setOutput(answer)
+    } catch(e: unknown) {
+      if(e instanceof Error) {
+        setOutput(`There was an error trying to send the question: ${e.message}`)
+        return
+      }
+      setOutput('There was an unknown error trying to the question')
+    }
   }
 
   return (
