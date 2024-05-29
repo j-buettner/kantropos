@@ -50,4 +50,4 @@ def process_query(name: str):
 
     # response = query_engine.query(f"What did the {name} do growing up?")
     response = query_engine.query(name)
-    return response
+    return response.response

@@ -14,15 +14,12 @@ export default function Home() {
     const question = inputRef.current?.value ?? ''
     const response = await fetch('http://localhost:8080/test', {
       method: 'POST',
-      body: JSON.stringify({
-        query: question,
-      }),
+      body: question
     })
-    const comments = await response.json()
-    const comment = comments[Math.floor(Math.random() * comments.length)]
+    const answer = await response.text()
 
     setQuestion(question)
-    setOutput(comment.body)
+    setOutput(answer)
   }
 
   return (
