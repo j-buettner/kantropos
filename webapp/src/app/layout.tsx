@@ -23,10 +23,11 @@ export default function RootLayout({
     <html lang='en'>
       <body
         className={cn(
-          'flex justify-center min-h-screen bg-background font-sans antialiased',
+          'flex flex-col gap-y-8 items-center min-h-screen bg-background font-sans antialiased',
           fontSans.variable,
         )}
       >
+        <header className='h-16 w-full flex items-center border-b border-border/40 px-8'><h1 className='text-xl font-semibold'>Kantropos</h1></header>
         {children}
       </body>
     </html>
