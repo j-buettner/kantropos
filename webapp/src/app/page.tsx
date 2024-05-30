@@ -1,49 +1,29 @@
 'use client'
 
-import { Button } from '@/components/ui/button'
-import { Send } from 'lucide-react'
-import { Input } from '@/components/ui/input'
-import { useRef, useState } from 'react'
+import { H2 } from '@/components/ui/Typography'
+import { History } from '@/components/History'
+import { useLLMQuery } from '@/hooks/useLLMQuery'
+import { Dialogue } from '@/components/Dialogue'
 
 export default function Home() {
-  const [question, setQuestion] = useState('')
-  const [output, setOutput] = useState<string>('')
-  const inputRef = useRef<HTMLInputElement>(null)
-
-  async function sendQuestion() {
-    const question = inputRef.current?.value ?? ''
-    try {
-      const response = await fetch('http://localhost:8080/query', {
-        method: 'POST',
-        body: question
-      })
-      const answer = await response.text()
-
-      setQuestion(question)
-      setOutput(answer)
-    } catch(e: unknown) {
-      if(e instanceof Error) {
-        setOutput(`There was an error trying to send the question: ${e.message}`)
-        return
-      }
-      setOutput('There was an unknown error trying to the question')
-    }
-  }
+  const { query, question, answer, loading } = useLLMQuery()
 
   return (
-    <main className='flex flex-col gap-y-2 w-full max-w-2xl'>
-      <div className='flex gap-x-2'>
-        <Input ref={inputRef} type='text' placeholder='Ask your question...' />
-        <Button onClick={sendQuestion} size='icon'>
-          <Send className='h-4 w-4' />
-        </Button>
+    <div className='w-full flex gap-x-8'>
+      <div className='basis-1/5 shrink-0'>
+        <History sendQuestion={query} />
       </div>
-      <div className='font-bold'>Question: {question}</div>
-      <div>
-        Output:
-        <br />
-        {output}
+      <main className='grow flex flex-col gap-y-8'>
+        <Dialogue
+          sendQuestion={query}
+          question={question}
+          answer={answer}
+          loading={loading}
+        />
+      </main>
+      <div className='basis-1/4 shrink-0'>
+        <H2 className='text-base font-bold'>Metainfo</H2>
       </div>
-    </main>
+    </div>
   )
 }
