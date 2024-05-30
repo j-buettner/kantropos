@@ -13,7 +13,7 @@ export default function Home() {
   async function sendQuestion() {
     const question = inputRef.current?.value ?? ''
     try {
-      const response = await fetch('http://localhost:8080/test', {
+      const response = await fetch('http://localhost:8080/query', {
         method: 'POST',
         body: question
       })

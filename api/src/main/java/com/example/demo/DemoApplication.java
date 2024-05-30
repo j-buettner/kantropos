@@ -17,21 +17,13 @@ public class DemoApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(DemoApplication.class, args);
 	}
-
-	@GetMapping("/hello")
-	public String hello(@RequestParam(value = "name", defaultValue = "World") String name) {
-		var fastApiUrl = "http://localhost:8000/hello/" + name;
-		
-		RestTemplate restTemplate = new RestTemplate();
-		return restTemplate.getForObject(fastApiUrl, String.class);
-	}
 	
-	@PostMapping("/test")
-	public ResponseEntity<String> test(@RequestBody String query) {
+	@PostMapping("/query")
+	public ResponseEntity<String> query(@RequestBody String content) {
 		String encodedQuery;
-    encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8);
+    	encodedQuery = URLEncoder.encode(content, StandardCharsets.UTF_8);
 
-    var fastApiUrl = "http://localhost:8000/hello/" + encodedQuery;
+    	var fastApiUrl = "http://localhost:8000/query/" + encodedQuery;
 
 		RestTemplate restTemplate = new RestTemplate();
 		var response = restTemplate.getForObject(fastApiUrl, String.class);
@@ -40,15 +32,5 @@ public class DemoApplication {
 		responseHeaders.set("Access-Control-Allow-Origin", "*");
 		
 		return ResponseEntity.ok().headers(responseHeaders).body(response);
-//		String fastApiUrl = "http://localhost:8000/test/";
-//
-//		HttpHeaders headers = new HttpHeaders();
-//		headers.setContentType(MediaType.APPLICATION_JSON);
-//
-//		HttpEntity<String> requestEntity = new HttpEntity<>(query, headers);
-//
-//		RestTemplate restTemplate = new RestTemplate();
-//		var response = restTemplate.postForObject(fastApiUrl, requestEntity, String.class);
-//		return ResponseEntity.ok(response);
 	}
 }
