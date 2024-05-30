@@ -12,6 +12,5 @@ app = FastAPI()
 
 @app.get("/query/{content}")
 def read_name(content: str):
-    # return {"message": f"Hello {name}!"}
     response = process_query(content)
     return response
