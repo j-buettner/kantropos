@@ -19,11 +19,11 @@ public class DemoApplication {
 	}
 	
 	@PostMapping("/query")
-	public ResponseEntity<String> test(@RequestBody String query) {
+	public ResponseEntity<String> query(@RequestBody String content) {
 		String encodedQuery;
-    encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8);
+    	encodedQuery = URLEncoder.encode(content, StandardCharsets.UTF_8);
 
-    var fastApiUrl = "http://localhost:8000/query/" + encodedQuery;
+    	var fastApiUrl = "http://localhost:8000/query/" + encodedQuery;
 
 		RestTemplate restTemplate = new RestTemplate();
 		var response = restTemplate.getForObject(fastApiUrl, String.class);
