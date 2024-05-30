@@ -13,7 +13,7 @@ export default function Home() {
   async function sendQuestion() {
     const question = inputRef.current?.value ?? ''
     try {
-      const response = await fetch('http://localhost:8080/test', {
+      const response = await fetch('http://localhost:8080/query', {
         method: 'POST',
         body: question
       })
@@ -33,7 +33,7 @@ export default function Home() {
   return (
     <main className='flex flex-col gap-y-2 w-full max-w-2xl p-4'>
       <div className='flex gap-x-2'>
-        <Input ref={inputRef} type='text' placeholder='Ask your questsion...' />
+        <Input ref={inputRef} type='text' placeholder='Ask your question...' />
         <Button onClick={sendQuestion} size='icon'>
           <Send className='h-4 w-4' />
         </Button>
