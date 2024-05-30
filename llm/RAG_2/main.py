@@ -10,15 +10,8 @@ class QueryRequest(BaseModel):
 app = FastAPI()
 
 
-@app.get("/hello/{name}")
-def read_name(name: str):
+@app.get("/query/{content}")
+def read_name(content: str):
     # return {"message": f"Hello {name}!"}
-    response = process_query(name)
-    return response
-
-
-@app.post("/test/")
-def test(query_data: QueryRequest):
-    # return query_data
-    response = process_query(query_data.query)
+    response = process_query(content)
     return response
