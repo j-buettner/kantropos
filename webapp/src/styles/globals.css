@@ -7,7 +7,7 @@
   with hex color: #006c66
 */
 @layer base {
-  :root  {
+  :root {
     --background: 177 10% 95%;
     --foreground: 177 5% 10%;
     --card: 177 10% 90%;
@@ -29,7 +29,7 @@
     --ring: 177 100% 21.2%;
     --radius: 0.3rem;
   }
-  .dark  {
+  :root[class~='dark'] {
     --background: 177 10% 10%;
     --foreground: 177 5% 90%;
     --card: 177 10% 10%;
