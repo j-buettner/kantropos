@@ -1,49 +1,85 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
-export interface LLMQuery {
-  query: (question: string) => Promise<void>
+interface DialogueEntry {
+  key: string
   question: string
-  answer: string
-  loading: boolean
+  answer: string | undefined
 }
 
-export function useLLMQuery() {
-  const [loading, setLoading] = useState(false)
-  const [answer, setAnswer] = useState<string>('')
-  const [question, setQuestion] = useState('')
+export interface LLMQuery {
+  sendQuestion: (question: string) => Promise<void>
+  dialogue: DialogueEntry[]
+  resetDialogue: () => Promise<void>
+}
 
-  async function sendQuestion(question: string) {
-    if (question === '') {
-      return
-    }
+export function useLLMQuery(): LLMQuery {
+  const [dialogue, setDialogue] = useState<DialogueEntry[]>([])
 
-    setQuestion(question)
+  useEffect(() => {
+    void resetDialogue()
+  },[])
 
-    try {
-      setLoading(true)
-      const response = await fetch('http://localhost:8080/query', {
-        method: 'POST',
-        body: question,
-      })
-      const answer = await response.text()
 
-      setLoading(false)
-      setAnswer(answer)
-    } catch (e: unknown) {
-      if (e instanceof Error) {
-        setAnswer(
-          `There was an error trying to send the question: ${e.message}`,
-        )
+  const setAnswerForQuestion = useCallback(
+    ({ question, answer }: Omit<DialogueEntry, 'key'>) => {
+      setDialogue((prevDialogue) =>
+        prevDialogue.map((entry) => {
+          if (entry.question === question) {
+            return {
+              ...entry,
+              answer,
+            }
+          }
+          return entry
+        }),
+      )
+    },
+    [],
+  )
+
+  const sendQuestion = useCallback(
+    async (question: string) => {
+      if (question === '') {
         return
       }
-      setAnswer('There was an unknown error trying to the question')
-    }
+
+      setDialogue((prevDialogue) => [
+        { key: Date.now().toString(), question, answer: undefined },
+        ...prevDialogue,
+      ])
+
+      try {
+        const response = await fetch('http://localhost:8080/query', {
+          method: 'POST',
+          body: question,
+        })
+        const answer = await response.text()
+        setAnswerForQuestion({ question, answer })
+      } catch (e: unknown) {
+        let answer = 'There was an unknown error trying to the question'
+        if (e instanceof Error) {
+          answer = `There was an error trying to send the question: ${e.message}`
+        }
+
+        setAnswerForQuestion({
+          question,
+          answer,
+        })
+      }
+    },
+    [setAnswerForQuestion],
+  )
+
+  async function resetDialogue() {
+    await fetch('http://localhost:8080/reset', {
+      method: 'post',
+    })
+    setDialogue([])
   }
 
   return {
-    query: sendQuestion,
-    question,
-    answer,
-    loading,
+    sendQuestion,
+    resetDialogue,
+    dialogue,
   }
 }

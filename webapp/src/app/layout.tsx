@@ -4,7 +4,6 @@ import { ReactNode } from 'react'
 import { Inter } from 'next/font/google'
 import { cn } from '@/lib/utils'
 import { ThemeProvider } from '@/components/ThemeProvider'
-import { ThemeToggle } from '@/components/ThemeToggle'
 
 const fontSans = Inter({
   subsets: ['latin'],
@@ -34,15 +33,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <header className='h-16 w-full flex justify-between items-center border-b border-border/40 px-8'>
-            <div>
-              <span className='text-xl font-semibold'>Kantropos</span>
-            </div>
-            <div>
-              <ThemeToggle />
-            </div>
-          </header>
-          <div className='px-8'>{children}</div>
+          {children}
         </ThemeProvider>
       </body>
     </html>
