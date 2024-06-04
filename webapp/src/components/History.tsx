@@ -28,4 +28,9 @@ const questions: string[] = [
   '"What did the author do growing up?"',
   '"What is the name of the author?"',
   '"Give me a summary of the article by Wunderling et al. and compare it with the article by Chalk et al."',
+  '"Please give me a list of my questions"',
+  '"Where did he study AI?"',
+  '"Please summarize your last answer in one sentence."',
+  '"Please summarize our dialog."',
+  '"What do you know?"'
 ]
