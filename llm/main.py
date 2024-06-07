@@ -1,22 +1,29 @@
-from fastapi import FastAPI
-from pydantic import BaseModel
-from src.chat import process_chat, reset_chat
+import http
 
-class QueryRequest(BaseModel):
-    query: str
+from fastapi import FastAPI, Request, Response
+from src.chat import process_chat, reset_chat
+import json
+
 
 app = FastAPI()
 
 
-@app.get("/query/{content}")
-def query(content: str):
-    # process dialog with chat history
-    response =process_chat(content)
+@app.post("/query", status_code=http.HTTPStatus.OK)
+async def query(request: Request, response: Response):
+    try:
+        body = await request.body()
+        result = process_chat(body.decode())
+        result_parsed = json.loads(result)
+        return result_parsed
+    except Exception as e:
+        response.status_code = http.HTTPStatus.INTERNAL_SERVER_ERROR
+        error_json = json.dumps({"error": str(e)})
+        return error_json
 
-    return response
 
-@app.post("/reset")
-def reset():
-    reset_chat()
-    # TODO: return proper response
-    return {"status": "ok"}
+@app.post("/reset", status_code=http.HTTPStatus.NO_CONTENT)
+def reset(response: Response):
+    try:
+        reset_chat()
+    except Exception as e:
+        response.status_code = http.HTTPStatus.INTERNAL_SERVER_ERROR

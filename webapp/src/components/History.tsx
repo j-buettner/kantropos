@@ -25,12 +25,17 @@ export function History(props: HistoryProps) {
 }
 
 const questions: string[] = [
-  '"What did the author do growing up?"',
-  '"What is the name of the author?"',
-  '"Give me a summary of the article by Wunderling et al. and compare it with the article by Chalk et al."',
-  '"Please give me a list of my questions"',
-  '"Where did he study AI?"',
-  '"Please summarize your last answer in one sentence."',
-  '"Please summarize our dialog."',
-  '"What do you know?"'
+  'How can you help me?',
+  'Please give me a list of my questions',
+  'Please summarize your last answer in one sentence.',
+  'Please summarize our dialog.',
+  'Please summarize the article by Yiqiang Zhong',
+  'Who are the authors of the publication with the title: Carbon emission from urban takeway delivery in China?',
+  'give a summary of this aricle',
+  'Summarize the  article by Matthis et al about the Carbon diioxide effects of Antarctic stratification.',
+  'What is the model used in this article?',
+  'what subject addressed in the article by Gupta et. al about the impact of the driver-pressure-state-impact-response framework.',
+  'what is highlighted in this article?',
+  'Summarize the article by David Klenert et al.with the title "Making Carbon Pricing Work for Citizens"',
+  'According to this article,  what have economic analyses recommended about carbon pricing',
 ]
