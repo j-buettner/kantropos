@@ -1,24 +1,50 @@
 import { useCallback, useEffect, useState } from 'react'
 
+interface Answer {
+  response: string
+  sourceNodes: string[]
+}
+
+interface Metadata {
+  paperAbstract?: string
+  title?: string
+  authors?: string[]
+  publicationYear?: number
+}
+
 interface DialogueEntry {
   key: string
   question: string
-  answer: string | undefined
+  answer: Answer | undefined
+}
+
+interface QueryReponse {
+  response: string
+  source_nodes: Array<{
+    node: {
+      metadata: {
+        filename: string
+      }
+    }
+  }>
 }
 
 export interface LLMQuery {
   sendQuestion: (question: string) => Promise<void>
   dialogue: DialogueEntry[]
   resetDialogue: () => Promise<void>
+  metadata?: Metadata
+  error?: string
 }
 
 export function useLLMQuery(): LLMQuery {
   const [dialogue, setDialogue] = useState<DialogueEntry[]>([])
+  const [metadata, setMetadata] = useState<Metadata | undefined>()
+  const [error, setError] = useState<string | undefined>(undefined)
 
   useEffect(() => {
     void resetDialogue()
-  },[])
-
+  }, [])
 
   const setAnswerForQuestion = useCallback(
     ({ question, answer }: Omit<DialogueEntry, 'key'>) => {
@@ -39,6 +65,8 @@ export function useLLMQuery(): LLMQuery {
 
   const sendQuestion = useCallback(
     async (question: string) => {
+      setError(undefined)
+      setMetadata(undefined)
       if (question === '') {
         return
       }
@@ -49,37 +77,59 @@ export function useLLMQuery(): LLMQuery {
       ])
 
       try {
-        const response = await fetch('http://localhost:8080/query', {
+        const queryResponse = await fetch('http://localhost:8080/chat', {
           method: 'POST',
           body: question,
         })
-        const answer = await response.text()
-        setAnswerForQuestion({ question, answer })
-      } catch (e: unknown) {
-        let answer = 'There was an unknown error trying to the question'
-        if (e instanceof Error) {
-          answer = `There was an error trying to send the question: ${e.message}`
-        }
+        const query: QueryReponse = await queryResponse.json()
+        const sourceNodes = query.source_nodes.map((source) =>
+          source.node.metadata.filename.substring(0, 8),
+        )
+        const metadataResponse = await fetch(
+          `http://localhost:8080/metadata/${sourceNodes[0]}`,
+        )
+        const metadata = await metadataResponse.json()
 
+        setMetadata(metadata)
         setAnswerForQuestion({
           question,
-          answer,
+          answer: {
+            response: query.response,
+            sourceNodes,
+          },
         })
+      } catch (e: unknown) {
+        let errorMessage =
+          'There was an unknown error for the request. Is the LLM available?'
+        if (e instanceof Error) {
+          errorMessage = `There was an error trying to send the question: ${e.message}. Is the LLM available?`
+        }
+        setDialogue(dialogue)
+        setError(errorMessage)
       }
     },
-    [setAnswerForQuestion],
+    [dialogue, setAnswerForQuestion],
   )
 
   async function resetDialogue() {
-    await fetch('http://localhost:8080/reset', {
-      method: 'post',
-    })
-    setDialogue([])
+    try {
+      await fetch('http://localhost:8080/chat/reset', {
+        method: 'post',
+      })
+      setError(undefined)
+    } catch (e) {
+      setError('Could not reset. Is the LLM available?')
+    } finally {
+      setDialogue([])
+      setMetadata(undefined)
+    }
   }
 
   return {
     sendQuestion,
     resetDialogue,
     dialogue,
+    metadata,
+    error,
   }
 }

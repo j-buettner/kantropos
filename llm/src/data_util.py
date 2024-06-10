@@ -1,5 +1,6 @@
-import pymupdf
 import os
+
+import pymupdf
 
 
 class CustomPDFReader():
@@ -23,7 +24,7 @@ class CustomPDFReader():
         documents = []
         for filename in os.listdir(self.input_dir):
             if filename.endswith(".pdf"):
-                print("file name: "+filename)
+                print("file name: " + filename)
                 file_path = os.path.join(self.input_dir, filename)
                 full_text = self.read_file(file_path)
                 document = {

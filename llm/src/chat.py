@@ -1,11 +1,13 @@
-from llama_index.core.memory import ChatMemoryBuffer
+import json
+
 from llama_index.core import (VectorStoreIndex, Document, get_response_synthesizer,
                               StorageContext, load_index_from_storage)
-from llama_index.core.retrievers import VectorIndexRetriever
 from llama_index.core.chat_engine import ContextChatEngine
-import json
-from src.data_util import CustomPDFReader, directory_exists
+from llama_index.core.memory import ChatMemoryBuffer
+from llama_index.core.retrievers import VectorIndexRetriever
+
 import config
+from src.data_util import CustomPDFReader, directory_exists
 
 chat_engine = None
 index = None
@@ -47,7 +49,7 @@ def initialize_vector_store_index():
         raw_documents = custom_reader.load_data()
         documents = []
         for i, doc in enumerate(raw_documents):
-            documents.append(Document(text=doc["text"], metadata=doc["metadata"], doc_id=f"doc_{i+1}"))
+            documents.append(Document(text=doc["text"], metadata=doc["metadata"], doc_id=f"doc_{i + 1}"))
         print(f"Loaded {len(documents)} documents")
         index = VectorStoreIndex.from_documents(documents=documents)
         index.storage_context.persist(persist_dir=config.storage_directory)
@@ -63,7 +65,7 @@ def chat_result_to_json_string(chat_result):
     try:
         response = json.dumps(chat_result.response, default=lambda o: o.__dict__)
         source_nodes = json.dumps(chat_result.source_nodes, default=lambda o: o.__dict__)
-        merged = '{'+'"response":'+response+',"source_nodes":'+source_nodes+'}'
+        merged = '{' + '"response":' + response + ',"source_nodes":' + source_nodes + '}'
         return merged
     except json.JSONDecodeError as e:
         print("Failed to decode JSON:", e)

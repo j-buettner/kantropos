@@ -146,7 +146,7 @@ const Small = forwardRef<
     <p
       {...props}
       ref={ref}
-      className={cn('text-sm font-medium leading-none', props.className)}
+      className={cn('text-sm font-normal leading-none', props.className)}
     >
       {props.children}
     </p>
