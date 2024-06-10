@@ -1,14 +1,14 @@
 import http
-
-from fastapi import FastAPI, Request, Response
-from src.chat import process_chat, reset_chat
 import json
 
+from fastapi import FastAPI, Request, Response
+
+from src.chat import process_chat, reset_chat
 
 app = FastAPI()
 
 
-@app.post("/query", status_code=http.HTTPStatus.OK)
+@app.post("/chat", status_code=http.HTTPStatus.OK)
 async def query(request: Request, response: Response):
     try:
         body = await request.body()
@@ -21,7 +21,7 @@ async def query(request: Request, response: Response):
         return error_json
 
 
-@app.post("/reset", status_code=http.HTTPStatus.NO_CONTENT)
+@app.post("/chat/reset", status_code=http.HTTPStatus.NO_CONTENT)
 def reset(response: Response):
     try:
         reset_chat()

@@ -1,12 +1,13 @@
 'use client'
 
-import { H2 } from '@/components/ui/Typography'
 import { History } from '@/components/History'
 import { useLLMQuery } from '@/hooks/useLLMQuery'
 import { ChatDialog } from '@/components/ChatDialog'
+import { Metadata } from '@/components/Metadata'
 
 export default function Home() {
-  const { sendQuestion, resetDialogue, dialogue } = useLLMQuery()
+  const { sendQuestion, resetDialogue, dialogue, metadata, error } =
+    useLLMQuery()
 
   return (
     <div className='w-full flex gap-x-8'>
@@ -18,10 +19,11 @@ export default function Home() {
           sendQuestion={sendQuestion}
           resetDialogue={resetDialogue}
           dialogue={dialogue}
+          error={error}
         />
       </main>
       <div className='basis-1/4 shrink-0'>
-        <H2 className='text-base font-bold'>Metainfo</H2>
+        <Metadata metadata={metadata} />
       </div>
     </div>
   )

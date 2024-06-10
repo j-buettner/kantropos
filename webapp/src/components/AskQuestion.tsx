@@ -31,7 +31,7 @@ export function AskQuestion(props: AskQuestionProps) {
         <Send className='h-4 w-4' />
       </Button>
       <Button onClick={() => props.resetDialogue()} size='icon'>
-        <RotateCcw className='h-4 w-4'/>
+        <RotateCcw className='h-4 w-4' />
       </Button>
     </Fragment>
   )
