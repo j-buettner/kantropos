@@ -10,21 +10,21 @@ import org.springframework.web.client.RestTemplate;
 
 @RestController
 @CrossOrigin(origins = "*")
-public class QueryController {
-  private static final String FASTAPI_URL = "http://localhost:8000/chat";
+public class ChatController {
+  private static final String LLM_URL = "http://llm:8000/chat";
   
   private final MetadataRepository metadataRepository;
   private final RestTemplate restTemplate;
   
-  public QueryController(MetadataRepository metadataRepository) {
+  public ChatController(MetadataRepository metadataRepository) {
     this.metadataRepository = metadataRepository;
     this.restTemplate = new RestTemplate();
   }
   
   @PostMapping("/chat")
-  public ResponseEntity<String> query(@RequestBody String content) {
+  public ResponseEntity<String> chat(@RequestBody String content) {
     try {
-      var response = restTemplate.postForEntity(FASTAPI_URL, content, String.class);
+      var response = restTemplate.postForEntity(LLM_URL, content, String.class);
       return ResponseEntity.ok().body(response.getBody());
     } catch (HttpServerErrorException e) {
       return ResponseEntity.status(e.getStatusCode()).body(e.getResponseBodyAsString());
@@ -34,9 +34,9 @@ public class QueryController {
   }
   
   @PostMapping("/chat/reset")
-  public ResponseEntity<Void> reset() {
+  public ResponseEntity<Void> resetChat() {
     try {
-      var response = restTemplate.postForEntity(FASTAPI_URL + "/reset", null, String.class);
+      var response = restTemplate.postForEntity(LLM_URL + "/reset", null, String.class);
       if (response.getStatusCode().is2xxSuccessful()) {
         return ResponseEntity.noContent().build();
       } else {
