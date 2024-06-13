@@ -4,6 +4,7 @@ from llama_index.core import (VectorStoreIndex, Document, get_response_synthesiz
                               StorageContext, load_index_from_storage)
 from llama_index.core.chat_engine import ContextChatEngine
 from llama_index.core.memory import ChatMemoryBuffer
+from llama_index.core.postprocessor import SimilarityPostprocessor
 from llama_index.core.retrievers import VectorIndexRetriever
 
 import config
@@ -34,6 +35,7 @@ def initialize():
         response_synthesizer=response_synthesizer,
         memory=memory,
         system_prompt=config.system_prompt,
+        node_postprocessors=[SimilarityPostprocessor(similarity_cutoff=config.similarity_cutoff)],
     )
 
     print(f"finished initializing chat engine")
