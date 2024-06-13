@@ -3,9 +3,14 @@ import json
 
 from fastapi import FastAPI, Request, Response
 
-from src.chat import process_chat, reset_chat
+from src.chat import process_chat, reset_chat, initialize
 
 app = FastAPI()
+
+
+@app.on_event("startup")
+def startup_event():
+    initialize()
 
 
 @app.post("/chat", status_code=http.HTTPStatus.OK)
