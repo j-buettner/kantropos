@@ -85,12 +85,17 @@ export function useLLMQuery(): LLMQuery {
         const sourceNodes = query.source_nodes.map((source) =>
           source.node.metadata.filename.substring(0, 8),
         )
-        const metadataResponse = await fetch(
-          `http://localhost:8080/metadata/${sourceNodes[0]}`,
-        )
-        const metadata = await metadataResponse.json()
 
-        setMetadata(metadata)
+        const sourceNode = sourceNodes[0]
+        if(sourceNode) {
+          const metadataResponse = await fetch(
+            `http://localhost:8080/metadata/${sourceNode}`,
+          )
+          const metadata = await metadataResponse.json()
+
+          setMetadata(metadata)
+        }
+
         setAnswerForQuestion({
           question,
           answer: {

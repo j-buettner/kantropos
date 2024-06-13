@@ -8,6 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "type": "tsc",
+    "test": "npm run lint && npm run type",
     "serve": "serve out",
     "mock-server": "node --watch --watch-preserve-output src/mocks/express.mjs"
   },

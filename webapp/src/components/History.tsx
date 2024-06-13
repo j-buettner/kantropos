@@ -25,17 +25,13 @@ export function History(props: HistoryProps) {
 }
 
 const questions: string[] = [
-  'How can you help me?',
-  'Please give me a list of my questions',
-  'Please summarize your last answer in one sentence.',
-  'Please summarize our dialog.',
-  'Please summarize the article by Yiqiang Zhong',
-  'Who are the authors of the publication with the title: Carbon emission from urban takeway delivery in China?',
-  'give a summary of this aricle',
-  'Summarize the  article by Matthis et al about the Carbon diioxide effects of Antarctic stratification.',
-  'What is the model used in this article?',
-  'what subject addressed in the article by Gupta et. al about the impact of the driver-pressure-state-impact-response framework.',
-  'what is highlighted in this article?',
-  'Summarize the article by David Klenert et al.with the title "Making Carbon Pricing Work for Citizens"',
-  'According to this article,  what have economic analyses recommended about carbon pricing',
+  'List the papers where Carbon Dioxide effects for the  Antarctica  are discussed.',
+  'Give me references to articles where the problem of the extinction of species is discussed',
+  'What are the main issues of the Anthropocene on the basis of the articles which we provided? include the references',
+  'Provide the detailed references to your previous answer.',
+  'Please summarize your answer in one sentence.',
+  'List the critical arguments about the European Trading System (EU ETS).',
+  'What are damages due to mining? Include references',
+  'What are the main causes of the emission of greenhouse gases? Include references',
+  'Give me the history of our dialogue.',
 ]
