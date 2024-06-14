@@ -1,12 +1,12 @@
-import { Fragment, KeyboardEvent, useState } from 'react'
+import { KeyboardEvent, useState } from 'react'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
-import { RotateCcw, Send } from 'lucide-react'
+import { Send } from 'lucide-react'
 import { LLMQuery } from '@/hooks/useLLMQuery'
+import { cn } from '@/lib/utils'
 
 interface AskQuestionProps {
   sendQuestion: LLMQuery['sendQuestion']
-  resetDialogue: LLMQuery['resetDialogue']
 }
 
 export function AskQuestion(props: AskQuestionProps) {
@@ -17,9 +17,10 @@ export function AskQuestion(props: AskQuestionProps) {
       return
     }
     void props.sendQuestion(input)
+    setInput('')
   }
   return (
-    <Fragment>
+    <div className={cn('flex-grow max-w-2xl', 'flex gap-x-2')}>
       <Input
         type='text'
         onChange={(e) => setInput(e.target.value)}
@@ -27,12 +28,13 @@ export function AskQuestion(props: AskQuestionProps) {
         placeholder='Ask your question...'
         onKeyDown={sendOnEnter}
       />
-      <Button onClick={() => props.sendQuestion(input)} size='icon'>
+      <Button
+        className='shrink-0'
+        onClick={() => props.sendQuestion(input)}
+        size='icon'
+      >
         <Send className='h-4 w-4' />
       </Button>
-      <Button onClick={() => props.resetDialogue()} size='icon'>
-        <RotateCcw className='h-4 w-4' />
-      </Button>
-    </Fragment>
+    </div>
   )
 }
