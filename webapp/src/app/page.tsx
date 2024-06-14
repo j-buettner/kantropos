@@ -1,30 +1,37 @@
 'use client'
 
-import { History } from '@/components/History'
 import { useLLMQuery } from '@/hooks/useLLMQuery'
-import { ChatDialog } from '@/components/ChatDialog'
-import { Metadata } from '@/components/Metadata'
+import { ChatDialogue } from '@/components/ChatDialogue'
+import { References } from '@/components/References'
+import { Sidebar } from '@/components/Sidebar'
+import { cn } from '@/lib/utils'
 
 export default function Home() {
-  const { sendQuestion, resetDialogue, dialogue, metadata, error } =
-    useLLMQuery()
+  const query = useLLMQuery()
 
   return (
-    <div className='w-full flex gap-x-8'>
-      <div className='basis-1/5 shrink-0'>
-        <History sendQuestion={sendQuestion} />
+    <div
+      className={cn(
+        'grid grid-cols-[250px_3fr_2fr] xl:grid-cols-[340px_3fr_2fr] grid-rows-1',
+        'h-screen max-h-screen',
+      )}
+    >
+      <div className={cn('bg-card border-r p-3', 'overflow-auto')}>
+        <Sidebar
+          sendQuestion={query.sendQuestion}
+          resetDialogue={query.resetDialogue}
+        />
       </div>
-      <main className='grow flex flex-col gap-y-8'>
-        <ChatDialog
-          sendQuestion={sendQuestion}
-          resetDialogue={resetDialogue}
-          dialogue={dialogue}
-          error={error}
+      <main>
+        <ChatDialogue
+          sendQuestion={query.sendQuestion}
+          dialogue={query.dialogue}
+          error={query.error}
         />
       </main>
-      <div className='basis-1/4 shrink-0'>
-        <Metadata metadata={metadata} />
-      </div>
+      <aside className={cn('border-l')}>
+        <References reference={query.reference} />
+      </aside>
     </div>
   )
 }

@@ -5,7 +5,7 @@ interface Answer {
   sourceNodes: string[]
 }
 
-interface Metadata {
+interface Reference {
   paperAbstract?: string
   title?: string
   authors?: string[]
@@ -33,13 +33,13 @@ export interface LLMQuery {
   sendQuestion: (question: string) => Promise<void>
   dialogue: DialogueEntry[]
   resetDialogue: () => Promise<void>
-  metadata?: Metadata
+  reference?: Reference
   error?: string
 }
 
 export function useLLMQuery(): LLMQuery {
   const [dialogue, setDialogue] = useState<DialogueEntry[]>([])
-  const [metadata, setMetadata] = useState<Metadata | undefined>()
+  const [reference, setReference] = useState<Reference | undefined>()
   const [error, setError] = useState<string | undefined>(undefined)
 
   useEffect(() => {
@@ -66,14 +66,14 @@ export function useLLMQuery(): LLMQuery {
   const sendQuestion = useCallback(
     async (question: string) => {
       setError(undefined)
-      setMetadata(undefined)
+      setReference(undefined)
       if (question === '') {
         return
       }
 
       setDialogue((prevDialogue) => [
-        { key: Date.now().toString(), question, answer: undefined },
         ...prevDialogue,
+        { key: Date.now().toString(), question, answer: undefined },
       ])
 
       try {
@@ -87,13 +87,13 @@ export function useLLMQuery(): LLMQuery {
         )
 
         const sourceNode = sourceNodes[0]
-        if(sourceNode) {
+        if (sourceNode) {
           const metadataResponse = await fetch(
             `http://localhost:8080/metadata/${sourceNode}`,
           )
           const metadata = await metadataResponse.json()
 
-          setMetadata(metadata)
+          setReference(metadata)
         }
 
         setAnswerForQuestion({
@@ -126,7 +126,7 @@ export function useLLMQuery(): LLMQuery {
       setError('Could not reset. Is the LLM available?')
     } finally {
       setDialogue([])
-      setMetadata(undefined)
+      setReference(undefined)
     }
   }
 
@@ -134,7 +134,7 @@ export function useLLMQuery(): LLMQuery {
     sendQuestion,
     resetDialogue,
     dialogue,
-    metadata,
+    reference: reference,
     error,
   }
 }

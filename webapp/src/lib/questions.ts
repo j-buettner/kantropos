@@ -1,30 +1,4 @@
-import { H2, List } from '@/components/ui/Typography'
-import { Fragment } from 'react'
-
-interface HistoryProps {
-  sendQuestion: (question: string) => void
-}
-
-export function History(props: HistoryProps) {
-  return (
-    <Fragment>
-      <H2 className='text-base font-bold'>Example questions</H2>
-      <List className={'my-0'}>
-        {questions.map((question, index) => (
-          <li
-            key={`question-${index}`}
-            className='hover:underline cursor-pointer italic'
-            onClick={() => props.sendQuestion(question)}
-          >
-            {question}
-          </li>
-        ))}
-      </List>
-    </Fragment>
-  )
-}
-
-const questions: string[] = [
+export const testing: string[] = [
   'List the papers where Carbon Dioxide effects for the  Antarctica  are discussed.',
   'Give me references to articles where the problem of the extinction of species is discussed',
   'What are the main issues of the Anthropocene on the basis of the articles which we provided? include the references',
@@ -34,4 +8,10 @@ const questions: string[] = [
   'What are damages due to mining? Include references',
   'What are the main causes of the emission of greenhouse gases? Include references',
   'Give me the history of our dialogue.',
+]
+
+export const examples: [string, string, string] = [
+  'List the papers where Carbon Dioxide effects for the  Antarctica  are discussed.',
+  'Give me references to articles where the problem of the extinction of species is discussed.',
+  'What are the main issues of the Anthropocene on the basis of the articles which we provided?',
 ]
