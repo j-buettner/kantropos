@@ -31,6 +31,7 @@ Use docker compose to start all modules, e.g.
 
 ```sh
 # This would run all 3 projects in parallel
+# IMPORTANT!! Do not start docker compose with sudo 
 docker compose up --build -d
 ```
 
