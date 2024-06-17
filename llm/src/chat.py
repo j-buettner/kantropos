@@ -31,6 +31,7 @@ def initialize():
     response_synthesizer = get_response_synthesizer()
 
     chat_engine = ContextChatEngine.from_defaults(
+        llm=config.llm_gpt_3_5_turbo,
         retriever=retriever,
         response_synthesizer=response_synthesizer,
         memory=memory,
