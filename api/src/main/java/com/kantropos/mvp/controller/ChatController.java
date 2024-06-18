@@ -1,7 +1,8 @@
 package com.kantropos.mvp.controller;
 
-import com.kantropos.mvp.model.Metadata;
-import com.kantropos.mvp.repository.MetadataRepository;
+import com.kantropos.mvp.controller.dtos.MetadataDTO;
+import com.kantropos.mvp.exception.MetadataNotFoundException;
+import com.kantropos.mvp.service.MetadataService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,47 +14,43 @@ import org.springframework.web.client.RestTemplate;
 public class ChatController {
   private static final String LLM_URL = "http://llm:8000/chat";
   
-  private final MetadataRepository metadataRepository;
   private final RestTemplate restTemplate;
+  private final MetadataService metadataService;
   
-  public ChatController(MetadataRepository metadataRepository) {
-    this.metadataRepository = metadataRepository;
+  public ChatController(MetadataService metadataService) {
+    this.metadataService = metadataService;
     this.restTemplate = new RestTemplate();
   }
   
   @PostMapping("/chat")
   public ResponseEntity<String> chat(@RequestBody String content) {
-    try {
-      var response = restTemplate.postForEntity(LLM_URL, content, String.class);
-      return ResponseEntity.ok().body(response.getBody());
-    } catch (HttpServerErrorException e) {
-      return ResponseEntity.status(e.getStatusCode()).body(e.getResponseBodyAsString());
-    } catch (Exception e) {
-      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
-    }
+    var response = restTemplate.postForEntity(LLM_URL, content, String.class);
+    return ResponseEntity.ok().body(response.getBody());
   }
   
   @PostMapping("/chat/reset")
   public ResponseEntity<Void> resetChat() {
-    try {
-      var response = restTemplate.postForEntity(LLM_URL + "/reset", null, String.class);
-      if (response.getStatusCode().is2xxSuccessful()) {
-        return ResponseEntity.noContent().build();
-      } else {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-      }
-    } catch (HttpServerErrorException e) {
-      return ResponseEntity.status(e.getStatusCode()).build();
-    } catch (Exception e) {
-      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-    }
-    
+    var response = restTemplate.postForEntity(LLM_URL + "/reset", null, String.class);
+    return ResponseEntity.status(response.getStatusCode()).build();
   }
   
   @GetMapping("/metadata/{key}")
-  public ResponseEntity<Metadata> getMetadata(@PathVariable String key) {
-    return metadataRepository.findByKey(key)
-        .map(metadata -> ResponseEntity.ok().body(metadata))
-        .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+  public ResponseEntity<MetadataDTO> getMetadata(@PathVariable String key) {
+    return ResponseEntity.ok().body(metadataService.getMetadata(key));
+  }
+  
+  @ExceptionHandler
+  public ResponseEntity<String> handleMetadataNotFoundException(MetadataNotFoundException e) {
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+  }
+  
+  @ExceptionHandler
+  public ResponseEntity<String> handleHttpServerErrorException(HttpServerErrorException e) {
+    return ResponseEntity.status(e.getStatusCode()).body(e.getResponseBodyAsString());
+  }
+  
+  @ExceptionHandler
+  public ResponseEntity<String> handleGenericException(Exception e) {
+    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
   }
 }

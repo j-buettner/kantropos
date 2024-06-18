@@ -41,6 +41,10 @@ Starting all modules this way is not ideal if you want to make changes to the we
 
 The LLM will index the files that are located in the `llm/data` directory (unless otherwise configured in `llm/config.py`). The PDFs that are currently used can be found in our Google Drive, for now the first 30 are used (sorted by name) i.e. from `2AIG7W9F.pdf` to `2Y6CJVHZ.pdf`.
 
+#### Changes to the LLM dataset
+
+If you want to change the set of data that is used by the LLM, it will have to be re-indexed. This can be done by removing the directory `<root>/llm/data_vector_store`. The containers should probably be stopped beforehand and started again afterward, `docker compose stop` and `docker compose start` respectively. 
+
 ### Live Reload
 
 LLM uses live reload. For api you need to restart the docker
