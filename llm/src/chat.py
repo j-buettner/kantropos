@@ -26,12 +26,13 @@ def initialize():
     retriever = VectorIndexRetriever(
         index=index,
         similarity_top_k=config.retriever_similarity_top_k,
+        embed_model=config.embed_model,
     )
 
     response_synthesizer = get_response_synthesizer()
 
     chat_engine = ContextChatEngine.from_defaults(
-        llm=config.llm_gpt_3_5_turbo,
+        llm=config.llm,
         retriever=retriever,
         response_synthesizer=response_synthesizer,
         memory=memory,
@@ -54,7 +55,7 @@ def initialize_vector_store_index():
         for i, doc in enumerate(raw_documents):
             documents.append(Document(text=doc["text"], metadata=doc["metadata"], doc_id=f"doc_{i + 1}"))
         print(f"Loaded {len(documents)} documents")
-        index = VectorStoreIndex.from_documents(documents=documents)
+        index = VectorStoreIndex.from_documents(documents=documents, embed_model=config.embed_model)
         index.storage_context.persist(persist_dir=config.storage_directory)
     else:
         print(f"creating vector store index from persistent store")
