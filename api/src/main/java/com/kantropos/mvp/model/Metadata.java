@@ -1,7 +1,5 @@
 package com.kantropos.mvp.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.persistence.*;
 import org.hibernate.annotations.NaturalId;
 
@@ -12,12 +10,10 @@ public class Metadata {
   
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
-  @JsonIgnore
   private Integer id;
   
   @NaturalId
   @Column(nullable = false)
-  @JsonIgnore
   private String key;
   
   private Integer publicationYear;
@@ -26,14 +22,14 @@ public class Metadata {
   @ElementCollection
   @CollectionTable(name = "metadata_authors", joinColumns = @JoinColumn(name = "metadata_id"))
   @Column(name = "author")
+  @OrderColumn(name = "author_order")
   private List<String> authors;
   
-  @JsonInclude(JsonInclude.Include.NON_NULL)
+  @Column(columnDefinition = "TEXT")
   private String title;
   
   @Basic(fetch = FetchType.LAZY)
   @Column(columnDefinition = "TEXT")
-  @JsonInclude(JsonInclude.Include.NON_NULL)
   private String paperAbstract;
   
   public Metadata() {
