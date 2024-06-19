@@ -3,11 +3,13 @@ package com.kantropos.mvp.controller;
 import com.kantropos.mvp.controller.dtos.MetadataDTO;
 import com.kantropos.mvp.exception.MetadataNotFoundException;
 import com.kantropos.mvp.service.MetadataService;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 
 @RestController
 @CrossOrigin(origins = "*")
@@ -24,7 +26,12 @@ public class ChatController {
   
   @PostMapping("/chat")
   public ResponseEntity<String> chat(@RequestBody String content) {
-    var response = restTemplate.postForEntity(LLM_URL, content, String.class);
+    var headers = new HttpHeaders();
+    headers.setContentType(MediaType.APPLICATION_JSON);
+    headers.setAcceptCharset(Collections.singletonList(StandardCharsets.UTF_8));
+    var entity = new HttpEntity<>(content, headers);
+    
+    var response = restTemplate.postForEntity(LLM_URL, entity, String.class);
     return ResponseEntity.ok().body(response.getBody());
   }
   
