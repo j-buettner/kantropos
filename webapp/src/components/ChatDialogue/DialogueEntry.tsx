@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { PendingAnswer } from '@/components/ChatDialogue/PendingAnswer'
 import { Fragment } from 'react'
+import { marked } from 'marked'
 
 interface DialogueEntryProps {
   entry: LLMQuery['dialogue'][number]
@@ -17,10 +18,17 @@ interface DialogueEntryProps {
 }
 
 export function DialogueEntry(props: DialogueEntryProps) {
-  const { entry } = props
+  const {
+    entry: { question, answer },
+  } = props
   const sharedCardStyles = 'grid grid-cols-[min-content,_1fr] gap-x-2 p-4'
-  const sharedQAIconStyles = 'h-5 w-5 mt-[1px]'
-  const sharedActionIconStyles = 'h-4 w-4'
+  const sharedQAIconStyles = 'h-5 w-5'
+  const sharedActionIconStyles = cn('h-4 w-4 cursor-pointer')
+
+  function copyToClipboard(value: string) {
+    void navigator.clipboard.writeText(value)
+  }
+
   return (
     <div className={cn('grid grid-cols-1')}>
       <div
@@ -31,30 +39,37 @@ export function DialogueEntry(props: DialogueEntryProps) {
         )}
       >
         <MessageCircleQuestion className={sharedQAIconStyles} />
-        <span>{entry.question}</span>
+        <div>{question}</div>
       </div>
-      <div className={cn(sharedCardStyles)}>
+      <div className={cn(sharedCardStyles, 'gap-y-2')}>
         <Brain className={sharedQAIconStyles} />
-        <span>
-          {entry.answer === undefined ? (
-            <PendingAnswer />
-          ) : (
-            <Fragment>
-              <div
-                className='mb-2'
-                dangerouslySetInnerHTML={{
-                  __html: entry.answer.response.replaceAll('\n', '<br>'),
-                }}
+        {answer === undefined ? (
+          <PendingAnswer />
+        ) : (
+          <Fragment>
+            <div
+              className='prose dark:prose-invert prose-stone'
+              dangerouslySetInnerHTML={{
+                __html: marked.parse(answer.response),
+              }}
+            />
+            <div className='col-start-2 flex gap-x-4'>
+              <Copy
+                className={sharedActionIconStyles}
+                onClick={() => copyToClipboard(answer.response)}
               />
-              <div className='flex gap-x-4'>
-                <Copy className={sharedActionIconStyles} />
-                <RotateCw className={sharedActionIconStyles} />
-                <ThumbsUp className={sharedActionIconStyles} />
-                <ThumbsDown className={sharedActionIconStyles} />
-              </div>
-            </Fragment>
-          )}
-        </span>
+              <RotateCw
+                className={cn(sharedActionIconStyles, 'cursor-no-drop')}
+              />
+              <ThumbsUp
+                className={cn(sharedActionIconStyles, 'cursor-no-drop')}
+              />
+              <ThumbsDown
+                className={cn(sharedActionIconStyles, 'cursor-no-drop')}
+              />
+            </div>
+          </Fragment>
+        )}
       </div>
     </div>
   )

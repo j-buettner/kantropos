@@ -16,9 +16,14 @@ export function AskQuestion(props: AskQuestionProps) {
     if (event.key !== 'Enter') {
       return
     }
+    sendQuestion()
+  }
+
+  function sendQuestion() {
     void props.sendQuestion(input)
     setInput('')
   }
+
   return (
     <div className={cn('flex-grow max-w-2xl', 'flex gap-x-2')}>
       <Input
@@ -30,8 +35,9 @@ export function AskQuestion(props: AskQuestionProps) {
       />
       <Button
         className='shrink-0'
-        onClick={() => props.sendQuestion(input)}
+        onClick={sendQuestion}
         size='icon'
+        disabled={input.length === 0}
       >
         <Send className='h-4 w-4' />
       </Button>
