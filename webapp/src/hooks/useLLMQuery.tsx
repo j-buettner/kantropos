@@ -70,11 +70,12 @@ export function useLLMQuery(): LLMQuery {
 
   const sendQuestion = useCallback(
     async (question: string) => {
-      setError(undefined)
-      setReference(undefined)
       if (question === '') {
         return
       }
+
+      setError(undefined)
+      setReference(undefined)
 
       const newEntry: DialogueEntry = {
         key: Date.now().toString(),

@@ -12,7 +12,9 @@ export function MpiLogo() {
         <span className='text-sm xl:text-xl font-semibold leading-none tracking-tight'>
           Max Planck Institute
         </span>
-        <span className='text-xs xl:text-sm leading-none'>Kantropos</span>
+        <span className='text-xs xl:text-sm leading-none'>
+          of Geoanthropology
+        </span>
       </div>
     </div>
   )

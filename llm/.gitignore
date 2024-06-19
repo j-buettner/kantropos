@@ -1,6 +1,7 @@
 storage/
-data_vector_store/
-data/*.pdf
+data_vector_store*/
+data*_vector_store_embedding_*/
+data*/*.pdf
 
 ### VirtualEnv template
 # Virtualenv
