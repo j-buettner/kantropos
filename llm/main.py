@@ -1,5 +1,6 @@
 import http
 import json
+import traceback
 
 from fastapi import FastAPI, Request, Response
 
@@ -14,7 +15,7 @@ def startup_event():
 
 
 @app.post("/chat", status_code=http.HTTPStatus.OK)
-async def query(request: Request, response: Response):
+async def chat(request: Request, response: Response):
     try:
         body = await request.body()
         result = process_chat(body.decode())
@@ -22,7 +23,8 @@ async def query(request: Request, response: Response):
         return result_parsed
     except Exception as e:
         response.status_code = http.HTTPStatus.INTERNAL_SERVER_ERROR
-        error_json = json.dumps({"error": str(e)})
+        error_trace = traceback.format_exc()
+        error_json = json.dumps({"error": str(e), "traceback": error_trace})
         return error_json
 
 
