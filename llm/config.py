@@ -25,6 +25,8 @@ match llm:
         llm = Ollama(model="llama3", request_timeout=300.0, base_url="http://host.docker.internal:11434")
     case 4:
         llm = Ollama(model="mistral", request_timeout=300.0, base_url="http://host.docker.internal:11434")
+    case 5:
+        llm = Ollama(model="geacop", request_timeout=300.0, base_url="http://host.docker.internal:11434")
     case _: llm = OpenAI(model="gpt-3.5-turbo")
 
 match embed_model:
