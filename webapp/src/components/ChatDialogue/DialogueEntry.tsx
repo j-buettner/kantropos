@@ -40,7 +40,12 @@ export function DialogueEntry(props: DialogueEntryProps) {
             <PendingAnswer />
           ) : (
             <Fragment>
-              <div className='mb-2'>{entry.answer.response}</div>
+              <div
+                className='mb-2'
+                dangerouslySetInnerHTML={{
+                  __html: entry.answer.response.replaceAll('\n', '<br>'),
+                }}
+              />
               <div className='flex gap-x-4'>
                 <Copy className={sharedActionIconStyles} />
                 <RotateCw className={sharedActionIconStyles} />
