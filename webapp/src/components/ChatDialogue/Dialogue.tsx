@@ -1,4 +1,4 @@
-import { LLMQuery } from '@/hooks/useLLMQuery'
+import { LLMQuery } from '@/hooks'
 import { cn } from '@/lib/utils'
 import { DialogueEntry } from '@/components/ChatDialogue/DialogueEntry'
 

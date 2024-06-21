@@ -1,9 +1,10 @@
-import { LLMQuery } from '@/hooks/useLLMQuery'
+import { LLMQuery } from '@/hooks'
 import { MpiLogo } from '@/components/Sidebar/MpiLogo'
 import { cn, iconPrefixSize } from '@/lib/utils'
 import { Button } from '@/components/ui/Button'
 import { MessageSquarePlus } from 'lucide-react'
 import { TabsPanel } from '@/components/Sidebar/TabsPanel'
+import { Suspense } from 'react'
 
 interface SidebarProps {
   sendQuestion: LLMQuery['sendQuestion']
@@ -12,7 +13,7 @@ interface SidebarProps {
 
 export function Sidebar(props: SidebarProps) {
   return (
-    <div className={cn('flex flex-col gap-y-8')}>
+    <div className={cn('flex flex-col gap-y-10')}>
       <MpiLogo />
       <div>
         <Button variant='secondary' onClick={props.resetDialogue}>
@@ -20,7 +21,9 @@ export function Sidebar(props: SidebarProps) {
           Start new dialogue
         </Button>
       </div>
-      <TabsPanel sendQuestion={props.sendQuestion} />
+      <Suspense>
+        <TabsPanel sendQuestion={props.sendQuestion} />
+      </Suspense>
     </div>
   )
 }

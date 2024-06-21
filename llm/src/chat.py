@@ -55,14 +55,15 @@ def initialize_vector_store_index():
         for i, doc in enumerate(raw_documents):
             documents.append(Document(text=doc["text"], metadata=doc["metadata"], doc_id=f"doc_{i + 1}"))
         print(f"Loaded {len(documents)} documents")
-        index = VectorStoreIndex.from_documents(documents=documents, embed_model=config.embed_model)
+        print(f"starting embedding")
+        index = VectorStoreIndex.from_documents(documents=documents, embed_model=config.embed_model, show_progress=True)
         index.storage_context.persist(persist_dir=config.storage_directory)
     else:
         print(f"creating vector store index from persistent store")
         storage_context = StorageContext.from_defaults(persist_dir=config.storage_directory)
         index = load_index_from_storage(storage_context)
 
-    print(f"finished creating vectore store index")
+    print(f"finished creating vector store index")
 
 
 def chat_result_to_json_string(chat_result):

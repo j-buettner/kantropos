@@ -10,6 +10,8 @@ import org.springframework.web.client.RestTemplate;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.List;
+import java.util.Set;
 
 @RestController
 @CrossOrigin(origins = "*")
@@ -41,9 +43,9 @@ public class ChatController {
     return ResponseEntity.status(response.getStatusCode()).build();
   }
   
-  @GetMapping("/metadata/{key}")
-  public ResponseEntity<MetadataDTO> getMetadata(@PathVariable String key) {
-    return ResponseEntity.ok().body(metadataService.getMetadata(key));
+  @GetMapping("/metadata")
+  public ResponseEntity<Set<MetadataDTO>> getMetadata(@RequestParam List<String> keys) {
+    return ResponseEntity.ok().body(metadataService.getMetadata(keys));
   }
   
   @ExceptionHandler

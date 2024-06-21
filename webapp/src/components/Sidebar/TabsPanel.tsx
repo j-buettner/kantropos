@@ -10,14 +10,35 @@ import {
 } from 'lucide-react'
 import { QuestionList } from '@/components/shared/QuestionList'
 import { testing } from '@/lib/questions'
-import { LLMQuery } from '@/hooks/useLLMQuery'
-import { usePathname, useSearchParams, useRouter } from 'next/navigation'
+import { LLMQuery } from '@/hooks'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/Select'
+import { useEffect, useState } from 'react'
 
 interface TabsPanelProps {
   sendQuestion: LLMQuery['sendQuestion']
 }
 export function TabsPanel(props: TabsPanelProps) {
   const { defaultTab, onTabChange } = useTabSearchParam()
+  const [questionGroup, setQuestionGroup] = useState<string | undefined>(
+    undefined,
+  )
+
+  useEffect(() => {
+    setQuestionGroup(localStorage.getItem('questionGroup') ?? 'general')
+  }, [])
+
+  function onQuestionGroupChange(value: string) {
+    setQuestionGroup(value)
+    localStorage.setItem('questionGroup', value)
+  }
+
   return (
     <Tabs
       defaultValue={defaultTab}
@@ -39,7 +60,10 @@ export function TabsPanel(props: TabsPanelProps) {
         </TabsTrigger>
       </TabsList>
       <TabsContent value='timeline'>
-        Start a dialogue to show your list of questions.
+        <div className='flex items-center'>
+          <Construction className={iconPrefixSize('large')} />
+          out-of-scope for MVP
+        </div>
       </TabsContent>
       <TabsContent value='history'>
         <div className='flex items-center'>
@@ -48,7 +72,29 @@ export function TabsPanel(props: TabsPanelProps) {
         </div>
       </TabsContent>
       <TabsContent value='testing'>
-        <QuestionList questions={testing} sendQuestion={props.sendQuestion} />
+        {questionGroup && (
+          <>
+            <Select
+              defaultValue={questionGroup}
+              onValueChange={onQuestionGroupChange}
+            >
+              <SelectTrigger className='my-4'>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.keys(testing).map((group) => (
+                  <SelectItem key={group} value={group}>
+                    {group}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <QuestionList
+              questions={testing[questionGroup]}
+              sendQuestion={props.sendQuestion}
+            />
+          </>
+        )}
       </TabsContent>
     </Tabs>
   )

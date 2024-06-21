@@ -19,11 +19,12 @@ interface ReferenceDialogProps extends DOMAttributes<HTMLDivElement> {
 
 export function ReferenceModal(props: ReferenceDialogProps) {
   return (
-    <Dialog modal={true}>
+    <Dialog>
       <DialogContent
         overlayClassName={'bg-card/90'}
         className='max-h-[80%] flex flex-col'
         container={props.container}
+        onCloseAutoFocus={(event) => event.preventDefault()}
       >
         {props.content?.title && (
           <DialogTitle className='max-w-[95%]'>

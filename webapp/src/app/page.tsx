@@ -1,13 +1,15 @@
 'use client'
 
-import { useLLMQuery } from '@/hooks/useLLMQuery'
+import { useLLMChat } from '@/hooks'
 import { ChatDialogue } from '@/components/ChatDialogue'
 import { References } from '@/components/References'
 import { Sidebar } from '@/components/Sidebar'
 import { cn } from '@/lib/utils'
+import { useState } from 'react'
 
 export default function Home() {
-  const query = useLLMQuery()
+  const query = useLLMChat()
+  const [container, setContainer] = useState<HTMLElement | null>(null)
 
   return (
     <div
@@ -29,8 +31,8 @@ export default function Home() {
           error={query.error}
         />
       </main>
-      <aside className={cn('border-l')}>
-        <References reference={query.reference} />
+      <aside ref={setContainer} className={cn('border-l contain-strict')}>
+        <References references={query.references} container={container} />
       </aside>
     </div>
   )

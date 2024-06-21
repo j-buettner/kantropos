@@ -1,4 +1,4 @@
-import { LLMQuery } from '@/hooks/useLLMQuery'
+import { LLMQuery } from '@/hooks'
 import { cn } from '@/lib/utils'
 import {
   Brain,
@@ -47,16 +47,18 @@ export function DialogueEntry(props: DialogueEntryProps) {
           <PendingAnswer />
         ) : (
           <Fragment>
-            <div
-              className='prose dark:prose-invert prose-stone'
-              dangerouslySetInnerHTML={{
-                __html: marked.parse(answer.response),
-              }}
-            />
+            <div>
+              <div
+                className='prose dark:prose-invert prose-stone'
+                dangerouslySetInnerHTML={{
+                  __html: marked.parse(answer.value),
+                }}
+              />
+            </div>
             <div className='col-start-2 flex gap-x-4'>
               <Copy
                 className={sharedActionIconStyles}
-                onClick={() => copyToClipboard(answer.response)}
+                onClick={() => copyToClipboard(answer.value)}
               />
               <RotateCw
                 className={cn(sharedActionIconStyles, 'cursor-no-drop')}
