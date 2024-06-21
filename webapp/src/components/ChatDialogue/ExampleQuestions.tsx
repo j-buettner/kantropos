@@ -1,4 +1,4 @@
-import { LLMQuery } from '@/hooks/useLLMQuery'
+import { LLMQuery } from '@/hooks'
 import { cn } from '@/lib/utils'
 import { MessageCircleQuestion } from 'lucide-react'
 
@@ -10,7 +10,7 @@ interface ExampleQuestionProps {
 export function ExampleQuestions(props: ExampleQuestionProps) {
   return (
     <div className='grid place-content-center h-full'>
-      <div className={cn('flex flex-col max-w-[500px] gap-2')}>
+      <div className={cn('flex flex-col max-w-[500px] gap-4')}>
         {props.questions.map((question, index) => (
           <div
             key={`question-${index}`}

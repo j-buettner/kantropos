@@ -1,6 +1,8 @@
 # Use official Python runtime as parent image
 FROM python:3.12.3
 
+ENV PYTHONUNBUFFERED=1
+
 # Set working directory in container
 WORKDIR /llm
 

@@ -34,6 +34,8 @@ class CustomPDFReader():
                     }
                 }
                 documents.append(document)
+                if len(documents) % 100 == 0:
+                    print(f"{len(documents)} pdfs read from file system")
 
         return documents
 

@@ -1,50 +1,33 @@
 import { useCallback, useEffect, useState } from 'react'
-
-interface Answer {
-  response: string
-  sourceNodes: Array<{
-    metadataKey: string
-    excerpt: string
-  }>
-}
-
-interface Reference {
-  paperAbstract?: string
-  title?: string
-  authors?: string[]
-  publicationYear?: number
-  excerpt?: string
-}
+import { ChatAnswer, postChat } from '@/hooks/useLLMChat/postChat'
+import {
+  getMetadataForAnswer,
+  SourceMetadata,
+  SourcesMetadata,
+} from '@/hooks/useLLMChat/getMetadata'
 
 interface DialogueEntry {
   key: string
   question: string
-  answer: Answer | undefined
+  answer: ChatAnswer | undefined
 }
 
-interface QueryReponse {
-  response: string
-  source_nodes: Array<{
-    node: {
-      metadata: {
-        filename: string
-      }
-      text: string
-    }
-  }>
+export interface Reference {
+  metadata: SourceMetadata
+  sourceNodes: Array<{ excerpt: string; score: number }>
 }
 
 export interface LLMQuery {
   sendQuestion: (question: string) => Promise<void>
   dialogue: DialogueEntry[]
   resetDialogue: () => Promise<void>
-  reference?: Reference
+  references?: Reference[]
   error?: string
 }
 
-export function useLLMQuery(): LLMQuery {
+export function useLLMChat(): LLMQuery {
   const [dialogue, setDialogue] = useState<DialogueEntry[]>([])
-  const [reference, setReference] = useState<Reference | undefined>()
+  const [references, setReferences] = useState<Reference[] | undefined>()
   const [error, setError] = useState<string | undefined>(undefined)
 
   useEffect(() => {
@@ -52,7 +35,7 @@ export function useLLMQuery(): LLMQuery {
   }, [])
 
   const setAnswerForEntry = useCallback(
-    (id: DialogueEntry['key'], answer: Answer) => {
+    (id: DialogueEntry['key'], answer: ChatAnswer) => {
       setDialogue((prevDialogue) =>
         prevDialogue.map((entry) => {
           if (entry.key === id) {
@@ -74,42 +57,23 @@ export function useLLMQuery(): LLMQuery {
         return
       }
 
-      setError(undefined)
-      setReference(undefined)
-
       const newEntry: DialogueEntry = {
         key: Date.now().toString(),
         question,
         answer: undefined,
       }
 
+      setError(undefined)
+      setReferences(undefined)
       setDialogue((prevDialogue) => [...prevDialogue, newEntry])
 
       try {
-        const queryResponse = await fetch('http://localhost:8080/chat', {
-          method: 'POST',
-          body: question,
-        })
-        const query: QueryReponse = await queryResponse.json()
-        const sourceNodes = query.source_nodes.map((source) => ({
-          metadataKey: source.node.metadata.filename.substring(0, 8),
-          excerpt: source.node.text,
-        }))
+        const answer = await postChat(question)
+        const sourcesMetadata = await getMetadataForAnswer(answer)
+        const answerReferences = mapAnswerWithMetadata(answer, sourcesMetadata)
 
-        const sourceNode = sourceNodes[0]
-        if (sourceNode) {
-          const metadataResponse = await fetch(
-            `http://localhost:8080/metadata/${sourceNode.metadataKey}`,
-          )
-          const metadata = await metadataResponse.json()
-
-          setReference({ ...metadata, excerpt: sourceNode.excerpt })
-        }
-
-        setAnswerForEntry(newEntry.key, {
-          response: query.response,
-          sourceNodes,
-        })
+        setAnswerForEntry(newEntry.key, answer)
+        setReferences(answerReferences)
       } catch (e: unknown) {
         let errorMessage =
           'There was an unknown error for the request. Is the LLM available?'
@@ -133,7 +97,7 @@ export function useLLMQuery(): LLMQuery {
       setError('Could not reset. Is the LLM available?')
     } finally {
       setDialogue([])
-      setReference(undefined)
+      setReferences(undefined)
     }
   }
 
@@ -141,7 +105,36 @@ export function useLLMQuery(): LLMQuery {
     sendQuestion,
     resetDialogue,
     dialogue,
-    reference: reference,
+    references,
     error,
   }
+}
+
+function mapAnswerWithMetadata(
+  answer: ChatAnswer,
+  metadata: SourcesMetadata,
+): Reference[] {
+  return answer.sourceNodes.reduce<Reference[]>((result, sourceNode) => {
+    const referenceSourceNode = {
+      excerpt: sourceNode.excerpt,
+      score: sourceNode.score,
+    }
+
+    const lastReference = result[result.length - 1]
+    const addToPrevious = lastReference?.metadata.key === sourceNode.metadataKey
+    if (addToPrevious) {
+      lastReference.sourceNodes.push(referenceSourceNode)
+      return result
+    }
+
+    const sourceMetadata = metadata[sourceNode.metadataKey]
+    if (sourceMetadata !== undefined) {
+      result.push({
+        metadata: sourceMetadata,
+        sourceNodes: [referenceSourceNode],
+      })
+      return result
+    }
+    return result
+  }, [])
 }

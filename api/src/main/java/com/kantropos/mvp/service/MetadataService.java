@@ -7,6 +7,10 @@ import com.kantropos.mvp.repository.MetadataRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 @Service
 public class MetadataService {
   private final MetadataRepository metadataRepository;
@@ -18,7 +22,14 @@ public class MetadataService {
   }
   
   @Transactional(readOnly = true)
-  public MetadataDTO getMetadata(String key) {
+  public Set<MetadataDTO> getMetadata(List<String> keys) {
+    return keys.stream()
+        .distinct()
+        .map(this::getMetadata)
+        .collect(Collectors.toSet());
+  }
+  
+  private MetadataDTO getMetadata(String key) {
     return metadataRepository.findByKey(key)
         .map(this::decodeMetadata).orElseThrow(() -> new MetadataNotFoundException(key));
   }
@@ -27,6 +38,7 @@ public class MetadataService {
     var decodedTitle = htmlDecoder.doubleUnescapeHtml(metadata.getTitle());
     var decodedAbstract = htmlDecoder.doubleUnescapeHtml(metadata.getPaperAbstract());
     return new MetadataDTO(
+        metadata.getKey(),
         metadata.getPublicationYear(),
         metadata.getAuthors(),
         decodedTitle,
