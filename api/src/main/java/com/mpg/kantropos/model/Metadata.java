@@ -1,4 +1,4 @@
-package com.kantropos.mvp.model;
+package com.mpg.kantropos.model;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.NaturalId;

@@ -4,7 +4,7 @@ FROM python:3.12.3
 ENV PYTHONUNBUFFERED=1
 
 # Set working directory in container
-WORKDIR /llm
+WORKDIR /rag
 
 # Copy current directory contents into container at /llm
 COPY ./requirements.txt .

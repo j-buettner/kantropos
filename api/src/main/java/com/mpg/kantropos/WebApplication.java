@@ -1,4 +1,4 @@
-package com.kantropos.mvp;
+package com.mpg.kantropos;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -6,8 +6,8 @@ import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @SpringBootApplication
-@EnableJpaRepositories(basePackages = "com.kantropos.mvp.repository")
-@EntityScan(basePackages = "com.kantropos.mvp.model")
+@EnableJpaRepositories(basePackages = "com.mpg.kantropos.repository")
+@EntityScan(basePackages = "com.mpg.kantropos.model")
 public class WebApplication {
   
   public static void main(String[] args) {

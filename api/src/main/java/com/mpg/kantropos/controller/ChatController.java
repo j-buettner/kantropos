@@ -1,8 +1,8 @@
-package com.kantropos.mvp.controller;
+package com.mpg.kantropos.controller;
 
-import com.kantropos.mvp.controller.dtos.MetadataDTO;
-import com.kantropos.mvp.exception.MetadataNotFoundException;
-import com.kantropos.mvp.service.MetadataService;
+import com.mpg.kantropos.controller.dtos.MetadataDTO;
+import com.mpg.kantropos.exception.MetadataNotFoundException;
+import com.mpg.kantropos.service.MetadataService;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpServerErrorException;
@@ -16,7 +16,7 @@ import java.util.Set;
 @RestController
 @CrossOrigin(origins = "*")
 public class ChatController {
-  private static final String LLM_URL = "http://llm:8000/chat";
+  private static final String RAG_URL = "http://rag:8000/chat";
   
   private final RestTemplate restTemplate;
   private final MetadataService metadataService;
@@ -33,13 +33,13 @@ public class ChatController {
     headers.setAcceptCharset(Collections.singletonList(StandardCharsets.UTF_8));
     var entity = new HttpEntity<>(content, headers);
     
-    var response = restTemplate.postForEntity(LLM_URL, entity, String.class);
+    var response = restTemplate.postForEntity(RAG_URL, entity, String.class);
     return ResponseEntity.ok().body(response.getBody());
   }
   
   @PostMapping("/chat/reset")
   public ResponseEntity<Void> resetChat() {
-    var response = restTemplate.postForEntity(LLM_URL + "/reset", null, String.class);
+    var response = restTemplate.postForEntity(RAG_URL + "/reset", null, String.class);
     return ResponseEntity.status(response.getStatusCode()).build();
   }
   
