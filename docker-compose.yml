@@ -10,14 +10,14 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./api/init.sql:/docker-entrypoint-initdb.d/init.sql
 
-  llm:
+  rag:
     build:
-      context: ./llm
-    container_name: kantropos-llm
+      context: ./rag
+    container_name: kantropos-rag
     environment:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
     volumes:
-      - ./llm:/llm
+      - ./rag:/rag
 
   api:
     build:

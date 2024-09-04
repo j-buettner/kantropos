@@ -1,6 +1,6 @@
-package com.kantropos.mvp.repository;
+package com.mpg.kantropos.repository;
 
-import com.kantropos.mvp.model.Metadata;
+import com.mpg.kantropos.model.Metadata;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

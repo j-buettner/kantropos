@@ -1,4 +1,4 @@
-package com.kantropos.mvp.controller.dtos;
+package com.mpg.kantropos.controller.dtos;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 

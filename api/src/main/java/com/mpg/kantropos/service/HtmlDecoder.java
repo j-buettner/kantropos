@@ -1,4 +1,4 @@
-package com.kantropos.mvp.service;
+package com.mpg.kantropos.service;
 
 import org.apache.commons.text.StringEscapeUtils;
 import org.springframework.stereotype.Service;

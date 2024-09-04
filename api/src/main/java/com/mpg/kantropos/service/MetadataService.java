@@ -1,9 +1,9 @@
-package com.kantropos.mvp.service;
+package com.mpg.kantropos.service;
 
-import com.kantropos.mvp.controller.dtos.MetadataDTO;
-import com.kantropos.mvp.exception.MetadataNotFoundException;
-import com.kantropos.mvp.model.Metadata;
-import com.kantropos.mvp.repository.MetadataRepository;
+import com.mpg.kantropos.controller.dtos.MetadataDTO;
+import com.mpg.kantropos.exception.MetadataNotFoundException;
+import com.mpg.kantropos.model.Metadata;
+import com.mpg.kantropos.repository.MetadataRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
