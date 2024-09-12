@@ -22,8 +22,12 @@ export interface ChatAnswer {
   }>
 }
 
-export async function postChat(question: string): Promise<ChatAnswer> {
+export async function postChat(
+  question: string,
+  header: HeadersInit,
+): Promise<ChatAnswer> {
   const queryResponse = await fetch(`${baseUrl}/chat`, {
+    headers: header,
     method: 'POST',
     body: question,
   })

@@ -5,6 +5,7 @@ import {
   SourceMetadata,
   SourcesMetadata,
 } from '@/hooks/useLLMChat/getMetadata'
+import { useGetHeader } from '@/hooks/useLLMChat/useGetHeader'
 
 interface DialogueEntry {
   key: string
@@ -29,6 +30,7 @@ export function useLLMChat(): LLMQuery {
   const [dialogue, setDialogue] = useState<DialogueEntry[]>([])
   const [references, setReferences] = useState<Reference[] | undefined>()
   const [error, setError] = useState<string | undefined>(undefined)
+  const header = useGetHeader()
 
   useEffect(() => {
     void resetDialogue()
@@ -68,8 +70,8 @@ export function useLLMChat(): LLMQuery {
       setDialogue((prevDialogue) => [...prevDialogue, newEntry])
 
       try {
-        const answer = await postChat(question)
-        const sourcesMetadata = await getMetadataForAnswer(answer)
+        const answer = await postChat(question, header)
+        const sourcesMetadata = await getMetadataForAnswer(answer, header)
         const answerReferences = mapAnswerWithMetadata(answer, sourcesMetadata)
 
         setAnswerForEntry(newEntry.key, answer)
@@ -90,6 +92,7 @@ export function useLLMChat(): LLMQuery {
   async function resetDialogue() {
     try {
       await fetch('http://localhost:8080/chat/reset', {
+        headers: header,
         method: 'post',
       })
       setError(undefined)
