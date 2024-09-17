@@ -6,6 +6,8 @@ from llama_index.core.chat_engine import ContextChatEngine
 from llama_index.core.memory import ChatMemoryBuffer
 from llama_index.core.postprocessor import SimilarityPostprocessor
 from llama_index.core.retrievers import VectorIndexRetriever
+from llama_index.vector_stores.milvus import MilvusVectorStore
+from llama_index.core import SimpleDirectoryReader
 
 import config
 from src.data_util import CustomPDFReader, directory_exists
@@ -13,6 +15,7 @@ from src.data_util import CustomPDFReader, directory_exists
 chat_engine = None
 index = None
 
+use_db = True
 
 def initialize():
     global chat_engine
@@ -46,6 +49,20 @@ def initialize():
 def initialize_vector_store_index():
     global index
 
+    if (use_db):
+        print(f"using vector db")
+        raw_documents = SimpleDirectoryReader(
+            input_files=["./data/paul_graham_essay.txt"]
+        ).load_data()
+        documents = []
+        for i, doc in enumerate(raw_documents):
+            print(doc)
+            documents.append(Document(text=doc.text, metadata=doc.metadata, doc_id=f"doc_{i + 1}"))
+        vector_store = MilvusVectorStore(uri="./milvus_test.db", dim=1536, overwrite=True)
+        print(len(documents))
+        storage_context = StorageContext.from_defaults(vector_store=vector_store)
+        index = VectorStoreIndex.from_documents(documents, storage_context=storage_context)
+        return
     if (not directory_exists(config.storage_directory) or not config.use_persistent_store
             or config.force_creating_persistent_store):
         print(f"creating vector store index from documents")
