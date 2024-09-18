@@ -15,16 +15,16 @@ services:
       - --host
       - 0.0.0.0
       - --port
-      - '8080'
+      - '8081'
       - --scheme
       - http
+    container_name: kantropos-weaviate
     image: cr.weaviate.io/semitechnologies/weaviate:1.26.4
     ports:
       - 8081:8081
       - 50051:50051
     volumes:
       - weaviate_data:/var/lib/weaviate
-    restart: on-failure:0
     environment:
       QUERY_DEFAULTS_LIMIT: 25
       AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: 'true'
@@ -39,6 +39,8 @@ services:
     container_name: kantropos-rag
     environment:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
+    depends_on:
+      - weaviate
     volumes:
       - ./rag:/rag
 
