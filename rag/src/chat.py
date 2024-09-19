@@ -4,21 +4,19 @@ from llama_index.core import (VectorStoreIndex, Document, get_response_synthesiz
                               StorageContext)
 from llama_index.core.chat_engine import ContextChatEngine
 from llama_index.core.memory import ChatMemoryBuffer
-from llama_index.core.postprocessor import SimilarityPostprocessor
+#from llama_index.core.postprocessor import SimilarityPostprocessor
 from llama_index.core.retrievers import VectorIndexRetriever
 from llama_index.vector_stores.weaviate import WeaviateVectorStore
-import weaviate
 import config
-from config import collection_name_prefix
-from src.data_util import CustomPDFReader
+from src.data_util import CustomPDFReader, collection_exists, print_collection_details, connect_to_db, \
+    disconnect_from_db, get_weaviate_client
+from llama_index.core.vector_stores.types import VectorStoreQueryMode
 
 chat_engine = None
 index = None
 
 fill_db = False
 delete_collection_first = False
-
-weaviate_client = None
 
 def initialize():
     global chat_engine
@@ -32,7 +30,10 @@ def initialize():
     retriever = VectorIndexRetriever(
         index=index,
         similarity_top_k=config.retriever_similarity_top_k,
+        #similarity_key="distance",
         embed_model=config.embed_model,
+        #alpha=0,
+        vector_store_query_mode=VectorStoreQueryMode.HYBRID
     )
 
     response_synthesizer = get_response_synthesizer()
@@ -43,48 +44,28 @@ def initialize():
         response_synthesizer=response_synthesizer,
         memory=memory,
         system_prompt=config.system_prompt,
-        node_postprocessors=[SimilarityPostprocessor(similarity_cutoff=config.similarity_cutoff)],
+        #node_postprocessors=[SimilarityPostprocessor(similarity_cutoff=config.similarity_cutoff)],
     )
 
     print(f"finished initializing chat engine")
 
-def connect_to_db():
-    global weaviate_client
-    if weaviate_client is None:
-        # consider using parameter skip_init_checks to allow faster db connections
-        weaviate_client = weaviate.connect_to_local(
-            host="weaviate",
-            port=8081,
-            grpc_port=50051,
-        )
-    else:
-        weaviate_client.connect()
-    if weaviate_client.is_ready():
-        print(f"databank connection established")
-    else:
-        print(f"databank connection could not be established")
 
-def disconnect_from_db():
-    global weaviate_client
-    if weaviate_client.is_ready():
-        weaviate_client.close()
-        print(f"databank connection terminated")
-    else:
-        print(f"no existing databank connection")
 
 def initialize_vector_store_index():
     global index
-    global weaviate_client
 
     connect_to_db()
+    vector_store = WeaviateVectorStore(weaviate_client=get_weaviate_client(), index_name=config.collection_name)
 
-    vector_store = WeaviateVectorStore(weaviate_client=weaviate_client, index_name=config.collection_name)
+    if fill_db and delete_collection_first and collection_exists():
+        # weaviate_client.collections.delete(config.collection_name)
+        print_collection_details()
+        vector_store.delete_index()
+        print(f"deleted existing collection: ",config.collection_name)
+        print_collection_details()
 
-    if fill_db or not weaviate_client.collections.exists(collection_name_prefix):
+    if fill_db or not collection_exists():
         print(f"create vector store index from data sources")
-        if delete_collection_first and weaviate_client.collections.exists(config.collection_name):
-            weaviate_client.collections.delete(config.collection_name)
-            print(f"deleted existing collection: ",config.collection_name)
         custom_reader = CustomPDFReader(input_dir=config.data_directory)
         raw_documents = custom_reader.load_data()
         documents = []
@@ -95,9 +76,9 @@ def initialize_vector_store_index():
     else:
         print(f"loading vector store index from vector store (database collection)")
         index = VectorStoreIndex.from_vector_store(vector_store)
-
+    print(get_weaviate_client().collections.get(config.collection_name))
+    print_collection_details()
     disconnect_from_db()
-
     print(f"finished creating vector store index")
 
 
@@ -108,12 +89,10 @@ def chat_result_to_json_string(chat_result):
         merged = '{' + '"response":' + response + ',"source_nodes":' + source_nodes + '}'
         return merged
     except json.JSONDecodeError as e:
-        print("Failed to decode JSON:", e)
+        print(f"Failed to decode JSON:", e)
 
 
 def process_chat(content: str):
-    global chat_engine
-
     if chat_engine is None:
         initialize()
     connect_to_db()
@@ -123,7 +102,5 @@ def process_chat(content: str):
 
 
 def reset_chat():
-    global chat_engine
-
     if not chat_engine is None:
         chat_engine.reset()
