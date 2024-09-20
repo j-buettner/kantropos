@@ -4,6 +4,7 @@ import pymupdf
 
 from config import collection_name
 import weaviate
+import qdrant_client
 
 weaviate_client = None
 
@@ -56,7 +57,8 @@ def print_collection_details():
 
 
 def collection_exists():
-    return weaviate_client.collections.exists(collection_name)
+    #return weaviate_client.collections.exists(collection_name)
+    return True
 
 def connect_to_db():
     global weaviate_client
@@ -83,3 +85,11 @@ def disconnect_from_db():
 
 def get_weaviate_client():
     return weaviate_client
+
+def get_qdrant_client():
+    global qdr_client
+    qdr_client = qdrant_client.QdrantClient(
+        host="qdrant",
+        port=6333
+    )
+    return qdr_client

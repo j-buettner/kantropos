@@ -6,16 +6,20 @@ from llama_index.core.chat_engine import ContextChatEngine
 from llama_index.core.memory import ChatMemoryBuffer
 #from llama_index.core.postprocessor import SimilarityPostprocessor
 from llama_index.core.retrievers import VectorIndexRetriever
+from llama_index.vector_stores.qdrant import QdrantVectorStore
 from llama_index.vector_stores.weaviate import WeaviateVectorStore
+from qdrant_client.models import Distance
+
 import config
 from src.data_util import CustomPDFReader, collection_exists, print_collection_details, connect_to_db, \
-    disconnect_from_db, get_weaviate_client
+    disconnect_from_db, get_weaviate_client, get_qdrant_client
 from llama_index.core.vector_stores.types import VectorStoreQueryMode
+from qdrant_client.http import models as rest
 
 chat_engine = None
 index = None
 
-fill_db = False
+fill_db = True
 delete_collection_first = False
 
 def initialize():
@@ -33,7 +37,7 @@ def initialize():
         #similarity_key="distance",
         embed_model=config.embed_model,
         #alpha=0,
-        vector_store_query_mode=VectorStoreQueryMode.HYBRID
+        vector_store_query_mode=VectorStoreQueryMode.HYBRID,
     )
 
     response_synthesizer = get_response_synthesizer()
@@ -54,15 +58,25 @@ def initialize():
 def initialize_vector_store_index():
     global index
 
-    connect_to_db()
-    vector_store = WeaviateVectorStore(weaviate_client=get_weaviate_client(), index_name=config.collection_name)
+    #connect_to_db()
+    #vector_store = WeaviateVectorStore(weaviate_client=get_weaviate_client(), index_name=config.collection_name)
+    # get_qdrant_client().recreate_collection(
+    #     collection_name=config.collection_name,
+    #     vectors_config={
+    #         "text-dense": rest.VectorParams(size=1536, distance=rest.Distance.COSINE),
+    #         "text-dense-new": rest.VectorParams(size=1536, distance=rest.Distance.COSINE),
+    #     },
+    # )
+    get_qdrant_client().delete_collection(collection_name=config.collection_name)
+    vector_store = QdrantVectorStore(client=get_qdrant_client(), collection_name=config.collection_name, enable_hybrid=True)
+                                     #vector_size=1536, distance_metric=Distance.COSINE)
 
     if fill_db and delete_collection_first and collection_exists():
         # weaviate_client.collections.delete(config.collection_name)
-        print_collection_details()
-        vector_store.delete_index()
+        #print_collection_details()
+        #vector_store.delete_index()
         print(f"deleted existing collection: ",config.collection_name)
-        print_collection_details()
+        #print_collection_details()
 
     if fill_db or not collection_exists():
         print(f"create vector store index from data sources")
@@ -76,9 +90,9 @@ def initialize_vector_store_index():
     else:
         print(f"loading vector store index from vector store (database collection)")
         index = VectorStoreIndex.from_vector_store(vector_store)
-    print(get_weaviate_client().collections.get(config.collection_name))
-    print_collection_details()
-    disconnect_from_db()
+    #print(get_weaviate_client().collections.get(config.collection_name))
+    #print_collection_details()
+    #disconnect_from_db()
     print(f"finished creating vector store index")
 
 
@@ -95,9 +109,9 @@ def chat_result_to_json_string(chat_result):
 def process_chat(content: str):
     if chat_engine is None:
         initialize()
-    connect_to_db()
+    #connect_to_db()
     result = chat_engine.chat(content)
-    disconnect_from_db()
+    #disconnect_from_db()
     return chat_result_to_json_string(result)
 
 
