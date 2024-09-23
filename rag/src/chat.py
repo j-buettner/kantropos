@@ -14,13 +14,17 @@ import config
 from src.data_util import CustomPDFReader, collection_exists, print_collection_details, connect_to_db, \
     disconnect_from_db, get_weaviate_client, get_qdrant_client
 from llama_index.core.vector_stores.types import VectorStoreQueryMode
-from qdrant_client.http import models as rest
+#from qdrant_client.http import models as rest
+#from llama_index.embeddings.fastembed import FastEmbedEmbedding
+from llama_index.core import Settings
 
 chat_engine = None
 index = None
 
 fill_db = True
-delete_collection_first = False
+delete_collection_first = True
+
+Settings.embed_model = config.embed_model
 
 def initialize():
     global chat_engine
@@ -38,6 +42,7 @@ def initialize():
         embed_model=config.embed_model,
         #alpha=0,
         vector_store_query_mode=VectorStoreQueryMode.HYBRID,
+        enable_hybrid=True,
     )
 
     response_synthesizer = get_response_synthesizer()
@@ -67,14 +72,18 @@ def initialize_vector_store_index():
     #         "text-dense-new": rest.VectorParams(size=1536, distance=rest.Distance.COSINE),
     #     },
     # )
-    get_qdrant_client().delete_collection(collection_name=config.collection_name)
-    vector_store = QdrantVectorStore(client=get_qdrant_client(), collection_name=config.collection_name, enable_hybrid=True)
+    #get_qdrant_client().delete_collection(collection_name=config.collection_name)
+    vector_store = QdrantVectorStore(client=get_qdrant_client(), collection_name=config.collection_name,
+                                     distance=Distance.COSINE)
+                                     #, enable_hybrid=True)
+                                     #, enable_hybrid=True, prefer_grpc=False)
                                      #vector_size=1536, distance_metric=Distance.COSINE)
 
     if fill_db and delete_collection_first and collection_exists():
         # weaviate_client.collections.delete(config.collection_name)
         #print_collection_details()
         #vector_store.delete_index()
+        #get_qdrant_client().delete_collection(config.collection_name)
         print(f"deleted existing collection: ",config.collection_name)
         #print_collection_details()
 
