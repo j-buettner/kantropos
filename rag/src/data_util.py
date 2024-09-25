@@ -1,9 +1,11 @@
 import os
+import typing
 
 import pymupdf
-
+from llama_index.core import Document
 from config import collection_name
 import weaviate
+from weaviate.util import generate_uuid5
 
 weaviate_client = None
 
@@ -46,6 +48,15 @@ class CustomPDFReader():
 
 def directory_exists(storage_directory: str):
     return os.path.exists(storage_directory)
+
+def get_documents_from_directory(input_dir):
+    custom_reader = CustomPDFReader(input_dir=input_dir)
+    raw_documents = custom_reader.load_data()
+    documents = []
+    for i, doc in enumerate(raw_documents):
+        doc_filename = doc["metadata"]["filename"]
+        documents.append(Document(text=doc["text"], metadata=doc["metadata"], doc_id=doc_filename, id_=generate_uuid5(doc_filename)))
+    return documents
 
 def print_collection_details():
     if collection_exists():

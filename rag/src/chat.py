@@ -1,4 +1,5 @@
 import json
+from fileinput import filename
 
 from llama_index.core import (VectorStoreIndex, Document, get_response_synthesizer,
                               StorageContext)
@@ -9,14 +10,15 @@ from llama_index.core.retrievers import VectorIndexRetriever
 from llama_index.vector_stores.weaviate import WeaviateVectorStore
 import config
 from src.data_util import CustomPDFReader, collection_exists, print_collection_details, connect_to_db, \
-    disconnect_from_db, get_weaviate_client
+    disconnect_from_db, get_weaviate_client, get_documents_from_directory
 from llama_index.core.vector_stores.types import VectorStoreQueryMode
 
 chat_engine = None
 index = None
 
-fill_db = False
-delete_collection_first = False
+fill_db_from_scratch = False
+update_db = False
+
 
 def initialize():
     global chat_engine
@@ -55,28 +57,28 @@ def initialize_vector_store_index():
     global index
 
     connect_to_db()
-    vector_store = WeaviateVectorStore(weaviate_client=get_weaviate_client(), index_name=config.collection_name)
+    exists = collection_exists()
+    vector_store = WeaviateVectorStore(weaviate_client=get_weaviate_client(), index_name=config.collection_name)#, by_id= True)
 
-    if fill_db and delete_collection_first and collection_exists():
-        # weaviate_client.collections.delete(config.collection_name)
-        print_collection_details()
-        vector_store.delete_index()
+    if exists and fill_db_from_scratch:
         print(f"deleted existing collection: ",config.collection_name)
-        print_collection_details()
+        vector_store.delete_index()
+        exists = False
 
-    if fill_db or not collection_exists():
-        print(f"create vector store index from data sources")
-        custom_reader = CustomPDFReader(input_dir=config.data_directory)
-        raw_documents = custom_reader.load_data()
-        documents = []
-        for i, doc in enumerate(raw_documents):
-            documents.append(Document(text=doc["text"], metadata=doc["metadata"], doc_id=f"doc_{i + 1}"))
+    if not exists:
+        print(f"create vector store index from data sources, collection: ",config.collection_name)
+        documents = get_documents_from_directory(config.data_directory)
         storage_context = StorageContext.from_defaults(vector_store=vector_store)
         index = VectorStoreIndex.from_documents(documents, storage_context=storage_context, embed_model=config.embed_model, show_progress=True)
-    else:
-        print(f"loading vector store index from vector store (database collection)")
+    elif update_db:
+        print(f"updating vector store index from data sources, collection: ",config.collection_name)
+        documents = get_documents_from_directory(config.data_directory)
         index = VectorStoreIndex.from_vector_store(vector_store)
-    print(get_weaviate_client().collections.get(config.collection_name))
+        for doc in documents:
+            index.update(doc)
+    else:
+        print(f"loading vector store index from vector store, collection: ",config.collection_name)
+        index = VectorStoreIndex.from_vector_store(vector_store)
     print_collection_details()
     disconnect_from_db()
     print(f"finished creating vector store index")
