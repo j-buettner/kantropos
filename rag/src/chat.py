@@ -6,8 +6,10 @@ from llama_index.core import (VectorStoreIndex, Document, get_response_synthesiz
 from llama_index.core.chat_engine import ContextChatEngine
 from llama_index.core.memory import ChatMemoryBuffer
 #from llama_index.core.postprocessor import SimilarityPostprocessor
-from llama_index.core.retrievers import VectorIndexRetriever
+from llama_index.core.retrievers import VectorIndexRetriever, QueryFusionRetriever
 from llama_index.vector_stores.weaviate import WeaviateVectorStore
+from weaviate.gql.get import HybridFusion
+
 import config
 from src.data_util import CustomPDFReader, collection_exists, print_collection_details, connect_to_db, \
     disconnect_from_db, get_weaviate_client, get_documents_from_directory
@@ -17,11 +19,12 @@ chat_engine = None
 index = None
 
 fill_db_from_scratch = False
-update_db = False
+update_db = True
 
 
 def initialize():
     global chat_engine
+    global retriever
 
     print(f"initializing chat engine")
 
@@ -32,10 +35,24 @@ def initialize():
     retriever = VectorIndexRetriever(
         index=index,
         similarity_top_k=config.retriever_similarity_top_k,
-        #similarity_key="distance",
+        #sparse_top_k=config.retriever_similarity_top_k,
+        #similarity_key="cosine",
         embed_model=config.embed_model,
-        #alpha=0,
-        vector_store_query_mode=VectorStoreQueryMode.HYBRID
+        #alpha=0,# keyword search
+        #alpha=1,# vector similarity
+        # vector_store_query_mode=VectorStoreQueryMode.HYBRID,
+        # fusion_type = HybridFusion.RANKED,
+        vector_store_kwargs={
+            "metric": "cosine",
+        #     #"fusion_type": HybridFusion.RANKED,
+        #     #"similarity_key": "distance"
+        #     "fusion_type": "ranked",
+        #     "vector_type": "cosine",
+        #     "distance_metric": "cosine"
+         },
+        # fusion_type = "rankedFusion",
+        # vector_type = "cosine",
+        # distance_type = "cosine",
     )
 
     response_synthesizer = get_response_synthesizer()
@@ -55,10 +72,13 @@ def initialize():
 
 def initialize_vector_store_index():
     global index
+    global vector_store
 
     connect_to_db()
     exists = collection_exists()
-    vector_store = WeaviateVectorStore(weaviate_client=get_weaviate_client(), index_name=config.collection_name)#, by_id= True)
+    vector_store = WeaviateVectorStore(weaviate_client=get_weaviate_client(), index_name=config.collection_name)
+        #, similarity_key="cosine"
+        #, by_id= True)
 
     if exists and fill_db_from_scratch:
         print(f"deleted existing collection: ",config.collection_name)
@@ -98,6 +118,13 @@ def process_chat(content: str):
     if chat_engine is None:
         initialize()
     connect_to_db()
+
+    # response = retriever.retrieve(content)
+    # print(response)
+    #for item in response:
+    #    print(item["node"]["id_"], item["score"])
+    #vector_store.similarity_search(content, k=10)
+
     result = chat_engine.chat(content)
     disconnect_from_db()
     return chat_result_to_json_string(result)

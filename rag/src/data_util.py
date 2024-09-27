@@ -55,7 +55,8 @@ def get_documents_from_directory(input_dir):
     documents = []
     for i, doc in enumerate(raw_documents):
         doc_filename = doc["metadata"]["filename"]
-        documents.append(Document(text=doc["text"], metadata=doc["metadata"], doc_id=doc_filename, id_=generate_uuid5(doc_filename)))
+        #documents.append(Document(text=doc["text"], metadata=doc["metadata"], doc_id=doc_filename, id_=generate_uuid5(doc_filename)))
+        documents.append(Document(text=doc["text"], metadata=doc["metadata"], doc_id=doc_filename))
     return documents
 
 def print_collection_details():
