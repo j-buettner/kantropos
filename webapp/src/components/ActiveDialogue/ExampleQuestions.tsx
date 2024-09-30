@@ -1,10 +1,10 @@
-import { LLMQuery } from '@/hooks'
+import { UseActiveDialogue } from '@/hooks'
 import { cn } from '@/lib/utils'
 import { MessageCircleQuestion } from 'lucide-react'
 
 interface ExampleQuestionProps {
   questions: string[]
-  sendQuestion: LLMQuery['sendQuestion']
+  sendQuestion: UseActiveDialogue['sendQuestion']
 }
 
 export function ExampleQuestions(props: ExampleQuestionProps) {

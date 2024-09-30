@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import { QuestionList } from '@/components/shared/QuestionList'
 import { testing } from '@/lib/questions'
-import { LLMQuery } from '@/hooks'
+import { UseActiveDialogue } from '@/hooks'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import {
   Select,
@@ -22,7 +22,7 @@ import {
 import { useEffect, useState } from 'react'
 
 interface TabsPanelProps {
-  sendQuestion: LLMQuery['sendQuestion']
+  sendQuestion: UseActiveDialogue['sendQuestion']
 }
 export function TabsPanel(props: TabsPanelProps) {
   const { defaultTab, onTabChange } = useTabSearchParam()

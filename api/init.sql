@@ -2,8 +2,8 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 14.12 (Ubuntu 14.12-0ubuntu0.22.04.1)
--- Dumped by pg_dump version 14.12 (Ubuntu 14.12-0ubuntu0.22.04.1)
+-- Dumped from database version 14.13 (Ubuntu 14.13-0ubuntu0.22.04.1)
+-- Dumped by pg_dump version 14.13 (Ubuntu 14.13-0ubuntu0.22.04.1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -21,7 +21,80 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
--- Name: metadata; Type: TABLE; Schema: public; Owner: kantropos
+-- Name: dialogue_context; Type: TABLE; Schema: public; Owner: kantropos-user
+--
+
+CREATE TABLE public.dialogue_context (
+    created_date timestamp(6) without time zone,
+    last_modified_date timestamp(6) without time zone,
+    context_id character varying(255) NOT NULL,
+    user_id character varying(255)
+);
+
+
+ALTER TABLE public.dialogue_context OWNER TO "kantropos-user";
+
+--
+-- Name: dialogue_context_exchanges; Type: TABLE; Schema: public; Owner: kantropos-user
+--
+
+CREATE TABLE public.dialogue_context_exchanges (
+    exchanges_id bigint NOT NULL,
+    dialogue_context_context_id character varying(255) NOT NULL
+);
+
+
+ALTER TABLE public.dialogue_context_exchanges OWNER TO "kantropos-user";
+
+--
+-- Name: exchange; Type: TABLE; Schema: public; Owner: kantropos-user
+--
+
+CREATE TABLE public.exchange (
+    created_date timestamp(6) without time zone,
+    id bigint NOT NULL,
+    answer text,
+    question character varying(255)
+);
+
+
+ALTER TABLE public.exchange OWNER TO "kantropos-user";
+
+--
+-- Name: exchange_id_seq; Type: SEQUENCE; Schema: public; Owner: kantropos-user
+--
+
+CREATE SEQUENCE public.exchange_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.exchange_id_seq OWNER TO "kantropos-user";
+
+--
+-- Name: exchange_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: kantropos-user
+--
+
+ALTER SEQUENCE public.exchange_id_seq OWNED BY public.exchange.id;
+
+
+--
+-- Name: exchange_source_nodes; Type: TABLE; Schema: public; Owner: kantropos-user
+--
+
+CREATE TABLE public.exchange_source_nodes (
+    exchange_id bigint NOT NULL,
+    source_nodes_id bigint NOT NULL
+);
+
+
+ALTER TABLE public.exchange_source_nodes OWNER TO "kantropos-user";
+
+--
+-- Name: metadata; Type: TABLE; Schema: public; Owner: kantropos-user
 --
 
 CREATE TABLE public.metadata (
@@ -33,10 +106,10 @@ CREATE TABLE public.metadata (
 );
 
 
-ALTER TABLE public.metadata OWNER TO kantropos;
+ALTER TABLE public.metadata OWNER TO "kantropos-user";
 
 --
--- Name: metadata_authors; Type: TABLE; Schema: public; Owner: kantropos
+-- Name: metadata_authors; Type: TABLE; Schema: public; Owner: kantropos-user
 --
 
 CREATE TABLE public.metadata_authors (
@@ -46,10 +119,10 @@ CREATE TABLE public.metadata_authors (
 );
 
 
-ALTER TABLE public.metadata_authors OWNER TO kantropos;
+ALTER TABLE public.metadata_authors OWNER TO "kantropos-user";
 
 --
--- Name: metadata_id_seq; Type: SEQUENCE; Schema: public; Owner: kantropos
+-- Name: metadata_id_seq; Type: SEQUENCE; Schema: public; Owner: kantropos-user
 --
 
 CREATE SEQUENCE public.metadata_id_seq
@@ -61,24 +134,105 @@ CREATE SEQUENCE public.metadata_id_seq
     CACHE 1;
 
 
-ALTER TABLE public.metadata_id_seq OWNER TO kantropos;
+ALTER TABLE public.metadata_id_seq OWNER TO "kantropos-user";
 
 --
--- Name: metadata_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: kantropos
+-- Name: metadata_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: kantropos-user
 --
 
 ALTER SEQUENCE public.metadata_id_seq OWNED BY public.metadata.id;
 
 
 --
--- Name: metadata id; Type: DEFAULT; Schema: public; Owner: kantropos
+-- Name: source_node; Type: TABLE; Schema: public; Owner: kantropos-user
+--
+
+CREATE TABLE public.source_node (
+    score double precision NOT NULL,
+    id bigint NOT NULL,
+    excerpt text,
+    filename character varying(255)
+);
+
+
+ALTER TABLE public.source_node OWNER TO "kantropos-user";
+
+--
+-- Name: source_node_id_seq; Type: SEQUENCE; Schema: public; Owner: kantropos-user
+--
+
+CREATE SEQUENCE public.source_node_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.source_node_id_seq OWNER TO "kantropos-user";
+
+--
+-- Name: source_node_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: kantropos-user
+--
+
+ALTER SEQUENCE public.source_node_id_seq OWNED BY public.source_node.id;
+
+
+--
+-- Name: exchange id; Type: DEFAULT; Schema: public; Owner: kantropos-user
+--
+
+ALTER TABLE ONLY public.exchange ALTER COLUMN id SET DEFAULT nextval('public.exchange_id_seq'::regclass);
+
+
+--
+-- Name: metadata id; Type: DEFAULT; Schema: public; Owner: kantropos-user
 --
 
 ALTER TABLE ONLY public.metadata ALTER COLUMN id SET DEFAULT nextval('public.metadata_id_seq'::regclass);
 
 
 --
--- Data for Name: metadata; Type: TABLE DATA; Schema: public; Owner: kantropos
+-- Name: source_node id; Type: DEFAULT; Schema: public; Owner: kantropos-user
+--
+
+ALTER TABLE ONLY public.source_node ALTER COLUMN id SET DEFAULT nextval('public.source_node_id_seq'::regclass);
+
+
+--
+-- Data for Name: dialogue_context; Type: TABLE DATA; Schema: public; Owner: kantropos-user
+--
+
+COPY public.dialogue_context (created_date, last_modified_date, context_id, user_id) FROM stdin;
+\.
+
+
+--
+-- Data for Name: dialogue_context_exchanges; Type: TABLE DATA; Schema: public; Owner: kantropos-user
+--
+
+COPY public.dialogue_context_exchanges (exchanges_id, dialogue_context_context_id) FROM stdin;
+\.
+
+
+--
+-- Data for Name: exchange; Type: TABLE DATA; Schema: public; Owner: kantropos-user
+--
+
+COPY public.exchange (created_date, id, answer, question) FROM stdin;
+\.
+
+
+--
+-- Data for Name: exchange_source_nodes; Type: TABLE DATA; Schema: public; Owner: kantropos-user
+--
+
+COPY public.exchange_source_nodes (exchange_id, source_nodes_id) FROM stdin;
+\.
+
+
+--
+-- Data for Name: metadata; Type: TABLE DATA; Schema: public; Owner: kantropos-user
 --
 
 COPY public.metadata (id, key, paper_abstract, publication_year, title) FROM stdin;
@@ -3608,7 +3762,7 @@ COPY public.metadata (id, key, paper_abstract, publication_year, title) FROM std
 
 
 --
--- Data for Name: metadata_authors; Type: TABLE DATA; Schema: public; Owner: kantropos
+-- Data for Name: metadata_authors; Type: TABLE DATA; Schema: public; Owner: kantropos-user
 --
 
 COPY public.metadata_authors (metadata_id, author, author_order) FROM stdin;
@@ -32769,14 +32923,68 @@ COPY public.metadata_authors (metadata_id, author, author_order) FROM stdin;
 
 
 --
--- Name: metadata_id_seq; Type: SEQUENCE SET; Schema: public; Owner: kantropos
+-- Data for Name: source_node; Type: TABLE DATA; Schema: public; Owner: kantropos-user
+--
+
+COPY public.source_node (score, id, excerpt, filename) FROM stdin;
+\.
+
+
+--
+-- Name: exchange_id_seq; Type: SEQUENCE SET; Schema: public; Owner: kantropos-user
+--
+
+SELECT pg_catalog.setval('public.exchange_id_seq', 1, false);
+
+
+--
+-- Name: metadata_id_seq; Type: SEQUENCE SET; Schema: public; Owner: kantropos-user
 --
 
 SELECT pg_catalog.setval('public.metadata_id_seq', 3522, true);
 
 
 --
--- Name: metadata_authors metadata_authors_pkey; Type: CONSTRAINT; Schema: public; Owner: kantropos
+-- Name: source_node_id_seq; Type: SEQUENCE SET; Schema: public; Owner: kantropos-user
+--
+
+SELECT pg_catalog.setval('public.source_node_id_seq', 1, false);
+
+
+--
+-- Name: dialogue_context_exchanges dialogue_context_exchanges_exchanges_id_key; Type: CONSTRAINT; Schema: public; Owner: kantropos-user
+--
+
+ALTER TABLE ONLY public.dialogue_context_exchanges
+    ADD CONSTRAINT dialogue_context_exchanges_exchanges_id_key UNIQUE (exchanges_id);
+
+
+--
+-- Name: dialogue_context dialogue_context_pkey; Type: CONSTRAINT; Schema: public; Owner: kantropos-user
+--
+
+ALTER TABLE ONLY public.dialogue_context
+    ADD CONSTRAINT dialogue_context_pkey PRIMARY KEY (context_id);
+
+
+--
+-- Name: exchange exchange_pkey; Type: CONSTRAINT; Schema: public; Owner: kantropos-user
+--
+
+ALTER TABLE ONLY public.exchange
+    ADD CONSTRAINT exchange_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: exchange_source_nodes exchange_source_nodes_source_nodes_id_key; Type: CONSTRAINT; Schema: public; Owner: kantropos-user
+--
+
+ALTER TABLE ONLY public.exchange_source_nodes
+    ADD CONSTRAINT exchange_source_nodes_source_nodes_id_key UNIQUE (source_nodes_id);
+
+
+--
+-- Name: metadata_authors metadata_authors_pkey; Type: CONSTRAINT; Schema: public; Owner: kantropos-user
 --
 
 ALTER TABLE ONLY public.metadata_authors
@@ -32784,7 +32992,7 @@ ALTER TABLE ONLY public.metadata_authors
 
 
 --
--- Name: metadata metadata_pkey; Type: CONSTRAINT; Schema: public; Owner: kantropos
+-- Name: metadata metadata_pkey; Type: CONSTRAINT; Schema: public; Owner: kantropos-user
 --
 
 ALTER TABLE ONLY public.metadata
@@ -32792,7 +33000,7 @@ ALTER TABLE ONLY public.metadata
 
 
 --
--- Name: metadata uk_64x5o3ya3vqpyfusfxlu82s45; Type: CONSTRAINT; Schema: public; Owner: kantropos
+-- Name: metadata uk_64x5o3ya3vqpyfusfxlu82s45; Type: CONSTRAINT; Schema: public; Owner: kantropos-user
 --
 
 ALTER TABLE ONLY public.metadata
@@ -32800,7 +33008,47 @@ ALTER TABLE ONLY public.metadata
 
 
 --
--- Name: metadata_authors fkrejnx4l0vp4d7yuaa2wt5gha5; Type: FK CONSTRAINT; Schema: public; Owner: kantropos
+-- Name: source_node source_node_pkey; Type: CONSTRAINT; Schema: public; Owner: kantropos-user
+--
+
+ALTER TABLE ONLY public.source_node
+    ADD CONSTRAINT source_node_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: exchange_source_nodes fk2glrjgsmdtrv37k6f2fi5b0kt; Type: FK CONSTRAINT; Schema: public; Owner: kantropos-user
+--
+
+ALTER TABLE ONLY public.exchange_source_nodes
+    ADD CONSTRAINT fk2glrjgsmdtrv37k6f2fi5b0kt FOREIGN KEY (exchange_id) REFERENCES public.exchange(id);
+
+
+--
+-- Name: dialogue_context_exchanges fkcrkybfiv0wqg29mtbuohvmvb5; Type: FK CONSTRAINT; Schema: public; Owner: kantropos-user
+--
+
+ALTER TABLE ONLY public.dialogue_context_exchanges
+    ADD CONSTRAINT fkcrkybfiv0wqg29mtbuohvmvb5 FOREIGN KEY (exchanges_id) REFERENCES public.exchange(id);
+
+
+--
+-- Name: exchange_source_nodes fkd2h267t257oxg671mkeliisnt; Type: FK CONSTRAINT; Schema: public; Owner: kantropos-user
+--
+
+ALTER TABLE ONLY public.exchange_source_nodes
+    ADD CONSTRAINT fkd2h267t257oxg671mkeliisnt FOREIGN KEY (source_nodes_id) REFERENCES public.source_node(id);
+
+
+--
+-- Name: dialogue_context_exchanges fkiv2qhocg4111bfahttx9ibllq; Type: FK CONSTRAINT; Schema: public; Owner: kantropos-user
+--
+
+ALTER TABLE ONLY public.dialogue_context_exchanges
+    ADD CONSTRAINT fkiv2qhocg4111bfahttx9ibllq FOREIGN KEY (dialogue_context_context_id) REFERENCES public.dialogue_context(context_id);
+
+
+--
+-- Name: metadata_authors fkrejnx4l0vp4d7yuaa2wt5gha5; Type: FK CONSTRAINT; Schema: public; Owner: kantropos-user
 --
 
 ALTER TABLE ONLY public.metadata_authors

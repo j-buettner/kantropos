@@ -1,53 +1,44 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { KeycloakProps } from '@/auth/types/auth'
 import Keycloak from 'keycloak-js'
 
-export function useInitKeycloak(): KeycloakProps | undefined {
-  const keycloakInstance = useRef<Keycloak>()
-  const [keycloakProps, setKeycloakProps] = useState<KeycloakProps | undefined>(
-    undefined,
-  )
+export function useInitKeycloak(): Keycloak | undefined {
+  const keycloakInitialized = useRef(false)
+  const [keycloak, setKeycloak] = useState<Keycloak | undefined>(undefined)
 
   useEffect(() => {
-    if (keycloakInstance.current !== undefined) {
+    if (keycloakInitialized.current) {
       return
     }
 
-    const keycloak = new Keycloak({
-      url: 'https://idp.mumie.net/auth/',
-      realm: 'kantropos',
-      clientId: 'kantropos-webapp',
-    })
-    keycloakInstance.current = keycloak
+    keycloakInitialized.current = true
 
-    keycloak
-      .init({
-        onLoad: 'login-required',
-        checkLoginIframe: false,
+    async function initKeycloak() {
+      const Keycloak = (await import('keycloak-js')).default
+      const keycloak = new Keycloak({
+        url: 'https://idp.mumie.net/auth/',
+        realm: 'kantropos',
+        clientId: 'kantropos-webapp',
       })
-      .then((auth) => {
-        setKeycloakProps(() => {
-          const props = {
-            authenticated: auth,
-            logout: keycloak.logout,
-            token: keycloak.token,
-          }
-          if (!auth) {
-            return props
-          }
-          return {
-            ...props,
-            user: {
-              name: keycloak.tokenParsed?.preferred_username,
-              roles: keycloak.tokenParsed?.realm_access?.roles,
-            },
-          }
+
+      try {
+        const authenticated = await keycloak.init({
+          onLoad: 'login-required',
+          checkLoginIframe: false,
         })
-      })
-      .catch((err) => console.error('Failed to initialize Keycloak', err))
+        if (!authenticated) {
+          return
+        }
+      } catch (error: unknown) {
+        console.error('Failed to initialize Keycloak', error)
+      } finally {
+        setKeycloak(keycloak)
+      }
+    }
+
+    void initKeycloak()
   }, [])
 
-  return keycloakProps
+  return keycloak
 }

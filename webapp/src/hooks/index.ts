@@ -1,5 +1,9 @@
 export {
-  useLLMChat,
-  type LLMQuery,
+  useActiveDialogue,
+  type UseActiveDialogue,
+} from './useActiveDialogue/useActiveDialogue'
+export {
   type Reference,
-} from './useLLMChat/useLLMChat'
+  type ExchangeAnswer,
+  type ActiveDialogueState,
+} from './useActiveDialogue/dialogue.types'

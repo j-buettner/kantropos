@@ -1,5 +1,4 @@
 import { H2 } from '@/components/ui/Typography'
-import { LLMQuery } from '@/hooks'
 import { Info } from 'lucide-react'
 import {
   ReferenceDialogContent,
@@ -8,10 +7,11 @@ import {
 import { Fragment, useState } from 'react'
 import { ReferenceBox } from '@/components/References/ReferenceBox'
 import { Spacer } from '@/components/References/Spacer'
+import { ActiveDialogueState } from '@/hooks/useActiveDialogue/dialogue.types'
 
 interface ReferencesProps {
-  references?: LLMQuery['references']
-  container: any
+  references?: ActiveDialogueState['selectedExchange']['references']
+  container: Element | null | undefined
 }
 
 export function References(props: ReferencesProps) {
@@ -37,7 +37,7 @@ export function References(props: ReferencesProps) {
         ) : (
           props.references.map((reference) => (
             <Fragment
-              key={`${reference.metadata.key}-${reference.sourceNodes[0]?.score ?? 0.0}`}
+              key={`${reference.title}-${reference.sourceNodes[0]?.score ?? 0.0}`}
             >
               <Spacer />
               <ReferenceBox

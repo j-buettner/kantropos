@@ -1,14 +1,14 @@
 'use client'
 
-import { useLLMChat } from '@/hooks'
-import { ChatDialogue } from '@/components/ChatDialogue'
+import { useActiveDialogue } from '@/hooks'
+import { ActiveDialogue } from '@/components/ActiveDialogue'
 import { References } from '@/components/References'
 import { Sidebar } from '@/components/Sidebar'
 import { cn } from '@/lib/utils'
 import { useState } from 'react'
 
 export default function Home() {
-  const query = useLLMChat()
+  const activeDialogueStore = useActiveDialogue()
   const [container, setContainer] = useState<HTMLElement | null>(null)
 
   return (
@@ -20,19 +20,22 @@ export default function Home() {
     >
       <div className={cn('bg-card border-r p-3', 'overflow-auto')}>
         <Sidebar
-          sendQuestion={query.sendQuestion}
-          resetDialogue={query.resetDialogue}
+          sendQuestion={activeDialogueStore.sendQuestion}
+          startNewDialogue={activeDialogueStore.startNewDialogue}
         />
       </div>
       <main>
-        <ChatDialogue
-          sendQuestion={query.sendQuestion}
-          dialogue={query.dialogue}
-          error={query.error}
+        <ActiveDialogue
+          sendQuestion={activeDialogueStore.sendQuestion}
+          exchanges={activeDialogueStore.state.exchanges}
+          newExchange={activeDialogueStore.state.newExchange}
         />
       </main>
       <aside ref={setContainer} className={cn('border-l contain-strict')}>
-        <References references={query.references} container={container} />
+        <References
+          references={activeDialogueStore.state.selectedExchange.references}
+          container={container}
+        />
       </aside>
     </div>
   )

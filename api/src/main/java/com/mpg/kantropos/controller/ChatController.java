@@ -1,63 +1,66 @@
 package com.mpg.kantropos.controller;
 
-import com.mpg.kantropos.controller.dtos.MetadataDTO;
+import com.mpg.kantropos.controller.dtos.ChatResponse;
+import com.mpg.kantropos.exception.DialogueContextNotFoundException;
 import com.mpg.kantropos.exception.MetadataNotFoundException;
-import com.mpg.kantropos.service.MetadataService;
+import com.mpg.kantropos.exception.ResponseNotCreatableException;
+import com.mpg.kantropos.security.authorizers.DialogueContextAuthorizer;
+import com.mpg.kantropos.service.ChatService;
 import org.springframework.http.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.RestTemplate;
-
-import java.nio.charset.StandardCharsets;
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
 
 @RestController
 @CrossOrigin(origins = "*")
 public class ChatController {
-  private static final String RAG_URL = "http://rag:8000/chat";
-  
-  private final RestTemplate restTemplate;
-  private final MetadataService metadataService;
-  
-  public ChatController(MetadataService metadataService) {
-    this.metadataService = metadataService;
-    this.restTemplate = new RestTemplate();
+
+  @SuppressWarnings({"unused", "FieldCanBeLocal"})
+  private final DialogueContextAuthorizer dialogueContextAuthorizer;
+
+  private final ChatService chatService;
+
+  public ChatController(DialogueContextAuthorizer dialogueContextAuthorizer, ChatService chatService) {
+    this.dialogueContextAuthorizer = dialogueContextAuthorizer;
+    this.chatService = chatService;
   }
-  
-  @PostMapping("/chat")
-  public ResponseEntity<String> chat(@RequestBody String content) {
-    var headers = new HttpHeaders();
-    headers.setContentType(MediaType.APPLICATION_JSON);
-    headers.setAcceptCharset(Collections.singletonList(StandardCharsets.UTF_8));
-    var entity = new HttpEntity<>(content, headers);
-    
-    var response = restTemplate.postForEntity(RAG_URL, entity, String.class);
-    return ResponseEntity.ok().body(response.getBody());
+
+  @PostMapping("/dialogues")
+  public ResponseEntity<ChatResponse> startNewDialogue(@RequestBody String question) {
+    var chatResponse = chatService.startNewDialogue(question);
+    return ResponseEntity.ok().body(chatResponse);
   }
-  
-  @PostMapping("/chat/reset")
-  public ResponseEntity<Void> resetChat() {
-    var response = restTemplate.postForEntity(RAG_URL + "/reset", null, String.class);
-    return ResponseEntity.status(response.getStatusCode()).build();
+
+  @PostMapping("/dialogues/{contextId}/exchanges")
+  @PreAuthorize("@dialogueContextAuthorizer.canAccess(authentication.getName(), #contextId)")
+  public ResponseEntity<ChatResponse> continueDialogue(
+      @PathVariable String contextId, @RequestBody String question) {
+    var chatResponse = chatService.continueDialogue(contextId, question);
+    return ResponseEntity.ok().body(chatResponse);
   }
-  
-  @GetMapping("/metadata")
-  public ResponseEntity<Set<MetadataDTO>> getMetadata(@RequestParam List<String> keys) {
-    return ResponseEntity.ok().body(metadataService.getMetadata(keys));
+
+  @ExceptionHandler
+  public ResponseEntity<String> handleDialogueContextNotFoundException(
+      DialogueContextNotFoundException e) {
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
   }
-  
+
   @ExceptionHandler
   public ResponseEntity<String> handleMetadataNotFoundException(MetadataNotFoundException e) {
     return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
   }
-  
+
+  @ExceptionHandler
+  public ResponseEntity<String> handleResponseNotCreatableException(
+      ResponseNotCreatableException e) {
+    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+  }
+
   @ExceptionHandler
   public ResponseEntity<String> handleHttpServerErrorException(HttpServerErrorException e) {
     return ResponseEntity.status(e.getStatusCode()).body(e.getResponseBodyAsString());
   }
-  
+
   @ExceptionHandler
   public ResponseEntity<String> handleGenericException(Exception e) {
     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());

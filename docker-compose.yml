@@ -3,8 +3,8 @@ services:
     image: postgres:16
     container_name: kantropos-postgres
     environment:
-      POSTGRES_DB: metadata
-      POSTGRES_USER: kantropos
+      POSTGRES_DB: kantropos
+      POSTGRES_USER: kantropos-user
       POSTGRES_PASSWORD: passw0rd
     volumes:
       - pgdata:/var/lib/postgresql/data
