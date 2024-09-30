@@ -1,8 +1,8 @@
 import { cn } from '@/lib/utils'
-import { Reference } from '@/hooks'
 import { ShowMore } from '@/components/References/ShowMore'
 import { ReferenceDialogContent } from '@/components/References/ReferenceModal'
 import { Excerpt } from '@/components/References/Excerpt'
+import { Reference } from '@/hooks/useActiveDialogue/dialogue.types'
 
 interface ReferenceProps {
   reference: Reference
@@ -10,14 +10,11 @@ interface ReferenceProps {
 }
 
 export function ReferenceBox(props: ReferenceProps) {
-  const {
-    reference: { metadata, sourceNodes },
-    showReferenceDialog,
-  } = props
+  const { reference, showReferenceDialog } = props
 
-  const headline = getHeadline(metadata.title, metadata.publicationYear)
-  const authors = metadata.authors?.join('; ')
-  const { paperAbstract } = metadata
+  const headline = getHeadline(reference.title, reference.publicationYear)
+  const authors = reference.authors?.join('; ')
+  const { paperAbstract } = reference
 
   return (
     <div
@@ -47,7 +44,7 @@ export function ReferenceBox(props: ReferenceProps) {
         )}
       </div>
       <div className='flex flex-col gap-y-2'>
-        {sourceNodes.map((sourceNode) => (
+        {reference.sourceNodes.map((sourceNode) => (
           <Excerpt
             key={`${headline}-${sourceNode.score}`}
             headline={headline}

@@ -2,11 +2,11 @@ import { KeyboardEvent, useState } from 'react'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { Send } from 'lucide-react'
-import { LLMQuery } from '@/hooks'
+import { UseActiveDialogue } from '@/hooks'
 import { cn } from '@/lib/utils'
 
 interface AskQuestionProps {
-  sendQuestion: LLMQuery['sendQuestion']
+  sendQuestion: UseActiveDialogue['sendQuestion']
 }
 
 export function AskQuestion(props: AskQuestionProps) {

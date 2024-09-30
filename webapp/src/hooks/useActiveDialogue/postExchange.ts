@@ -1,0 +1,27 @@
+import { baseUrl } from '@/lib/api'
+import { ExchangeResponse } from './dialogue.types'
+
+interface PostExchangeParams {
+  question: string
+  contextId?: string | null
+}
+
+export async function postExchange(
+  args: PostExchangeParams,
+  token: string,
+): Promise<ExchangeResponse> {
+  let url = `${baseUrl}/dialogues`
+  if (args.contextId) {
+    url = `${url}/${args.contextId}/exchanges`
+  }
+  const queryResponse = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+    method: 'POST',
+    body: args.question,
+  })
+  if (queryResponse.status !== 200) {
+    throw Error(`errorCode: ${queryResponse.status}`)
+  }
+
+  return (await queryResponse.json()) as ExchangeResponse
+}

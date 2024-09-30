@@ -1,5 +1,5 @@
 import React from 'react'
-import { useKeycloak } from '../provider/KeycloakProvider'
+import { useUserContext } from '../provider/KeycloakProvider'
 import { Button } from '@/components/ui/Button'
 import { UserRound } from 'lucide-react'
 import {
@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/DropdownMenu'
 
 export function UserProfileDropdown() {
-  const { logout, user } = useKeycloak()
+  const { logout, name } = useUserContext()
 
   return (
     <DropdownMenu>
@@ -22,7 +22,7 @@ export function UserProfileDropdown() {
       <DropdownMenuContent align={'start'}>
         <DropdownMenuItem
           onClick={logout}
-        >{`Logout '${user?.name}'`}</DropdownMenuItem>
+        >{`Logout '${name}'`}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )
