@@ -1,31 +1,28 @@
 package com.mpg.kantropos.service;
 
-import com.mpg.kantropos.controller.dtos.ChatResponse;
+import com.mpg.kantropos.controller.dtos.ExchangeResponse;
 import com.mpg.kantropos.controller.dtos.ReferenceDTO;
 import com.mpg.kantropos.controller.dtos.SourceNodeDTO;
-import com.mpg.kantropos.model.DialogueContext;
+import com.mpg.kantropos.model.Dialogue;
 import com.mpg.kantropos.model.SourceNode;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
-public class ChatResponseCreator {
+public class ResponseCreator {
   private final MetadataService metadataService;
 
-  public ChatResponseCreator(MetadataService metadataService) {
+  public ResponseCreator(MetadataService metadataService) {
     this.metadataService = metadataService;
   }
 
-  public ChatResponse createChatResponse(DialogueContext dialogueContext) {
-    var lastExchange = dialogueContext.getLastExchange();
+  public ExchangeResponse createExchangeResponse(Dialogue dialogue) {
+    var lastExchange = dialogue.getLastExchange();
     var sourceNodes = lastExchange.getSourceNodes();
     var referenceDTOs = getReferenceDTOs(sourceNodes);
-    return new ChatResponse(
-        dialogueContext.getContextId(),
-        lastExchange.getId(),
-        lastExchange.getAnswer(),
-        referenceDTOs);
+    return new ExchangeResponse(
+        dialogue.getDialogueId(), lastExchange.getId(), lastExchange.getAnswer(), referenceDTOs);
   }
 
   private List<ReferenceDTO> getReferenceDTOs(List<SourceNode> sourceNodes) {

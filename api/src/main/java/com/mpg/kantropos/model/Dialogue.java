@@ -10,11 +10,11 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)
-public class DialogueContext {
+public class Dialogue {
 
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
-  private String contextId;
+  private String dialogueId;
 
   @CreatedBy private String userId;
 
@@ -25,14 +25,14 @@ public class DialogueContext {
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   private List<Exchange> exchanges;
 
-  public DialogueContext() {}
+  public Dialogue() {}
 
-  public DialogueContext(List<Exchange> exchanges) {
+  public Dialogue(List<Exchange> exchanges) {
     this.exchanges = exchanges;
   }
 
-  public String getContextId() {
-    return contextId;
+  public String getDialogueId() {
+    return dialogueId;
   }
 
   public String getUserId() {

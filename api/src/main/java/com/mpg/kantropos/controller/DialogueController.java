@@ -1,0 +1,67 @@
+package com.mpg.kantropos.controller;
+
+import com.mpg.kantropos.controller.dtos.ExchangeResponse;
+import com.mpg.kantropos.exception.DialogueNotFoundException;
+import com.mpg.kantropos.exception.JsonNotCreatableException;
+import com.mpg.kantropos.exception.MetadataNotFoundException;
+import com.mpg.kantropos.security.authorizers.DialogueAuthorizer;
+import com.mpg.kantropos.service.DialogueService;
+import org.springframework.http.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.HttpServerErrorException;
+
+@RestController
+@CrossOrigin(origins = "*")
+public class DialogueController {
+
+  @SuppressWarnings({"unused", "FieldCanBeLocal"})
+  private final DialogueAuthorizer dialogueAuthorizer;
+
+  private final DialogueService dialogueService;
+
+  public DialogueController(
+      DialogueAuthorizer dialogueAuthorizer, DialogueService dialogueService) {
+    this.dialogueAuthorizer = dialogueAuthorizer;
+    this.dialogueService = dialogueService;
+  }
+
+  @PostMapping("/dialogues")
+  public ResponseEntity<ExchangeResponse> startNewDialogue(@RequestBody String question) {
+    var exchangeResponse = dialogueService.startNewDialogue(question);
+    return ResponseEntity.ok().body(exchangeResponse);
+  }
+
+  @PostMapping("/dialogues/{dialogueId}/exchanges")
+  @PreAuthorize("@dialogueAuthorizer.canAccess(authentication.getName(), #dialogueId)")
+  public ResponseEntity<ExchangeResponse> continueDialogue(
+      @PathVariable String dialogueId, @RequestBody String question) {
+    var exchangeResponse = dialogueService.continueDialogue(dialogueId, question);
+    return ResponseEntity.ok().body(exchangeResponse);
+  }
+
+  @ExceptionHandler
+  public ResponseEntity<String> handleDialogueNotFoundException(DialogueNotFoundException e) {
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+  }
+
+  @ExceptionHandler
+  public ResponseEntity<String> handleMetadataNotFoundException(MetadataNotFoundException e) {
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+  }
+
+  @ExceptionHandler
+  public ResponseEntity<String> handleJsonNotCreatableException(JsonNotCreatableException e) {
+    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+  }
+
+  @ExceptionHandler
+  public ResponseEntity<String> handleHttpServerErrorException(HttpServerErrorException e) {
+    return ResponseEntity.status(e.getStatusCode()).body(e.getResponseBodyAsString());
+  }
+
+  @ExceptionHandler
+  public ResponseEntity<String> handleGenericException(Exception e) {
+    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+  }
+}

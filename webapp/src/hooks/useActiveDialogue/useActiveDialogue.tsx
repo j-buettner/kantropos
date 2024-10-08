@@ -18,7 +18,7 @@ export function useActiveDialogue(): UseActiveDialogue {
   const getToken = useGetToken()
   const router = useRouter()
   const pathname = usePathname()
-  const contextId = useSearchParams().get('cid')
+  const dialogueId = useSearchParams().get('did')
   const [activeDialogue, dispatch] = useReducer(
     activeDialogueReducer,
     initialActiveDialogueState,
@@ -35,12 +35,12 @@ export function useActiveDialogue(): UseActiveDialogue {
       try {
         const token = await getToken()
         const exchangeResponse = await postExchange(
-          { question, contextId },
+          { question, dialogueId },
           token,
         )
 
         dispatch({ type: 'receiveAnswer', response: exchangeResponse })
-        router.replace(`${pathname}?cid=${exchangeResponse.contextId}`)
+        router.replace(`${pathname}?did=${exchangeResponse.dialogueId}`)
       } catch (e: unknown) {
         let errorMessage =
           'There was an unknown error for the request. Is the LLM available?'
@@ -50,7 +50,7 @@ export function useActiveDialogue(): UseActiveDialogue {
         dispatch({ type: 'onError', message: errorMessage })
       }
     },
-    [pathname, router, getToken, contextId],
+    [pathname, router, getToken, dialogueId],
   )
 
   const startNewDialogue = useCallback(() => {

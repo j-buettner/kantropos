@@ -7,7 +7,7 @@ export interface ActiveDialogueState {
 }
 
 export interface ExchangeResponse {
-  contextId: string
+  dialogueId: string
   exchangeId: number
   answer: string
   references: Reference[]

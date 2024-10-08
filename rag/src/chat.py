@@ -2,6 +2,7 @@ import json
 
 from llama_index.core import (VectorStoreIndex, Document, get_response_synthesizer,
                               StorageContext, load_index_from_storage)
+from llama_index.core.base.llms.types import ChatMessage
 from llama_index.core.chat_engine import ContextChatEngine
 from llama_index.core.memory import ChatMemoryBuffer
 from llama_index.core.postprocessor import SimilarityPostprocessor
@@ -14,14 +15,12 @@ chat_engine = None
 index = None
 
 
-def initialize():
+def initialize_chat_engine(chat_history):
     global chat_engine
 
     print(f"initializing chat engine")
 
-    memory = ChatMemoryBuffer.from_defaults(token_limit=config.memory_token_limit)
-
-    initialize_vector_store_index()
+    memory = ChatMemoryBuffer.from_defaults(token_limit=config.memory_token_limit, chat_history=chat_history)
 
     retriever = VectorIndexRetriever(
         index=index,
@@ -76,18 +75,20 @@ def chat_result_to_json_string(chat_result):
         print("Failed to decode JSON:", e)
 
 
-def process_chat(content: str):
-    global chat_engine
+def process_chat(request_body: dict):
+    global index
 
-    if chat_engine is None:
-        initialize()
+    if index is None:
+        initialize_vector_store_index()
 
-    result = chat_engine.chat(content)
+    question = request_body.get("question", "")
+    context = request_body.get("context", [])
+    chat_history = []
+    for exchange in context:
+        chat_history.append(ChatMessage(role="user", content=exchange.get("question")))
+        chat_history.append(ChatMessage(role="assistant", content=exchange.get("answer")))
+
+    initialize_chat_engine(chat_history)
+
+    result = chat_engine.chat(message=question)
     return chat_result_to_json_string(result)
-
-
-def reset_chat():
-    global chat_engine
-
-    if not chat_engine is None:
-        chat_engine.reset()
