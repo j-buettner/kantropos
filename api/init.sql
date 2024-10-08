@@ -21,30 +21,30 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
--- Name: dialogue_context; Type: TABLE; Schema: public; Owner: kantropos-user
+-- Name: dialogue; Type: TABLE; Schema: public; Owner: kantropos-user
 --
 
-CREATE TABLE public.dialogue_context (
+CREATE TABLE public.dialogue (
     created_date timestamp(6) without time zone,
     last_modified_date timestamp(6) without time zone,
-    context_id character varying(255) NOT NULL,
+    dialogue_id character varying(255) NOT NULL,
     user_id character varying(255)
 );
 
 
-ALTER TABLE public.dialogue_context OWNER TO "kantropos-user";
+ALTER TABLE public.dialogue OWNER TO "kantropos-user";
 
 --
--- Name: dialogue_context_exchanges; Type: TABLE; Schema: public; Owner: kantropos-user
+-- Name: dialogue_exchanges; Type: TABLE; Schema: public; Owner: kantropos-user
 --
 
-CREATE TABLE public.dialogue_context_exchanges (
+CREATE TABLE public.dialogue_exchanges (
     exchanges_id bigint NOT NULL,
-    dialogue_context_context_id character varying(255) NOT NULL
+    dialogue_dialogue_id character varying(255) NOT NULL
 );
 
 
-ALTER TABLE public.dialogue_context_exchanges OWNER TO "kantropos-user";
+ALTER TABLE public.dialogue_exchanges OWNER TO "kantropos-user";
 
 --
 -- Name: exchange; Type: TABLE; Schema: public; Owner: kantropos-user
@@ -200,18 +200,18 @@ ALTER TABLE ONLY public.source_node ALTER COLUMN id SET DEFAULT nextval('public.
 
 
 --
--- Data for Name: dialogue_context; Type: TABLE DATA; Schema: public; Owner: kantropos-user
+-- Data for Name: dialogue; Type: TABLE DATA; Schema: public; Owner: kantropos-user
 --
 
-COPY public.dialogue_context (created_date, last_modified_date, context_id, user_id) FROM stdin;
+COPY public.dialogue (created_date, last_modified_date, dialogue_id, user_id) FROM stdin;
 \.
 
 
 --
--- Data for Name: dialogue_context_exchanges; Type: TABLE DATA; Schema: public; Owner: kantropos-user
+-- Data for Name: dialogue_exchanges; Type: TABLE DATA; Schema: public; Owner: kantropos-user
 --
 
-COPY public.dialogue_context_exchanges (exchanges_id, dialogue_context_context_id) FROM stdin;
+COPY public.dialogue_exchanges (exchanges_id, dialogue_dialogue_id) FROM stdin;
 \.
 
 
@@ -32952,19 +32952,19 @@ SELECT pg_catalog.setval('public.source_node_id_seq', 1, false);
 
 
 --
--- Name: dialogue_context_exchanges dialogue_context_exchanges_exchanges_id_key; Type: CONSTRAINT; Schema: public; Owner: kantropos-user
+-- Name: dialogue_exchanges dialogue_exchanges_exchanges_id_key; Type: CONSTRAINT; Schema: public; Owner: kantropos-user
 --
 
-ALTER TABLE ONLY public.dialogue_context_exchanges
-    ADD CONSTRAINT dialogue_context_exchanges_exchanges_id_key UNIQUE (exchanges_id);
+ALTER TABLE ONLY public.dialogue_exchanges
+    ADD CONSTRAINT dialogue_exchanges_exchanges_id_key UNIQUE (exchanges_id);
 
 
 --
--- Name: dialogue_context dialogue_context_pkey; Type: CONSTRAINT; Schema: public; Owner: kantropos-user
+-- Name: dialogue dialogue_pkey; Type: CONSTRAINT; Schema: public; Owner: kantropos-user
 --
 
-ALTER TABLE ONLY public.dialogue_context
-    ADD CONSTRAINT dialogue_context_pkey PRIMARY KEY (context_id);
+ALTER TABLE ONLY public.dialogue
+    ADD CONSTRAINT dialogue_pkey PRIMARY KEY (dialogue_id);
 
 
 --
@@ -33024,10 +33024,10 @@ ALTER TABLE ONLY public.exchange_source_nodes
 
 
 --
--- Name: dialogue_context_exchanges fkcrkybfiv0wqg29mtbuohvmvb5; Type: FK CONSTRAINT; Schema: public; Owner: kantropos-user
+-- Name: dialogue_exchanges fkcrkybfiv0wqg29mtbuohvmvb5; Type: FK CONSTRAINT; Schema: public; Owner: kantropos-user
 --
 
-ALTER TABLE ONLY public.dialogue_context_exchanges
+ALTER TABLE ONLY public.dialogue_exchanges
     ADD CONSTRAINT fkcrkybfiv0wqg29mtbuohvmvb5 FOREIGN KEY (exchanges_id) REFERENCES public.exchange(id);
 
 
@@ -33040,11 +33040,11 @@ ALTER TABLE ONLY public.exchange_source_nodes
 
 
 --
--- Name: dialogue_context_exchanges fkiv2qhocg4111bfahttx9ibllq; Type: FK CONSTRAINT; Schema: public; Owner: kantropos-user
+-- Name: dialogue_exchanges fkiv2qhocg4111bfahttx9ibllq; Type: FK CONSTRAINT; Schema: public; Owner: kantropos-user
 --
 
-ALTER TABLE ONLY public.dialogue_context_exchanges
-    ADD CONSTRAINT fkiv2qhocg4111bfahttx9ibllq FOREIGN KEY (dialogue_context_context_id) REFERENCES public.dialogue_context(context_id);
+ALTER TABLE ONLY public.dialogue_exchanges
+    ADD CONSTRAINT fkiv2qhocg4111bfahttx9ibllq FOREIGN KEY (dialogue_dialogue_id) REFERENCES public.dialogue(dialogue_id);
 
 
 --

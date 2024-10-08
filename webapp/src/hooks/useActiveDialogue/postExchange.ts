@@ -3,7 +3,7 @@ import { ExchangeResponse } from './dialogue.types'
 
 interface PostExchangeParams {
   question: string
-  contextId?: string | null
+  dialogueId?: string | null
 }
 
 export async function postExchange(
@@ -11,8 +11,8 @@ export async function postExchange(
   token: string,
 ): Promise<ExchangeResponse> {
   let url = `${baseUrl}/dialogues`
-  if (args.contextId) {
-    url = `${url}/${args.contextId}/exchanges`
+  if (args.dialogueId) {
+    url = `${url}/${args.dialogueId}/exchanges`
   }
   const queryResponse = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
