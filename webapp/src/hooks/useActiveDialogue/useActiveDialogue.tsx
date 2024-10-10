@@ -1,66 +1,127 @@
-import { useCallback, useReducer } from 'react'
+import { Dispatch, useCallback, useEffect, useReducer } from 'react'
 import { postExchange } from './postExchange'
 import { useGetToken } from './useGetToken'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import {
+  ActiveDialogueActions,
   activeDialogueReducer,
   initialActiveDialogueState,
 } from './activeDialogueReducer'
 import { ActiveDialogueState } from '@/hooks'
+import { getDialogue } from '@/hooks/useActiveDialogue/getDialogue'
 
 export interface UseActiveDialogue {
   sendQuestion: (question: string) => Promise<void>
   state: ActiveDialogueState
   startNewDialogue: () => void
+  fetchDialogue: (dialogueId: string) => Promise<void>
 }
 
 export function useActiveDialogue(): UseActiveDialogue {
-  const getToken = useGetToken()
-  const router = useRouter()
-  const pathname = usePathname()
   const dialogueId = useSearchParams().get('did')
   const [activeDialogue, dispatch] = useReducer(
     activeDialogueReducer,
     initialActiveDialogueState,
   )
 
-  const sendQuestion = useCallback(
-    async (question: string) => {
-      if (question === '') {
-        return
-      }
-
-      dispatch({ type: 'sendQuestion', question })
-
-      try {
-        const token = await getToken()
-        const exchangeResponse = await postExchange(
-          { question, dialogueId },
-          token,
-        )
-
-        dispatch({ type: 'receiveAnswer', response: exchangeResponse })
-        router.replace(`${pathname}?did=${exchangeResponse.dialogueId}`)
-      } catch (e: unknown) {
-        let errorMessage =
-          'There was an unknown error for the request. Is the LLM available?'
-        if (e instanceof Error) {
-          errorMessage = `There was an error processing your request: ${e.message}`
-        }
-        dispatch({ type: 'onError', message: errorMessage })
-      }
-    },
-    [pathname, router, getToken, dialogueId],
-  )
-
-  const startNewDialogue = useCallback(() => {
-    dispatch({ type: 'clear' })
-    router.replace(pathname)
-  }, [router, pathname])
+  const actions = useActions(dispatch, dialogueId)
+  useDialogueFromSearchParam(dispatch, actions.fetchDialogue, dialogueId)
 
   return {
-    sendQuestion,
-    startNewDialogue,
+    ...actions,
     state: activeDialogue,
   }
+}
+
+function useDialogueFromSearchParam(
+  dispatch: Dispatch<ActiveDialogueActions>,
+  fetchDialogue: UseActiveDialogue['fetchDialogue'],
+  dialogueId: string | null,
+) {
+  const getToken = useGetToken()
+
+  useEffect(() => {
+    if (!dialogueId) {
+      dispatch({ type: 'clear' })
+      return
+    }
+    void fetchDialogue(dialogueId)
+  }, [dispatch, fetchDialogue, getToken, dialogueId])
+}
+
+function useActions(
+  dispatch: Dispatch<ActiveDialogueActions>,
+  dialogueId: string | null,
+) {
+  const getToken = useGetToken()
+  const pathname = usePathname()
+
+  return {
+    sendQuestion: useCallback(
+      async (question: string) => {
+        if (question === '') {
+          return
+        }
+
+        dispatch({ type: 'sendQuestion', question })
+
+        try {
+          const token = await getToken()
+          const exchangeResponse = await postExchange(
+            { question, dialogueId },
+            token,
+          )
+
+          dispatch({ type: 'receiveAnswer', response: exchangeResponse })
+          if (dialogueId) {
+            return
+          }
+          const newUrl = `${pathname}?did=${exchangeResponse.dialogueId}`
+          history.replace(newUrl)
+        } catch (e: unknown) {
+          let errorMessage =
+            'There was an unknown error for the request. Is the LLM available?'
+          if (e instanceof Error) {
+            errorMessage = `There was an error processing your request: ${e.message}`
+          }
+          dispatch({ type: 'onError', message: errorMessage })
+        }
+      },
+      [dispatch, pathname, getToken, dialogueId],
+    ),
+
+    fetchDialogue: useCallback(
+      async (dialogueId: string) => {
+        try {
+          dispatch({ type: 'loadDialogue', dialogueId })
+
+          const token = await getToken()
+          const dialogueResponse = await getDialogue({ dialogueId }, token)
+
+          dispatch({ type: 'receiveDialogue', exchanges: dialogueResponse })
+        } catch (e: unknown) {
+          let errorMessage =
+            'There was an unknown error for fetching the dialogue. Is the LLM available?'
+          if (e instanceof Error) {
+            errorMessage = `There was an error fetching the dialogue: ${e.message}`
+          }
+          dispatch({ type: 'onError', message: errorMessage })
+        }
+      },
+      [dispatch, getToken],
+    ),
+
+    startNewDialogue: useCallback(() => {
+      history.push(pathname)
+    }, [pathname]),
+  }
+}
+
+const history = {
+  replace(url: string) {
+    window.history.replaceState(null, '', url)
+  },
+  push(url: string) {
+    window.history.pushState(null, '', url)
+  },
 }

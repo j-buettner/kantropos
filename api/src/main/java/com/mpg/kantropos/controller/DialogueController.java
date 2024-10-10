@@ -1,11 +1,13 @@
 package com.mpg.kantropos.controller;
 
+import com.mpg.kantropos.controller.dtos.ExchangeDTO;
 import com.mpg.kantropos.controller.dtos.ExchangeResponse;
 import com.mpg.kantropos.exception.DialogueNotFoundException;
 import com.mpg.kantropos.exception.JsonNotCreatableException;
 import com.mpg.kantropos.exception.MetadataNotFoundException;
 import com.mpg.kantropos.security.authorizers.DialogueAuthorizer;
 import com.mpg.kantropos.service.DialogueService;
+import java.util.List;
 import org.springframework.http.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -28,16 +30,20 @@ public class DialogueController {
 
   @PostMapping("/dialogues")
   public ResponseEntity<ExchangeResponse> startNewDialogue(@RequestBody String question) {
-    var exchangeResponse = dialogueService.startNewDialogue(question);
-    return ResponseEntity.ok().body(exchangeResponse);
+    return ResponseEntity.ok().body(dialogueService.startNewDialogue(question));
   }
 
   @PostMapping("/dialogues/{dialogueId}/exchanges")
   @PreAuthorize("@dialogueAuthorizer.canAccess(authentication.getName(), #dialogueId)")
   public ResponseEntity<ExchangeResponse> continueDialogue(
       @PathVariable String dialogueId, @RequestBody String question) {
-    var exchangeResponse = dialogueService.continueDialogue(dialogueId, question);
-    return ResponseEntity.ok().body(exchangeResponse);
+    return ResponseEntity.ok().body(dialogueService.continueDialogue(dialogueId, question));
+  }
+
+  @GetMapping("/dialogues/{dialogueId}")
+  @PreAuthorize("@dialogueAuthorizer.canAccess(authentication.getName(), #dialogueId)")
+  public ResponseEntity<List<ExchangeDTO>> getDialogue(@PathVariable String dialogueId) {
+    return ResponseEntity.ok().body(dialogueService.getDialogue(dialogueId));
   }
 
   @ExceptionHandler

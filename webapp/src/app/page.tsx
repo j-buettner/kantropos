@@ -5,11 +5,11 @@ import { ActiveDialogue } from '@/components/ActiveDialogue'
 import { References } from '@/components/References'
 import { Sidebar } from '@/components/Sidebar'
 import { cn } from '@/lib/utils'
-import { useState } from 'react'
 
 export default function Home() {
   const activeDialogueStore = useActiveDialogue()
-  const [container, setContainer] = useState<HTMLElement | null>(null)
+
+  const activeDialogue = activeDialogueStore.state
 
   return (
     <div
@@ -27,15 +27,18 @@ export default function Home() {
       <main>
         <ActiveDialogue
           sendQuestion={activeDialogueStore.sendQuestion}
-          exchanges={activeDialogueStore.state.exchanges}
-          newExchange={activeDialogueStore.state.newExchange}
+          exchanges={activeDialogue.exchanges}
+          newExchange={activeDialogue.newExchange}
+          dialogueId={activeDialogue.dialogueId}
+          selectedExchangeId={activeDialogue.selectedExchange?.exchangeId}
         />
       </main>
-      <aside ref={setContainer} className={cn('border-l contain-strict')}>
-        <References
-          references={activeDialogueStore.state.selectedExchange.references}
-          container={container}
-        />
+      <aside className={cn('border-l')}>
+        {!activeDialogue.loading && (
+          <References
+            references={activeDialogue.selectedExchange?.references}
+          />
+        )}
       </aside>
     </div>
   )
