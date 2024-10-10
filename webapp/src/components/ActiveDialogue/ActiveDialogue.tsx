@@ -11,12 +11,14 @@ interface ActiveDialogueProps {
   sendQuestion: UseActiveDialogue['sendQuestion']
   exchanges: ActiveDialogueState['exchanges']
   newExchange: ActiveDialogueState['newExchange']
+  dialogueId: ActiveDialogueState['dialogueId']
+  selectedExchangeId?: ActiveDialogueState['exchanges'][number]['id']
 }
 
 export function ActiveDialogue(props: ActiveDialogueProps) {
   const sharedPadding = 'px-5 xl:px-8'
   const scrollDownContainerRef = useScrollDown(props)
-  const showDialogue = props.exchanges.length > 0 || props.newExchange
+  const showDialogue = props.dialogueId !== undefined || props.newExchange
 
   return (
     <div
@@ -30,6 +32,7 @@ export function ActiveDialogue(props: ActiveDialogueProps) {
           <Dialogue
             exchanges={props.exchanges}
             newExchange={props.newExchange}
+            selectedExchangeId={props.selectedExchangeId}
           />
         ) : (
           <ExampleQuestions
@@ -53,11 +56,13 @@ export function ActiveDialogue(props: ActiveDialogueProps) {
 
 function useScrollDown(props: ActiveDialogueProps) {
   const containerRef = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
     if (containerRef.current === null) {
       return
     }
     containerRef.current.scrollTop = containerRef.current.scrollHeight
   }, [props.exchanges, props.newExchange])
+
   return containerRef
 }

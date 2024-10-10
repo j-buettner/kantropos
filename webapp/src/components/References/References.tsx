@@ -7,14 +7,14 @@ import {
 import { Fragment, useState } from 'react'
 import { ReferenceBox } from '@/components/References/ReferenceBox'
 import { Spacer } from '@/components/References/Spacer'
-import { ActiveDialogueState } from '@/hooks/useActiveDialogue/dialogue.types'
+import { Reference } from '@/hooks/useActiveDialogue/dialogue.types'
 
 interface ReferencesProps {
-  references?: ActiveDialogueState['selectedExchange']['references']
-  container: Element | null | undefined
+  references?: Reference[]
 }
 
 export function References(props: ReferencesProps) {
+  const [container, setContainer] = useState<HTMLElement | null>(null)
   const [modalContent, setModalContent] = useState<
     ReferenceDialogContent | undefined
   >()
@@ -24,8 +24,11 @@ export function References(props: ReferencesProps) {
   }
 
   return (
-    <div className='flex flex-col h-full max-h-full overflow-auto p-5 xl:p-8'>
-      <ReferenceModal container={props.container} content={modalContent}>
+    <div
+      ref={setContainer}
+      className='flex flex-col h-full max-h-full overflow-auto p-5 xl:p-8 contain-strict'
+    >
+      <ReferenceModal container={container} content={modalContent}>
         <H2 className='flex items-center py-2 px-4 rounded bg-accent text-base font-bold'>
           <Info className='w-6 h-6 mr-2' />
           References

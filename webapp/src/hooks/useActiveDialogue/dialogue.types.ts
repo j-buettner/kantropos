@@ -1,9 +1,12 @@
 export interface ActiveDialogueState {
+  dialogueId?: ExchangeResponse['dialogueId']
   exchanges: Exchange[]
-  selectedExchange: {
+  selectedExchange?: {
+    exchangeId: Exchange['id']
     references: Reference[] | undefined
   }
   newExchange: Omit<Exchange, 'id'> | undefined
+  loading: boolean
 }
 
 export interface ExchangeResponse {
@@ -12,6 +15,12 @@ export interface ExchangeResponse {
   answer: string
   references: Reference[]
 }
+
+export type DialogueResponse = Array<{
+  exchangeId: ExchangeResponse['exchangeId']
+  question: Exchange['question']
+  answer: ExchangeResponse['answer']
+}>
 
 export interface Exchange {
   id: ExchangeResponse['exchangeId']

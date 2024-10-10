@@ -11,12 +11,12 @@ import com.mpg.kantropos.model.Dialogue;
 import com.mpg.kantropos.model.Exchange;
 import com.mpg.kantropos.model.SourceNode;
 import com.mpg.kantropos.repository.DialogueRepository;
-import jakarta.transaction.Transactional;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.StreamSupport;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class DialogueService {
@@ -51,6 +51,19 @@ public class DialogueService {
             .orElseThrow(() -> new DialogueNotFoundException(dialogueId));
     var newExchange = createNewExchange(getContext(dialogue.getExchanges()), question);
     return responseCreator.createExchangeResponse(updateDialogue(dialogue, newExchange));
+  }
+
+  @Transactional(readOnly = true)
+  public List<ExchangeDTO> getDialogue(String dialogueId) {
+    var dialogue =
+        dialogueRepository
+            .findById(dialogueId)
+            .orElseThrow(() -> new DialogueNotFoundException(dialogueId));
+    return dialogue.getExchanges().stream()
+        .map(
+            exchange ->
+                new ExchangeDTO(exchange.getId(), exchange.getQuestion(), exchange.getAnswer()))
+        .toList();
   }
 
   private Exchange createNewExchange(List<ExchangeDTO> context, String question) {

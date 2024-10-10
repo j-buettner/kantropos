@@ -4,18 +4,20 @@ import {
   ExchangeResponse,
 } from './dialogue.types'
 
-type ActiveDialogueActions =
+export type ActiveDialogueActions =
+  | { type: 'loadDialogue'; dialogueId: ExchangeResponse['dialogueId'] }
+  | { type: 'receiveDialogue'; exchanges: Array<Exchange> }
   | { type: 'sendQuestion'; question: Exchange['question'] }
   | { type: 'receiveAnswer'; response: ExchangeResponse }
   | { type: 'onError'; message: string }
   | { type: 'clear' }
 
-export const initialActiveDialogueState = {
+export const initialActiveDialogueState: ActiveDialogueState = {
+  dialogueId: undefined,
   exchanges: [],
-  selectedExchange: {
-    references: undefined,
-  },
+  selectedExchange: undefined,
   newExchange: undefined,
+  loading: false,
 }
 
 export function activeDialogueReducer(
@@ -23,12 +25,23 @@ export function activeDialogueReducer(
   action: ActiveDialogueActions,
 ): ActiveDialogueState {
   switch (action.type) {
+    case 'loadDialogue':
+      return {
+        ...state,
+        dialogueId: action.dialogueId,
+        loading: true,
+      }
+    case 'receiveDialogue':
+      return {
+        ...state,
+        newExchange: undefined,
+        exchanges: action.exchanges,
+        loading: false,
+      }
     case 'sendQuestion':
       return {
         ...state,
-        selectedExchange: {
-          references: undefined,
-        },
+        selectedExchange: undefined,
         newExchange: {
           question: action.question,
           answer: { type: 'pending' },
@@ -38,12 +51,25 @@ export function activeDialogueReducer(
       if (state.newExchange === undefined) {
         return state
       }
+
+      const firstExchange = state.exchanges.length === 0
+      const selectedExchange = {
+        exchangeId: action.response.exchangeId,
+        references: action.response.references,
+      }
+
+      if (firstExchange) {
+        return {
+          ...state,
+          selectedExchange,
+          loading: true,
+        }
+      }
+
       return {
         ...state,
         newExchange: undefined,
-        selectedExchange: {
-          references: action.response.references,
-        },
+        selectedExchange,
         exchanges: [
           ...state.exchanges,
           {
