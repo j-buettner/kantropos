@@ -1,17 +1,21 @@
 import http
 import json
 import traceback
-
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
-
-from src.chat import process_chat, initialize_vector_store_index
-
-app = FastAPI()
+from util.chat_util import process_chat, initialize_vector_store_index
 
 
-@app.on_event("startup")
-def startup_event():
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup event
     initialize_vector_store_index()
+    print("Application startup")
+    yield
+    # Shutdown event
+    print("Application shutdown")
+
+app = FastAPI(lifespan=lifespan)
 
 
 @app.post("/chat", status_code=http.HTTPStatus.OK)
