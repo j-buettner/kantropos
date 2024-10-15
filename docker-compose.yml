@@ -20,9 +20,6 @@ services:
       - http
     container_name: kantropos-weaviate
     image: cr.weaviate.io/semitechnologies/weaviate:1.26.4
-    ports:
-      - 8081:8081
-      - 50051:50051
     volumes:
       - weaviate_data:/var/lib/weaviate
     environment:
@@ -36,9 +33,6 @@ services:
   qdrant:
     image: qdrant/qdrant:latest
     container_name: kantropos-qdrant
-    ports:
-      - 6333:6333
-      - 6334:6334
     volumes:
       - qdrant_data:/qdrant/storage
 
