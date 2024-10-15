@@ -1,9 +1,9 @@
 import os
-
 import pymupdf
+from llama_index.core import Document
 
 
-class CustomPDFReader():
+class CustomPDFReader:
 
     def __init__(self, input_dir):
         self.input_dir = input_dir
@@ -42,3 +42,12 @@ class CustomPDFReader():
 
 def directory_exists(storage_directory: str):
     return os.path.exists(storage_directory)
+
+def get_documents_from_directory(input_dir):
+    custom_reader = CustomPDFReader(input_dir=input_dir)
+    raw_documents = custom_reader.load_data()
+    documents = []
+    for i, doc in enumerate(raw_documents):
+        doc_filename = doc["metadata"]["filename"]
+        documents.append(Document(text=doc["text"], metadata=doc["metadata"], doc_id=doc_filename))
+    return documents
