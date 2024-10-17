@@ -1,11 +1,10 @@
-import { UseActiveDialogue } from '@/hooks'
+import { ActiveDialogueState, UseActiveDialogue } from '@/hooks'
 import { AskQuestion } from '@/components/ActiveDialogue/AskQuestion'
 import { cn } from '@/lib/utils'
 import { Dialogue } from '@/components/ActiveDialogue/Dialogue'
 import { ExampleQuestions } from '@/components/ActiveDialogue/ExampleQuestions'
 import { examples } from '@/lib/questions'
 import { useEffect, useRef } from 'react'
-import { ActiveDialogueState } from '@/hooks/useActiveDialogue/dialogue.types'
 
 interface ActiveDialogueProps {
   sendQuestion: UseActiveDialogue['sendQuestion']

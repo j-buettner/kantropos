@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils'
 import { Brain, MessageCircleQuestion } from 'lucide-react'
 import { Answer } from '@/components/ActiveDialogue/Answer'
 import React from 'react'
-import { Exchange as ExchangeEntry } from '@/hooks/useActiveDialogue/dialogue.types'
+import { Exchange as ExchangeEntry } from '@/lib/dialogue.types'
 
 interface ExchangeProps {
   entry: Omit<ExchangeEntry, 'id'>

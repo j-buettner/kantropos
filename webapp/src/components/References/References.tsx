@@ -7,7 +7,7 @@ import {
 import { Fragment, useState } from 'react'
 import { ReferenceBox } from '@/components/References/ReferenceBox'
 import { Spacer } from '@/components/References/Spacer'
-import { Reference } from '@/hooks/useActiveDialogue/dialogue.types'
+import { Reference } from '@/lib/dialogue.types'
 
 interface ReferencesProps {
   references?: Reference[]

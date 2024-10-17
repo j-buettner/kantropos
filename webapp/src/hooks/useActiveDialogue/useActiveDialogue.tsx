@@ -1,6 +1,6 @@
 import { Dispatch, useCallback, useEffect, useReducer } from 'react'
 import { postExchange } from './postExchange'
-import { useGetToken } from './useGetToken'
+import { useGetToken } from '@/auth/provider/useGetToken'
 import { usePathname, useSearchParams } from 'next/navigation'
 import {
   ActiveDialogueActions,
@@ -9,6 +9,7 @@ import {
 } from './activeDialogueReducer'
 import { ActiveDialogueState } from '@/hooks'
 import { getDialogue } from '@/hooks/useActiveDialogue/getDialogue'
+import { history, updateSearchParams, urlForDialogueId } from '@/lib/utils'
 
 export interface UseActiveDialogue {
   sendQuestion: (question: string) => Promise<void>
@@ -55,6 +56,7 @@ function useActions(
 ) {
   const getToken = useGetToken()
   const pathname = usePathname()
+  const searchParams = useSearchParams()
 
   return {
     sendQuestion: useCallback(
@@ -76,7 +78,11 @@ function useActions(
           if (dialogueId) {
             return
           }
-          const newUrl = `${pathname}?did=${exchangeResponse.dialogueId}`
+          const newUrl = urlForDialogueId(
+            pathname,
+            exchangeResponse.dialogueId,
+            searchParams,
+          )
           history.replace(newUrl)
         } catch (e: unknown) {
           let errorMessage =
@@ -87,7 +93,7 @@ function useActions(
           dispatch({ type: 'onError', message: errorMessage })
         }
       },
-      [dispatch, pathname, getToken, dialogueId],
+      [dispatch, pathname, getToken, dialogueId, searchParams],
     ),
 
     fetchDialogue: useCallback(
@@ -112,16 +118,10 @@ function useActions(
     ),
 
     startNewDialogue: useCallback(() => {
-      history.push(pathname)
-    }, [pathname]),
+      const updatedSearchParams = updateSearchParams(searchParams, {
+        remove: ['did'],
+      })
+      history.push(`${pathname}?${updatedSearchParams.toString()}`)
+    }, [pathname, searchParams]),
   }
-}
-
-const history = {
-  replace(url: string) {
-    window.history.replaceState(null, '', url)
-  },
-  push(url: string) {
-    window.history.pushState(null, '', url)
-  },
 }

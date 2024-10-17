@@ -1,9 +1,9 @@
 import { Skeleton } from '@/components/ui/Skeleton'
-import { ExchangeAnswer } from '@/hooks'
 import { cn } from '@/lib/utils'
 import { Fragment } from 'react'
 import { marked } from 'marked'
 import { Copy, RotateCw, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { ExchangeAnswer } from '@/lib/dialogue.types'
 
 interface AnswerProps {
   answer: ExchangeAnswer

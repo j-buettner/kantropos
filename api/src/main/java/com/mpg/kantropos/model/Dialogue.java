@@ -22,12 +22,15 @@ public class Dialogue {
 
   @LastModifiedDate private Date lastModifiedDate;
 
+  private String title;
+
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   private List<Exchange> exchanges;
 
   public Dialogue() {}
 
-  public Dialogue(List<Exchange> exchanges) {
+  public Dialogue(String title, List<Exchange> exchanges) {
+    this.title = title;
     this.exchanges = exchanges;
   }
 
@@ -45,6 +48,10 @@ public class Dialogue {
 
   public Date getLastModifiedDate() {
     return lastModifiedDate;
+  }
+
+  public String getTitle() {
+    return title;
   }
 
   public List<Exchange> getExchanges() {

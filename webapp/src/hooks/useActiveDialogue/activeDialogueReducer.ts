@@ -1,8 +1,4 @@
-import {
-  ActiveDialogueState,
-  Exchange,
-  ExchangeResponse,
-} from './dialogue.types'
+import { Exchange, ExchangeResponse, Reference } from '@/lib/dialogue.types'
 
 export type ActiveDialogueActions =
   | { type: 'loadDialogue'; dialogueId: ExchangeResponse['dialogueId'] }
@@ -11,6 +7,18 @@ export type ActiveDialogueActions =
   | { type: 'receiveAnswer'; response: ExchangeResponse }
   | { type: 'onError'; message: string }
   | { type: 'clear' }
+
+export interface ActiveDialogueState {
+  dialogueId?: ExchangeResponse['dialogueId']
+  exchanges: Exchange[]
+  selectedExchange?: {
+    exchangeId: Exchange['id']
+    references: Reference[] | undefined
+  }
+  newExchange: Omit<Exchange, 'id'> | undefined
+  loading: boolean
+  refetchHistory?: number
+}
 
 export const initialActiveDialogueState: ActiveDialogueState = {
   dialogueId: undefined,
@@ -63,6 +71,7 @@ export function activeDialogueReducer(
           ...state,
           selectedExchange,
           loading: true,
+          refetchHistory: Date.now(),
         }
       }
 

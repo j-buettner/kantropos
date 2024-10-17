@@ -1,7 +1,7 @@
 'use client'
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs'
-import { cn, iconPrefixSize } from '@/lib/utils'
+import { cn, history, iconPrefixSize, updateSearchParams } from '@/lib/utils'
 import {
   ArrowDownWideNarrow,
   Construction,
@@ -11,7 +11,7 @@ import {
 import { QuestionList } from '@/components/shared/QuestionList'
 import { testing } from '@/lib/questions'
 import { UseActiveDialogue } from '@/hooks'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import {
   Select,
   SelectContent,
@@ -20,9 +20,11 @@ import {
   SelectValue,
 } from '@/components/ui/Select'
 import { useEffect, useState } from 'react'
+import { DialogueHistory } from '@/components/Sidebar/DialogueHistory'
 
 interface TabsPanelProps {
   sendQuestion: UseActiveDialogue['sendQuestion']
+  refetchHistory: UseActiveDialogue['state']['refetchHistory']
 }
 export function TabsPanel(props: TabsPanelProps) {
   const { defaultTab, onTabChange } = useTabSearchParam()
@@ -42,10 +44,10 @@ export function TabsPanel(props: TabsPanelProps) {
   return (
     <Tabs
       defaultValue={defaultTab}
-      className='text-sm'
+      className='text-sm grow flex flex-col gap-3'
       onValueChange={onTabChange}
     >
-      <TabsList className={cn('grid grid-cols-3 w-full')}>
+      <TabsList className={cn('grid grid-cols-3 w-full ')}>
         <TabsTrigger value='timeline'>
           <ArrowDownWideNarrow className={iconPrefixSize('small')} />
           Timeline
@@ -66,10 +68,7 @@ export function TabsPanel(props: TabsPanelProps) {
         </div>
       </TabsContent>
       <TabsContent value='history'>
-        <div className='flex items-center'>
-          <Construction className={iconPrefixSize('large')} />
-          out-of-scope for MVP
-        </div>
+        <DialogueHistory refetchHistory={props.refetchHistory} />
       </TabsContent>
       <TabsContent value='testing'>
         {questionGroup && (
@@ -103,12 +102,16 @@ export function TabsPanel(props: TabsPanelProps) {
 function useTabSearchParam() {
   const searchParams = useSearchParams()
   const pathname = usePathname()
-  const router = useRouter()
   const tabKey = 'tab'
-  const defaultTab = searchParams.get(tabKey) ?? 'testing'
+  const defaultTab = searchParams.get(tabKey) ?? 'history'
 
   function onTabChange(value: string) {
-    router.push(`${pathname}?${tabKey}=${value}`)
+    const updatedSearchParams = updateSearchParams(searchParams, {
+      update: {
+        [tabKey]: value,
+      },
+    })
+    history.replace(`${pathname}?${updatedSearchParams.toString()}`)
   }
   return { defaultTab, onTabChange }
 }

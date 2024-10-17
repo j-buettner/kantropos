@@ -1,5 +1,6 @@
 package com.mpg.kantropos.controller;
 
+import com.mpg.kantropos.controller.dtos.DialogueDTO;
 import com.mpg.kantropos.controller.dtos.ExchangeDTO;
 import com.mpg.kantropos.controller.dtos.ExchangeResponse;
 import com.mpg.kantropos.exception.DialogueNotFoundException;
@@ -10,6 +11,7 @@ import com.mpg.kantropos.service.DialogueService;
 import java.util.List;
 import org.springframework.http.*;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpServerErrorException;
 
@@ -38,6 +40,11 @@ public class DialogueController {
   public ResponseEntity<ExchangeResponse> continueDialogue(
       @PathVariable String dialogueId, @RequestBody String question) {
     return ResponseEntity.ok().body(dialogueService.continueDialogue(dialogueId, question));
+  }
+
+  @GetMapping("/dialogues")
+  public ResponseEntity<List<DialogueDTO>> getDialogues(Authentication authentication) {
+    return ResponseEntity.ok().body(dialogueService.getDialogues(authentication.getName()));
   }
 
   @GetMapping("/dialogues/{dialogueId}")
