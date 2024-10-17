@@ -31,6 +31,9 @@ export default function Home() {
           exchanges={activeDialogue.exchanges}
           newExchange={activeDialogue.newExchange}
           dialogueId={activeDialogue.dialogueId}
+          fetchReferencesForExchange={
+            activeDialogueStore.fetchReferencesForExchange
+          }
           selectedExchangeId={activeDialogue.selectedExchange?.exchangeId}
         />
       </main>

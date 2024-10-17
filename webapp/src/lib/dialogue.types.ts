@@ -5,11 +5,15 @@ export interface ExchangeResponse {
   references: Reference[]
 }
 
-export type DialogueResponse = Array<{
-  exchangeId: ExchangeResponse['exchangeId']
-  question: Exchange['question']
-  answer: ExchangeResponse['answer']
-}>
+export interface DialogueResponse {
+  lastExchangeId: Exchange['id']
+  lastReferences: Reference[]
+  exchanges: Array<{
+    exchangeId: ExchangeResponse['exchangeId']
+    question: Exchange['question']
+    answer: ExchangeResponse['answer']
+  }>
+}
 
 export type DialoguesResponse = Array<{
   dialogueId: ExchangeResponse['dialogueId']

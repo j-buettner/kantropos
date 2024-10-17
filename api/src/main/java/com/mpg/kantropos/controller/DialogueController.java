@@ -1,8 +1,6 @@
 package com.mpg.kantropos.controller;
 
-import com.mpg.kantropos.controller.dtos.DialogueDTO;
-import com.mpg.kantropos.controller.dtos.ExchangeDTO;
-import com.mpg.kantropos.controller.dtos.ExchangeResponse;
+import com.mpg.kantropos.controller.dtos.*;
 import com.mpg.kantropos.exception.DialogueNotFoundException;
 import com.mpg.kantropos.exception.JsonNotCreatableException;
 import com.mpg.kantropos.exception.MetadataNotFoundException;
@@ -49,8 +47,15 @@ public class DialogueController {
 
   @GetMapping("/dialogues/{dialogueId}")
   @PreAuthorize("@dialogueAuthorizer.canAccess(authentication.getName(), #dialogueId)")
-  public ResponseEntity<List<ExchangeDTO>> getDialogue(@PathVariable String dialogueId) {
+  public ResponseEntity<ActiveDialogueDTO> getDialogue(@PathVariable String dialogueId) {
     return ResponseEntity.ok().body(dialogueService.getDialogue(dialogueId));
+  }
+
+  @GetMapping("/dialogues/{dialogueId}/exchanges/{exchangeId}")
+  @PreAuthorize("@dialogueAuthorizer.canAccess(authentication.getName(), #dialogueId)")
+  public ResponseEntity<List<ReferenceDTO>> getReferences(
+      @PathVariable String dialogueId, @PathVariable Long exchangeId) {
+    return ResponseEntity.ok().body(dialogueService.getReferences(dialogueId, exchangeId));
   }
 
   @ExceptionHandler

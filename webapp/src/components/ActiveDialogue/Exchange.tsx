@@ -6,6 +6,7 @@ import { Exchange as ExchangeEntry } from '@/lib/dialogue.types'
 
 interface ExchangeProps {
   entry: Omit<ExchangeEntry, 'id'>
+  onClick?: () => void
   highlight?: boolean
 }
 
@@ -23,7 +24,9 @@ export function Exchange(props: ExchangeProps) {
           sharedCardStyles,
           'border-2 rounded',
           props.highlight && 'bg-accent border-0',
+          props.onClick && !props.highlight && 'cursor-pointer',
         )}
+        onClick={props.onClick}
       >
         <MessageCircleQuestion className={sharedQAIconStyles} />
         <div>{question}</div>

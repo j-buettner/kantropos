@@ -3,10 +3,9 @@ package com.mpg.kantropos.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mpg.kantropos.controller.dtos.DialogueDTO;
-import com.mpg.kantropos.controller.dtos.ExchangeDTO;
-import com.mpg.kantropos.controller.dtos.ExchangeResponse;
+import com.mpg.kantropos.controller.dtos.*;
 import com.mpg.kantropos.exception.DialogueNotFoundException;
+import com.mpg.kantropos.exception.ExchangeNotFoundException;
 import com.mpg.kantropos.exception.JsonNotCreatableException;
 import com.mpg.kantropos.model.Dialogue;
 import com.mpg.kantropos.model.Exchange;
@@ -66,16 +65,36 @@ public class DialogueService {
   }
 
   @Transactional(readOnly = true)
-  public List<ExchangeDTO> getDialogue(String dialogueId) {
+  public ActiveDialogueDTO getDialogue(String dialogueId) {
     var dialogue =
         dialogueRepository
             .findById(dialogueId)
             .orElseThrow(() -> new DialogueNotFoundException(dialogueId));
-    return dialogue.getExchanges().stream()
-        .map(
-            exchange ->
-                new ExchangeDTO(exchange.getId(), exchange.getQuestion(), exchange.getAnswer()))
-        .toList();
+    var exchanges =
+        dialogue.getExchanges().stream()
+            .map(
+                exchange ->
+                    new ExchangeDTO(exchange.getId(), exchange.getQuestion(), exchange.getAnswer()))
+            .toList();
+    var lastExchange = dialogue.getLastExchange();
+    return new ActiveDialogueDTO(
+        exchanges,
+        lastExchange.getId(),
+        responseCreator.getReferenceDTOs(lastExchange.getSourceNodes()));
+  }
+
+  @Transactional
+  public List<ReferenceDTO> getReferences(String dialogueId, Long exchangeId) {
+    var dialogue =
+        dialogueRepository
+            .findById(dialogueId)
+            .orElseThrow(() -> new DialogueNotFoundException(dialogueId));
+    var activeExchange =
+        dialogue.getExchanges().stream()
+            .filter(exchange -> exchange.getId().equals(exchangeId))
+            .findFirst()
+            .orElseThrow(() -> new ExchangeNotFoundException(dialogueId, exchangeId));
+    return responseCreator.getReferenceDTOs(activeExchange.getSourceNodes());
   }
 
   private Exchange createNewExchange(List<ExchangeDTO> context, String question) {

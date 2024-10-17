@@ -2,9 +2,20 @@ import { Exchange, ExchangeResponse, Reference } from '@/lib/dialogue.types'
 
 export type ActiveDialogueActions =
   | { type: 'loadDialogue'; dialogueId: ExchangeResponse['dialogueId'] }
-  | { type: 'receiveDialogue'; exchanges: Array<Exchange> }
+  | {
+      type: 'receiveDialogue'
+      activeDialogue: Pick<
+        ActiveDialogueState,
+        'exchanges' | 'selectedExchange'
+      >
+    }
   | { type: 'sendQuestion'; question: Exchange['question'] }
   | { type: 'receiveAnswer'; response: ExchangeResponse }
+  | { type: 'loadReferences'; exchangeId: Exchange['id'] }
+  | {
+      type: 'showReferences'
+      response: { exchangeId: Exchange['id']; references: Reference[] }
+    }
   | { type: 'onError'; message: string }
   | { type: 'clear' }
 
@@ -43,7 +54,8 @@ export function activeDialogueReducer(
       return {
         ...state,
         newExchange: undefined,
-        exchanges: action.exchanges,
+        selectedExchange: action.activeDialogue.selectedExchange,
+        exchanges: action.activeDialogue.exchanges,
         loading: false,
       }
     case 'sendQuestion':
@@ -92,6 +104,22 @@ export function activeDialogueReducer(
         ],
       }
     }
+    case 'loadReferences':
+      return {
+        ...state,
+        selectedExchange: {
+          exchangeId: action.exchangeId,
+          references: undefined,
+        },
+      }
+    case 'showReferences':
+      return {
+        ...state,
+        selectedExchange: {
+          exchangeId: action.response.exchangeId,
+          references: action.response.references,
+        },
+      }
     case 'onError': {
       if (state.newExchange === undefined) {
         return state

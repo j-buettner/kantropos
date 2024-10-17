@@ -25,7 +25,7 @@ public class ResponseCreator {
         dialogue.getDialogueId(), lastExchange.getId(), lastExchange.getAnswer(), referenceDTOs);
   }
 
-  private List<ReferenceDTO> getReferenceDTOs(List<SourceNode> sourceNodes) {
+  public List<ReferenceDTO> getReferenceDTOs(List<SourceNode> sourceNodes) {
     var referenceDTOs = new ArrayList<ReferenceDTO>();
     if (sourceNodes == null || sourceNodes.isEmpty()) {
       return referenceDTOs;
