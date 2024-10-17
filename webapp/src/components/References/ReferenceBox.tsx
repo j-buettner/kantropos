@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils'
 import { ShowMore } from '@/components/References/ShowMore'
 import { ReferenceDialogContent } from '@/components/References/ReferenceModal'
 import { Excerpt } from '@/components/References/Excerpt'
-import { Reference } from '@/hooks/useActiveDialogue/dialogue.types'
+import { Reference } from '@/lib/dialogue.types'
 
 interface ReferenceProps {
   reference: Reference

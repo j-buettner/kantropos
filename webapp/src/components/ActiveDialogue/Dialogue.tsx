@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 import { Exchange } from '@/components/ActiveDialogue/Exchange'
-import { ActiveDialogueState } from '@/hooks/useActiveDialogue/dialogue.types'
+import { ActiveDialogueState } from '@/hooks'
 
 interface DialogueProps {
   exchanges: ActiveDialogueState['exchanges']

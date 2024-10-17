@@ -1,5 +1,5 @@
 import { baseUrl } from '@/lib/api'
-import { DialogueResponse, Exchange } from './dialogue.types'
+import { DialogueResponse, Exchange } from '@/lib/dialogue.types'
 
 interface GetDialogueParams {
   dialogueId: string

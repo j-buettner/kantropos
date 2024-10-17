@@ -22,6 +22,7 @@ export default function Home() {
         <Sidebar
           sendQuestion={activeDialogueStore.sendQuestion}
           startNewDialogue={activeDialogueStore.startNewDialogue}
+          refetchHistory={activeDialogue.refetchHistory}
         />
       </div>
       <main>

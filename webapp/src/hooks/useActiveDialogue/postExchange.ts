@@ -1,5 +1,5 @@
 import { baseUrl } from '@/lib/api'
-import { ExchangeResponse } from './dialogue.types'
+import { ExchangeResponse } from '@/lib/dialogue.types'
 
 interface PostExchangeParams {
   question: string

@@ -28,7 +28,8 @@ CREATE TABLE public.dialogue (
     created_date timestamp(6) without time zone,
     last_modified_date timestamp(6) without time zone,
     dialogue_id character varying(255) NOT NULL,
-    user_id character varying(255)
+    user_id character varying(255),
+    title character varying(255)
 );
 
 

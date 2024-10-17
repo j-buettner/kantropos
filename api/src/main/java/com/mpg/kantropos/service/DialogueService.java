@@ -3,6 +3,7 @@ package com.mpg.kantropos.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mpg.kantropos.controller.dtos.DialogueDTO;
 import com.mpg.kantropos.controller.dtos.ExchangeDTO;
 import com.mpg.kantropos.controller.dtos.ExchangeResponse;
 import com.mpg.kantropos.exception.DialogueNotFoundException;
@@ -54,6 +55,17 @@ public class DialogueService {
   }
 
   @Transactional(readOnly = true)
+  public List<DialogueDTO> getDialogues(String userId) {
+    var dialogues = dialogueRepository.findByUserIdOrderByCreatedDateDesc(userId);
+    return dialogues.stream()
+        .map(
+            dialogue ->
+                new DialogueDTO(
+                    dialogue.getDialogueId(), dialogue.getCreatedDate(), dialogue.getTitle()))
+        .toList();
+  }
+
+  @Transactional(readOnly = true)
   public List<ExchangeDTO> getDialogue(String dialogueId) {
     var dialogue =
         dialogueRepository
@@ -72,7 +84,7 @@ public class DialogueService {
   }
 
   private Dialogue createDialogue(Exchange newExchange) {
-    return dialogueRepository.save(new Dialogue(List.of(newExchange)));
+    return dialogueRepository.save(new Dialogue(newExchange.getQuestion(), List.of(newExchange)));
   }
 
   private Dialogue updateDialogue(Dialogue dialogue, Exchange newExchange) {
