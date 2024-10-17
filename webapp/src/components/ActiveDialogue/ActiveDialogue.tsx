@@ -8,6 +8,7 @@ import { useEffect, useRef } from 'react'
 
 interface ActiveDialogueProps {
   sendQuestion: UseActiveDialogue['sendQuestion']
+  fetchReferencesForExchange: UseActiveDialogue['fetchReferencesForExchange']
   exchanges: ActiveDialogueState['exchanges']
   newExchange: ActiveDialogueState['newExchange']
   dialogueId: ActiveDialogueState['dialogueId']
@@ -29,6 +30,7 @@ export function ActiveDialogue(props: ActiveDialogueProps) {
       >
         {showDialogue ? (
           <Dialogue
+            fetchReferencesForExchange={props.fetchReferencesForExchange}
             exchanges={props.exchanges}
             newExchange={props.newExchange}
             selectedExchangeId={props.selectedExchangeId}

@@ -10,12 +10,15 @@ import {
 import { ActiveDialogueState } from '@/hooks'
 import { getDialogue } from '@/hooks/useActiveDialogue/getDialogue'
 import { history, updateSearchParams, urlForDialogueId } from '@/lib/utils'
+import { Exchange } from '@/lib/dialogue.types'
+import { getReferencesForExchange } from '@/hooks/useActiveDialogue/getReferencesForExchange'
 
 export interface UseActiveDialogue {
   sendQuestion: (question: string) => Promise<void>
   state: ActiveDialogueState
   startNewDialogue: () => void
   fetchDialogue: (dialogueId: string) => Promise<void>
+  fetchReferencesForExchange: (exchangeId: Exchange['id']) => Promise<void>
 }
 
 export function useActiveDialogue(): UseActiveDialogue {
@@ -104,7 +107,10 @@ function useActions(
           const token = await getToken()
           const dialogueResponse = await getDialogue({ dialogueId }, token)
 
-          dispatch({ type: 'receiveDialogue', exchanges: dialogueResponse })
+          dispatch({
+            type: 'receiveDialogue',
+            activeDialogue: dialogueResponse,
+          })
         } catch (e: unknown) {
           let errorMessage =
             'There was an unknown error for fetching the dialogue. Is the LLM available?'
@@ -115,6 +121,28 @@ function useActions(
         }
       },
       [dispatch, getToken],
+    ),
+
+    fetchReferencesForExchange: useCallback(
+      async (exchangeId: Exchange['id']) => {
+        if (dialogueId === null) {
+          return
+        }
+
+        dispatch({ type: 'loadReferences', exchangeId })
+
+        const token = await getToken()
+        const referencesResponse = await getReferencesForExchange(
+          { dialogueId, exchangeId },
+          token,
+        )
+
+        dispatch({
+          type: 'showReferences',
+          response: { exchangeId, references: referencesResponse },
+        })
+      },
+      [dispatch, dialogueId, getToken],
     ),
 
     startNewDialogue: useCallback(() => {

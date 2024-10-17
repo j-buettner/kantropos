@@ -4,6 +4,7 @@ import { cn, urlForDialogueId } from '@/lib/utils'
 import { usePathname, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { UseActiveDialogue } from '@/hooks'
+import { Fragment } from 'react'
 
 interface DialogueHistoryProps {
   refetchHistory: UseActiveDialogue['state']['refetchHistory']
@@ -12,27 +13,42 @@ interface DialogueHistoryProps {
 export function DialogueHistory(props: DialogueHistoryProps) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
+  const currentDialogueId = searchParams.get('did')
   const dialoguesHistory = useDialoguesHistory(props.refetchHistory)
 
   return (
     <div className='flex flex-col gap-2'>
       {dialoguesHistory.map((entry) => {
         const entryFormatted = formatHistoryEntry(entry)
-        return (
-          <Link
-            key={entry.dialogueId}
-            className={cn([
-              'flex flex-col',
-              'p-2 rounded-md',
-              'cursor-pointer hover:bg-accent',
-              'transition duration-300',
-            ])}
-            href={urlForDialogueId(pathname, entry.dialogueId, searchParams)}
-            prefetch={false}
-          >
+        const isActiveDialogue = entry.dialogueId === currentDialogueId
+        const body = (
+          <Fragment>
             <span className='italic text-xs'>{entryFormatted.date}</span>
             <span>&quot;{entryFormatted.title}&quot;</span>
-          </Link>
+          </Fragment>
+        )
+        const sharedClassnames = cn(['flex flex-col', 'p-2 rounded-md'])
+        return (
+          <Fragment key={entry.dialogueId}>
+            {isActiveDialogue ? (
+              <div className={cn(sharedClassnames, 'bg-white/50')}>{body}</div>
+            ) : (
+              <Link
+                className={cn(sharedClassnames, [
+                  'transition duration-300',
+                  'cursor-pointer hover:bg-accent',
+                ])}
+                href={urlForDialogueId(
+                  pathname,
+                  entry.dialogueId,
+                  searchParams,
+                )}
+                prefetch={false}
+              >
+                {body}
+              </Link>
+            )}
+          </Fragment>
         )
       })}
     </div>
