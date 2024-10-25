@@ -1,6 +1,5 @@
 package com.mpg.kantropos.service;
 
-import com.mpg.kantropos.exception.MetadataNotFoundException;
 import com.mpg.kantropos.model.Metadata;
 import com.mpg.kantropos.repository.MetadataRepository;
 import org.springframework.stereotype.Service;
@@ -19,7 +18,7 @@ public class MetadataService {
     return metadataRepository
         .findByKey(key)
         .map(this::decodeMetadata)
-        .orElseThrow(() -> new MetadataNotFoundException(key));
+        .orElse(new Metadata());
   }
 
   private Metadata decodeMetadata(Metadata metadata) {
