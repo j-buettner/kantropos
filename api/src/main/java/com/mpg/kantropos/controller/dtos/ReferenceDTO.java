@@ -5,7 +5,7 @@ import java.util.List;
 
 public record ReferenceDTO(
     @JsonInclude(JsonInclude.Include.NON_NULL) String title,
-    Integer publicationYear,
+    @JsonInclude(JsonInclude.Include.NON_NULL) Integer publicationYear,
     @JsonInclude(JsonInclude.Include.NON_NULL) String paperAbstract,
-    List<String> authors,
+    @JsonInclude(JsonInclude.Include.NON_NULL) List<String> authors,
     List<SourceNodeDTO> sourceNodes) {}

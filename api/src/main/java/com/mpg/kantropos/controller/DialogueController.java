@@ -3,7 +3,6 @@ package com.mpg.kantropos.controller;
 import com.mpg.kantropos.controller.dtos.*;
 import com.mpg.kantropos.exception.DialogueNotFoundException;
 import com.mpg.kantropos.exception.JsonNotCreatableException;
-import com.mpg.kantropos.exception.MetadataNotFoundException;
 import com.mpg.kantropos.security.authorizers.DialogueAuthorizer;
 import com.mpg.kantropos.service.DialogueService;
 import java.util.List;
@@ -60,11 +59,6 @@ public class DialogueController {
 
   @ExceptionHandler
   public ResponseEntity<String> handleDialogueNotFoundException(DialogueNotFoundException e) {
-    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-  }
-
-  @ExceptionHandler
-  public ResponseEntity<String> handleMetadataNotFoundException(MetadataNotFoundException e) {
     return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
   }
 
