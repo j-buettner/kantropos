@@ -22,7 +22,7 @@ app = FastAPI(lifespan=lifespan)
 async def chat(request: Request, response: Response):
     try:
         request_body = await request.json()
-        result = process_chat(request_body)
+        result = await process_chat(request_body)
         result_parsed = json.loads(result)
         return result_parsed
     except Exception as e:

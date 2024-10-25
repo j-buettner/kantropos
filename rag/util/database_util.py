@@ -5,16 +5,13 @@ from llama_index.core.retrievers import VectorIndexRetriever
 from llama_index.core import VectorStoreIndex
 from llama_index.core.vector_stores.types import VectorStoreQueryMode
 from llama_index.core.postprocessor import SimilarityPostprocessor
-from qdrant_client import QdrantClient
-from weaviate.client import WeaviateClient
 import weaviate
 import qdrant_client
 import config
 
-helper = None
-
 class ClientHelper(ABC):
     client = None
+    aclient = None
     retriever = None
     vector_store = None
 
@@ -45,6 +42,9 @@ class ClientHelper(ABC):
     def get_client(self):
         return self.client
 
+    def get_aclient(self):
+        return self.aclient
+
     def get_node_postprocessors(self):
         return [SimilarityPostprocessor(similarity_cutoff=config.similarity_cutoff)]
 
@@ -57,6 +57,10 @@ class ClientHelper(ABC):
 class QdrantHelper(ClientHelper):
     def create_client(self):
         self.client = qdrant_client.QdrantClient(
+            host="qdrant",
+            port=6333
+        )
+        self.aclient = qdrant_client.AsyncQdrantClient(
             host="qdrant",
             port=6333
         )
@@ -74,7 +78,7 @@ class QdrantHelper(ClientHelper):
         if not (self.vector_store is None) :
             return self.vector_store
         else:
-            self.vector_store = QdrantVectorStore(client=self.get_client(), collection_name=collection_name)
+            self.vector_store = QdrantVectorStore(client=self.get_client(), aclient=self.get_aclient(), collection_name=collection_name)
         return self.vector_store
 
     def collection_exists(self, collection_name:str):
@@ -95,6 +99,9 @@ class QdrantHelper(ClientHelper):
 
 
 class WeaviateHelper(ClientHelper):
+    """
+    Llamaindex currently doesn't support asynchronous Weaviate.
+    """
     def create_client(self):
         # consider using parameter skip_init_checks to allow faster db connections
         self.client = weaviate.connect_to_local(
@@ -114,7 +121,7 @@ class WeaviateHelper(ClientHelper):
             )
         return self.retriever
 
-    def get_vector_store(self,collection_name:str) -> QdrantVectorStore:
+    def get_vector_store(self,collection_name:str) -> WeaviateVectorStore:
         if not (self.vector_store is None) :
             return self.vector_store
         else:
@@ -158,16 +165,10 @@ class WeaviateHelper(ClientHelper):
         else:
             print(f"no existing databank connection")
 
+helper = QdrantHelper()
+
 def print_collection_details():
     helper.print_collection_details(config.collection_name)
-
-def is_weaviate_db():
-    return config.db == "weaviate"
-
-if config.db == "weaviate":
-    helper = WeaviateHelper()
-else:
-    helper = QdrantHelper()
 
 def connect_db():
     helper.connect_db()
@@ -180,9 +181,6 @@ def create_client():
 
 def get_retriever(index: VectorStoreIndex) -> VectorIndexRetriever|None:
     return helper.get_retriever(index)
-
-def get_client() -> WeaviateClient|QdrantClient|None:
-    return helper.get_client()
 
 def get_vector_store() -> WeaviateVectorStore|QdrantVectorStore:
     return helper.get_vector_store(config.collection_name)
