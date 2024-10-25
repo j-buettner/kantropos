@@ -17,9 +17,6 @@ memory_token_limit = 20000
 # ollama url
 ollama_base_url="http://host.docker.internal:11434"
 
-# vector database that will be used for embedding and retrieval. values: "qdrant" or "weaviate"
-db="qdrant"
-
 # if True: delete the collection in the database, re-embed all documents
 fill_db_from_scratch = False
 

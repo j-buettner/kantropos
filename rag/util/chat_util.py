@@ -79,7 +79,7 @@ def chat_result_to_json_string(chat_result):
         print(f"Failed to decode JSON:", e)
 
 
-def process_chat(request_body: dict):
+async def process_chat(request_body: dict):
     question = request_body.get("question", "")
     context = request_body.get("context", [])
     chat_history = []
@@ -90,7 +90,7 @@ def process_chat(request_body: dict):
     initialize_chat_engine(chat_history)
 
     connect_db()
-    result = chat_engine.chat(message=question)
+    result = await chat_engine.achat(message=question)
     disconnect_db()
 
     return chat_result_to_json_string(result)

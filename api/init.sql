@@ -55,7 +55,7 @@ CREATE TABLE public.exchange (
     created_date timestamp(6) without time zone,
     id bigint NOT NULL,
     answer text,
-    question character varying(255)
+    question text
 );
 
 

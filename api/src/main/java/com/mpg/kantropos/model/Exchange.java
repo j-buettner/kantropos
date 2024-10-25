@@ -16,6 +16,7 @@ public class Exchange {
 
   @CreatedDate private Date createdDate;
 
+  @Column(columnDefinition = "TEXT")
   private String question;
 
   @Column(columnDefinition = "TEXT")
