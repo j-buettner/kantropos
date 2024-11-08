@@ -36,3 +36,30 @@ spotless {
         googleJavaFormat()
     }
 }
+
+bootJar {
+    archiveBaseName = 'kantropos'
+}
+
+tasks.register('deleteDockerDir', Delete) {
+    delete "${buildDir}/docker"
+}
+
+tasks.register('unzipBootJar', Copy) {
+    def zipFile = file("${buildDir}/libs/kantropos-0.0.1-SNAPSHOT.jar")
+    def outputDir = file("${buildDir}/docker/app")
+
+    from zipTree(zipFile)
+    into outputDir
+
+    def copyDetails = []
+    eachFile { copyDetails << it } doLast {
+        copyDetails.each { FileCopyDetails details ->
+            def target = new File(outputDir, details.path)
+            if (target.exists()) {
+                target.setLastModified(details.lastModified)
+            }
+        }
+    }
+}
+unzipBootJar.dependsOn(bootJar, deleteDockerDir)

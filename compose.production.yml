@@ -1,0 +1,12 @@
+# TODO when we deal with production some parts of staging should not be included
+services:
+  rag:
+    image: registry.gitlab.com/integral-learning/kantropos/kantropos/rag:production
+
+  api:
+    image: registry.gitlab.com/integral-learning/kantropos/kantropos/api:production
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+
+  webapp:
+    image: registry.gitlab.com/integral-learning/kantropos/kantropos/webapp:production

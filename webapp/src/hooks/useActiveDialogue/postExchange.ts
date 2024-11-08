@@ -1,4 +1,4 @@
-import { baseUrl } from '@/lib/api'
+import { baseApiUrl } from '@/lib/api'
 import { ExchangeResponse } from '@/lib/dialogue.types'
 
 interface PostExchangeParams {
@@ -10,7 +10,7 @@ export async function postExchange(
   args: PostExchangeParams,
   token: string,
 ): Promise<ExchangeResponse> {
-  let url = `${baseUrl}/dialogues`
+  let url = `${baseApiUrl}/dialogues`
   if (args.dialogueId) {
     url = `${url}/${args.dialogueId}/exchanges`
   }

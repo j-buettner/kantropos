@@ -17,9 +17,9 @@ export function useInitKeycloak(): Keycloak | undefined {
     async function initKeycloak() {
       const Keycloak = (await import('keycloak-js')).default
       const keycloak = new Keycloak({
-        url: 'https://idp.mumie.net/auth/',
-        realm: 'kantropos',
-        clientId: 'kantropos-webapp',
+        url: process.env.KEYCLOAK_URL,
+        realm: process.env.KEYCLOAK_REALM,
+        clientId: process.env.KEYCLOAK_CLIENT_ID,
       })
 
       try {
