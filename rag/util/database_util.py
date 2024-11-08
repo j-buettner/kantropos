@@ -1,3 +1,4 @@
+import os
 from abc import ABC, abstractmethod
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 from llama_index.vector_stores.weaviate import WeaviateVectorStore
@@ -58,11 +59,15 @@ class QdrantHelper(ClientHelper):
     def create_client(self):
         self.client = qdrant_client.QdrantClient(
             host="qdrant",
-            port=6333
+            port=6333,
+            api_key=os.getenv("QDRANT_API_KEY"),
+            https=False
         )
         self.aclient = qdrant_client.AsyncQdrantClient(
             host="qdrant",
-            port=6333
+            port=6333,
+            api_key=os.getenv("QDRANT_API_KEY"),
+            https=False
         )
 
     def get_retriever(self, index: VectorStoreIndex) -> VectorIndexRetriever|None:

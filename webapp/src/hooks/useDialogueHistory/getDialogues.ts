@@ -1,8 +1,8 @@
-import { baseUrl } from '@/lib/api'
+import { baseApiUrl } from '@/lib/api'
 import { DialoguesResponse } from '@/lib/dialogue.types'
 
 export async function getDialogues(token: string): Promise<DialoguesResponse> {
-  const url = `${baseUrl}/dialogues`
+  const url = `${baseApiUrl}/dialogues`
 
   const queryResponse = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },

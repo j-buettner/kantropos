@@ -15,10 +15,7 @@ public class MetadataService {
   }
 
   public Metadata getMetadata(String key) {
-    return metadataRepository
-        .findByKey(key)
-        .map(this::decodeMetadata)
-        .orElse(new Metadata());
+    return metadataRepository.findByKey(key).map(this::decodeMetadata).orElse(new Metadata());
   }
 
   private Metadata decodeMetadata(Metadata metadata) {

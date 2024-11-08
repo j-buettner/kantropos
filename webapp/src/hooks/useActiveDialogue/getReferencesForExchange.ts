@@ -1,5 +1,5 @@
 import { Exchange, ExchangeResponse, Reference } from '@/lib/dialogue.types'
-import { baseUrl } from '@/lib/api'
+import { baseApiUrl } from '@/lib/api'
 
 interface GetDialogueParams {
   dialogueId: ExchangeResponse['dialogueId']
@@ -10,7 +10,7 @@ export async function getReferencesForExchange(
   args: GetDialogueParams,
   token: string,
 ): Promise<Reference[]> {
-  const url = `${baseUrl}/dialogues/${args.dialogueId}/exchanges/${args.exchangeId}`
+  const url = `${baseApiUrl}/dialogues/${args.dialogueId}/exchanges/${args.exchangeId}`
 
   const queryResponse = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },

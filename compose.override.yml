@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:16
+    container_name: kantropos-dev-postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  qdrant:
+    container_name: kantropos-dev-qdrant
+
+  rag:
+    build:
+      context: ./rag
+      dockerfile: ../docker/dev/rag/Dockerfile
+    container_name: kantropos-dev-rag
+    volumes:
+      - ./rag:/rag
+
+  api:
+    build:
+      context: ./api
+      dockerfile: ../docker/dev/api/Dockerfile
+    container_name: kantropos-dev-api
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+    volumes:
+      - ./api:/api
+
+  webapp:
+    build:
+      context: ./webapp
+      dockerfile: ../docker/dev/webapp/Dockerfile
+    container_name: kantropos-dev-webapp
+    ports:
+      - "3000:3000"
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./webapp:/webapp

@@ -1,4 +1,4 @@
-import { baseUrl } from '@/lib/api'
+import { baseApiUrl } from '@/lib/api'
 import { DialogueResponse, Exchange, Reference } from '@/lib/dialogue.types'
 
 interface GetDialogueParams {
@@ -17,7 +17,7 @@ export async function getDialogue(
   args: GetDialogueParams,
   token: string,
 ): Promise<ActiveDialogue> {
-  const url = `${baseUrl}/dialogues/${args.dialogueId}`
+  const url = `${baseApiUrl}/dialogues/${args.dialogueId}`
 
   const queryResponse = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
