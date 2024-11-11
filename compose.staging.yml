@@ -17,6 +17,8 @@ services:
     restart: always
     networks:
       - kantropos
+    volumes:
+      - /usr/local/share/kantropos/corpus:/rag/data
 
   api:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/api:staging
