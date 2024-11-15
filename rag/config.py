@@ -1,3 +1,4 @@
+import os
 from llama_index.llms.openai import OpenAI
 from llama_index.llms.ollama import Ollama
 from llama_index.embeddings.ollama import OllamaEmbedding
@@ -25,8 +26,8 @@ fill_db_from_scratch = False
 update_db = False
 
 # choose embed model and llm
-llm = 1
-embed_model = 1
+llm = int(os.getenv("LLM", 1))
+embed_model = int(os.getenv("EMBED_MODEL", 1))
 
 match llm:
     case 1:
@@ -39,6 +40,8 @@ match llm:
         llm = Ollama(model="mistral", request_timeout=300.0, base_url=ollama_base_url)
     case 5:
         llm = Ollama(model="geacop", request_timeout=300.0, base_url=ollama_base_url)
+    case 6:
+        llm = Ollama(model="llama3.2-vision:11b", request_timeout=300.0, base_url=ollama_base_url)
     case _: llm = OpenAI(model="gpt-3.5-turbo")
 
 match embed_model:

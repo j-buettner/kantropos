@@ -167,5 +167,10 @@ docker_push_webapp_production:
     FINAL_DOCKER_IMAGE_NAME: $WEBAPP_DOCKER_IMAGE:production
     DOCKER_BUILD_ARG: $WEBAPP_DOCKER_BUILD_ARG
 
+compose-production:
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'main'
+      when: never
+
 after_script:
   - echo "END CI"

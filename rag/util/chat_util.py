@@ -23,7 +23,7 @@ def initialize_chat_engine(chat_history):
 
     memory = ChatMemoryBuffer.from_defaults(token_limit=config.memory_token_limit, chat_history=chat_history)
 
-    response_synthesizer = get_response_synthesizer()
+    response_synthesizer = get_response_synthesizer(llm=config.llm)
 
     chat_engine = ContextChatEngine.from_defaults(
         llm=config.llm,
@@ -58,12 +58,12 @@ def initialize_vector_store_index():
     elif config.update_db:
         print(f"updating vector store index from data sources, collection:",config.collection_name)
         documents = get_documents_from_directory(config.data_directory)
-        index = VectorStoreIndex.from_vector_store(vector_store)
+        index = VectorStoreIndex.from_vector_store(vector_store=vector_store, embed_model=config.embed_model)
         for doc in documents:
             index.update(doc)
     else:
         print(f"loading vector store index from vector store, collection:",config.collection_name)
-        index = VectorStoreIndex.from_vector_store(vector_store)
+        index = VectorStoreIndex.from_vector_store(vector_store=vector_store, embed_model=config.embed_model)
     print_collection_details()
     disconnect_db()
     print(f"finished creating vector store index")
