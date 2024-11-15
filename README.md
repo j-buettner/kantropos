@@ -50,3 +50,43 @@ Webapp and RAG use live reload. For api you need to restart the docker
 ```sh
 docker compose restart api
 ```
+
+### Deploying on Production
+
+The production server was provided by MPI and lies behind a VPM with 2-factor authentication. To update Kantropos on the production server, you need to do the following steps manually:
+
+#### Prerequirements
+
+- Docker (with Docker Compose) is installed
+- Ollama and the used models are installed
+- The Caddy webserver is running
+  - To check if the `webserver` container is running, use: 
+    ```sh
+    docker ps
+    ```
+  - If it isn't running, start with:
+    ```sh
+    docker compose -f /data/projects/kantropos/compose.caddy-proxy.yml up -d
+    ```
+  
+#### Updating the Kantropos containers
+
+- Merge `develop` into `main` to create the docker images and push them to gitlab
+- Update files if required:
+  - `.env` files:  update the `.env` files in the `/data/projects/kantropos` directory on the MPI server
+  - Corpus: update the corpus files in `/data/projects/kantropos/corpus`
+  - Compose files: replace the changed compose files in `/data/projects/kantropos`
+- Log in to the gitlab registry:
+  - If you haven't logged in to the gitlab registry yet, do so with:
+    ```sh
+    docker login registry.gitlab.com -u mpi-production -p <Kantropos GitLab deploy token>
+    ```
+  - You can find the token value in bitwarden. 
+- Pull and restart the Kantropos containers
+  ```sh
+  docker compose -f /data/projects/kantropos/compose.yml -f /data/projects/kantropos/compose.staging.yml -f /data/projects/kantropos/compose.production.yml up -d --pull
+  ```
+- Clean up unused docker images
+  ```sh
+  docker image prune
+  ```

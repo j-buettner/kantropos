@@ -1,0 +1,24 @@
+# This file is used on production only and manually copied
+# When running docker compose up on this file make sure the reverse_proxy network exists: i.e. run
+# docker network create reverse_proxy
+services:
+  caddy:
+    container_name: webserver
+    image: lucaslorentz/caddy-docker-proxy:2.9.1
+    ports:
+      - 80:80
+      - 443:443
+    networks:
+      - reverse_proxy
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - caddy_data:/data
+    restart: unless-stopped
+
+networks:
+  reverse_proxy:
+    external: true
+
+volumes:
+  caddy_data: {}
+
