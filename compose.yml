@@ -1,0 +1,37 @@
+services:
+  db:
+    container_name: kantropos-postgres
+    env_file:
+      - db.env
+    environment:
+      POSTGRES_DB: kantropos
+      POSTGRES_USER: kantropos-user
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.1
+    container_name: kantropos-qdrant
+    env_file:
+      - qdrant.env
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  rag:
+    container_name: kantropos-rag
+    env_file:
+      - rag.env
+    depends_on:
+      - qdrant
+
+  api:
+    container_name: kantropos-api
+    env_file:
+      - db.env
+    depends_on:
+      - db
+
+  webapp:
+    container_name: kantropos-webapp
+
+volumes:
+  pgdata:
+  qdrant_data:

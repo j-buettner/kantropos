@@ -1,15 +1,15 @@
 'use client'
 
-import { useLLMChat } from '@/hooks'
-import { ChatDialogue } from '@/components/ChatDialogue'
+import { useActiveDialogue } from '@/hooks'
+import { ActiveDialogue } from '@/components/ActiveDialogue'
 import { References } from '@/components/References'
 import { Sidebar } from '@/components/Sidebar'
 import { cn } from '@/lib/utils'
-import { useState } from 'react'
 
 export default function Home() {
-  const query = useLLMChat()
-  const [container, setContainer] = useState<HTMLElement | null>(null)
+  const activeDialogueStore = useActiveDialogue()
+
+  const activeDialogue = activeDialogueStore.state
 
   return (
     <div
@@ -20,19 +20,29 @@ export default function Home() {
     >
       <div className={cn('bg-card border-r p-3', 'overflow-auto')}>
         <Sidebar
-          sendQuestion={query.sendQuestion}
-          resetDialogue={query.resetDialogue}
+          sendQuestion={activeDialogueStore.sendQuestion}
+          startNewDialogue={activeDialogueStore.startNewDialogue}
+          refetchHistory={activeDialogue.refetchHistory}
         />
       </div>
       <main>
-        <ChatDialogue
-          sendQuestion={query.sendQuestion}
-          dialogue={query.dialogue}
-          error={query.error}
+        <ActiveDialogue
+          sendQuestion={activeDialogueStore.sendQuestion}
+          exchanges={activeDialogue.exchanges}
+          newExchange={activeDialogue.newExchange}
+          dialogueId={activeDialogue.dialogueId}
+          fetchReferencesForExchange={
+            activeDialogueStore.fetchReferencesForExchange
+          }
+          selectedExchangeId={activeDialogue.selectedExchange?.exchangeId}
         />
       </main>
-      <aside ref={setContainer} className={cn('border-l contain-strict')}>
-        <References references={query.references} container={container} />
+      <aside className={cn('border-l')}>
+        {!activeDialogue.loading && (
+          <References
+            references={activeDialogue.selectedExchange?.references}
+          />
+        )}
       </aside>
     </div>
   )

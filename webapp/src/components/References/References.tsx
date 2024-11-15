@@ -1,5 +1,4 @@
 import { H2 } from '@/components/ui/Typography'
-import { LLMQuery } from '@/hooks'
 import { Info } from 'lucide-react'
 import {
   ReferenceDialogContent,
@@ -8,13 +7,14 @@ import {
 import { Fragment, useState } from 'react'
 import { ReferenceBox } from '@/components/References/ReferenceBox'
 import { Spacer } from '@/components/References/Spacer'
+import { Reference } from '@/lib/dialogue.types'
 
 interface ReferencesProps {
-  references?: LLMQuery['references']
-  container: any
+  references?: Reference[]
 }
 
 export function References(props: ReferencesProps) {
+  const [container, setContainer] = useState<HTMLElement | null>(null)
   const [modalContent, setModalContent] = useState<
     ReferenceDialogContent | undefined
   >()
@@ -24,8 +24,11 @@ export function References(props: ReferencesProps) {
   }
 
   return (
-    <div className='flex flex-col h-full max-h-full overflow-auto p-5 xl:p-8'>
-      <ReferenceModal container={props.container} content={modalContent}>
+    <div
+      ref={setContainer}
+      className='flex flex-col h-full max-h-full overflow-auto p-5 xl:p-8 contain-strict'
+    >
+      <ReferenceModal container={container} content={modalContent}>
         <H2 className='flex items-center py-2 px-4 rounded bg-accent text-base font-bold'>
           <Info className='w-6 h-6 mr-2' />
           References
@@ -37,7 +40,7 @@ export function References(props: ReferencesProps) {
         ) : (
           props.references.map((reference) => (
             <Fragment
-              key={`${reference.metadata.key}-${reference.sourceNodes[0]?.score ?? 0.0}`}
+              key={`${reference.title}-${reference.sourceNodes[0]?.score ?? 0.0}`}
             >
               <Spacer />
               <ReferenceBox

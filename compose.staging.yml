@@ -1,0 +1,49 @@
+services:
+  db:
+    image: registry.gitlab.com/integral-learning/kantropos/kantropos/db:staging
+    restart: always
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - kantropos
+
+  qdrant:
+    restart: always
+    networks:
+      - kantropos
+
+  rag:
+    image: registry.gitlab.com/integral-learning/kantropos/kantropos/rag:staging
+    restart: always
+    networks:
+      - kantropos
+    volumes:
+      - /usr/local/share/kantropos/corpus:/rag/data
+
+  api:
+    image: registry.gitlab.com/integral-learning/kantropos/kantropos/api:staging
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: staging
+    networks:
+      - kantropos
+      - reverse_proxy
+    labels:
+      caddy: kantropos.staging.mumie.net
+      caddy.1_handle_path: /api/*
+      caddy.1_handle_path.reverse_proxy: "{{upstreams 8080}}"
+
+  webapp:
+    image: registry.gitlab.com/integral-learning/kantropos/kantropos/webapp:staging
+    restart: always
+    networks:
+      - reverse_proxy
+    labels:
+      caddy: kantropos.staging.mumie.net
+      caddy.2_handle.reverse_proxy: "{{upstreams 80}}"
+
+networks:
+  kantropos:
+  reverse_proxy:
+    external: true
+

@@ -1,0 +1,176 @@
+include:
+  - component: gitlab.com/integral-learning/infrastructure/docker-compose-deployment/docker-compose-deployment@1
+    inputs:
+      staging-domain: kantropos.staging.mumie.net
+      staging-compose-files: "compose.yml:compose.staging.yml"
+      production-domain: not.used.mumie.net
+      production-compose-files: "compose.yml:compose.staging.yml:compose.production.yml"
+      env-files:
+        - $DB_ENV_FILE: db.env
+        - $QDRANT_ENV_FILE: qdrant.env
+        - $RAG_ENV_FILE: rag.env
+  - project: "integral-learning/infrastructure/release-workflow"
+    file: "Release-Workflow.gitlab-ci.yml"
+    ref: "v1.2.4"
+
+default:
+  tags:
+    - saas-linux-medium-amd64
+  interruptible: true
+
+stages:
+  - build
+  - package
+  - deploy
+
+variables:
+  API_SLUG: 'api'
+  RAG_SLUG: 'rag'
+  DB_SLUG: 'db'
+  WEBAPP_SLUG: 'webapp'
+  API_DOCKER_IMAGE: $CI_REGISTRY_IMAGE/$API_SLUG
+  RAG_DOCKER_IMAGE: $CI_REGISTRY_IMAGE/$RAG_SLUG
+  DB_DOCKER_IMAGE: $CI_REGISTRY_IMAGE/$DB_SLUG
+  WEBAPP_DOCKER_IMAGE: $CI_REGISTRY_IMAGE/$WEBAPP_SLUG
+  API_DOCKER_BUILD_ARG: "--build-arg UNZIPPED_JAR=api/build/docker/app --build-arg MAIN_CLASS_ARG=com.mpg.kantropos.WebApplication -f docker/production/api/Dockerfile"
+  RAG_DOCKER_BUILD_ARG: "-f docker/production/rag/Dockerfile"
+  DB_DOCKER_BUILD_ARG: "-f docker/production/db/Dockerfile"
+  WEBAPP_DOCKER_BUILD_ARG: "-f docker/production/webapp/Dockerfile"
+
+.staging_only:
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^dev(elop)?/
+
+.production_only:
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'main'
+
+build_api:
+  stage: build
+  image: eclipse-temurin:17.0.13_11-jdk-alpine
+  script:
+    - cd api
+    - ./gradlew assemble unzipBootJar
+  artifacts:
+    paths:
+      - api/build/docker/app
+    expire_in: 1 week
+
+.install-npm-dependencies:
+  image: node:20
+  cache:
+    key:
+      files:
+        - webapp/package-lock.json
+    paths:
+      - webapp/.npm/
+      - webapp/.next/cache
+  before_script:
+    - cd webapp
+    - npm ci --cache .npm --prefer-offline --ignore-scripts --no-audit --no-fund
+
+.build_webapp:
+  extends: .install-npm-dependencies
+  stage: build
+  artifacts:
+    paths:
+      - ./webapp/out
+  script:
+    - APP_ENV=$APP_ENV npm run build
+
+build_webapp_staging:
+  extends:
+    - .build_webapp
+    - .staging_only
+  variables:
+    APP_ENV: staging
+
+build_webapp_production:
+  extends:
+    - .build_webapp
+    - .production_only
+  variables:
+    APP_ENV: production
+
+.docker_push:
+  stage: package
+  image: docker:24.0.9
+  services:
+    - docker:24.0.9-dind
+  before_script: []
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build --pull $DOCKER_BUILD_ARG -t $FINAL_DOCKER_IMAGE_NAME .
+    - docker push $FINAL_DOCKER_IMAGE_NAME
+
+docker_push_api_staging:
+  extends:
+    - .docker_push
+    - .staging_only
+  variables:
+    FINAL_DOCKER_IMAGE_NAME: $API_DOCKER_IMAGE:staging
+    DOCKER_BUILD_ARG: $API_DOCKER_BUILD_ARG
+
+docker_push_api_production:
+  extends:
+    - .docker_push
+    - .production_only
+  variables:
+    FINAL_DOCKER_IMAGE_NAME: $API_DOCKER_IMAGE:production
+    DOCKER_BUILD_ARG: $API_DOCKER_BUILD_ARG
+
+docker_push_rag_staging:
+  extends:
+    - .docker_push
+    - .staging_only
+  variables:
+    FINAL_DOCKER_IMAGE_NAME: $RAG_DOCKER_IMAGE:staging
+    DOCKER_BUILD_ARG: $RAG_DOCKER_BUILD_ARG
+
+docker_push_rag_production:
+  extends:
+    - .docker_push
+    - .production_only
+  variables:
+    FINAL_DOCKER_IMAGE_NAME: $RAG_DOCKER_IMAGE:production
+    DOCKER_BUILD_ARG: $RAG_DOCKER_BUILD_ARG
+
+docker_push_db_staging:
+  extends:
+    - .docker_push
+    - .staging_only
+  variables:
+    FINAL_DOCKER_IMAGE_NAME: $DB_DOCKER_IMAGE:staging
+    DOCKER_BUILD_ARG: $DB_DOCKER_BUILD_ARG
+
+docker_push_db_production:
+  extends:
+    - .docker_push
+    - .production_only
+  variables:
+    FINAL_DOCKER_IMAGE_NAME: $DB_DOCKER_IMAGE:production
+    DOCKER_BUILD_ARG: $DB_DOCKER_BUILD_ARG
+
+docker_push_webapp_staging:
+  extends:
+    - .docker_push
+    - .staging_only
+  variables:
+    FINAL_DOCKER_IMAGE_NAME: $WEBAPP_DOCKER_IMAGE:staging
+    DOCKER_BUILD_ARG: $WEBAPP_DOCKER_BUILD_ARG
+
+docker_push_webapp_production:
+  extends:
+    - .docker_push
+    - .production_only
+  variables:
+    FINAL_DOCKER_IMAGE_NAME: $WEBAPP_DOCKER_IMAGE:production
+    DOCKER_BUILD_ARG: $WEBAPP_DOCKER_BUILD_ARG
+
+compose-production:
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'main'
+      when: never
+
+after_script:
+  - echo "END CI"

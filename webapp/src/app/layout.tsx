@@ -4,6 +4,7 @@ import { ReactNode } from 'react'
 import { Inter } from 'next/font/google'
 import { cn } from '@/lib/utils'
 import { ThemeProvider } from '@/components/theme/ThemeProvider'
+import { KeycloakProvider } from '@/auth/provider/KeycloakProvider'
 
 const fontSans = Inter({
   subsets: ['latin'],
@@ -33,7 +34,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <KeycloakProvider>{children}</KeycloakProvider>
         </ThemeProvider>
       </body>
     </html>
