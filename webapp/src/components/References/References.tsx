@@ -14,7 +14,7 @@ interface ReferencesProps {
 }
 
 export function References(props: ReferencesProps) {
-  const [container, setContainer] = useState<HTMLElement | null>(null)
+  const [modalContainer, setModalContainer] = useState<HTMLElement | null>(null)
   const [modalContent, setModalContent] = useState<
     ReferenceDialogContent | undefined
   >()
@@ -24,33 +24,32 @@ export function References(props: ReferencesProps) {
   }
 
   return (
-    <div
-      ref={setContainer}
-      className='flex flex-col h-full max-h-full overflow-auto p-5 xl:p-8 contain-strict'
-    >
-      <ReferenceModal container={container} content={modalContent}>
-        <H2 className='flex items-center py-2 px-4 rounded bg-accent text-base font-bold'>
-          <Info className='w-6 h-6 mr-2' />
-          References
-        </H2>
-        {props.references.length === 0 ? (
-          <div className='text-sm'>
-            The answer was not based on any references
-          </div>
-        ) : (
-          props.references.map((reference) => (
-            <Fragment
-              key={`${reference.title}-${reference.sourceNodes[0]?.score ?? 0.0}`}
-            >
-              <Spacer />
-              <ReferenceBox
-                reference={reference}
-                showReferenceDialog={setModalContent}
-              />
-            </Fragment>
-          ))
-        )}
-      </ReferenceModal>
+    <div ref={setModalContainer} className='contain-strict h-full'>
+      <div className='flex flex-col h-full overflow-auto p-5 xl:p-8'>
+        <ReferenceModal container={modalContainer} content={modalContent}>
+          <H2 className='flex items-center py-2 px-4 rounded bg-accent text-base font-bold'>
+            <Info className='w-6 h-6 mr-2' />
+            References
+          </H2>
+          {props.references.length === 0 ? (
+            <div className='text-sm'>
+              The answer was not based on any references
+            </div>
+          ) : (
+            props.references.map((reference) => (
+              <Fragment
+                key={`${reference.title}-${reference.sourceNodes[0]?.score ?? 0.0}`}
+              >
+                <Spacer />
+                <ReferenceBox
+                  reference={reference}
+                  showReferenceDialog={setModalContent}
+                />
+              </Fragment>
+            ))
+          )}
+        </ReferenceModal>
+      </div>
     </div>
   )
 }
