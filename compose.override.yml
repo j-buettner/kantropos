@@ -13,6 +13,8 @@ services:
     build:
       context: ./rag
       dockerfile: ../docker/dev/rag/Dockerfile
+    environment:
+      PDF_READER: "pymupdf"
     container_name: kantropos-dev-rag
     volumes:
       - ./rag:/rag

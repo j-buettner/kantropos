@@ -19,6 +19,8 @@ services:
     container_name: kantropos-rag
     env_file:
       - rag.env
+    environment:
+      PDF_READER: "pymupdf4llm"
     depends_on:
       - qdrant
 

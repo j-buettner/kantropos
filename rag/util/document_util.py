@@ -1,5 +1,6 @@
 import os
 import pymupdf
+import pymupdf4llm
 from llama_index.core import Document
 
 
@@ -10,15 +11,19 @@ class CustomPDFReader:
 
     def read_file(self, file_path):
         # Custom method to read a single PDF as one document
-        pdf_document = pymupdf.open(file_path)
-        full_text = ""
+        if os.getenv("PDF_READER") == "pymupdf4llm":
+            md_text = pymupdf4llm.to_markdown(file_path)
+            return md_text
+        else:
+            pdf_document = pymupdf.open(file_path)
+            full_text = ""
 
-        for page_num in range(pdf_document.page_count):
-            page = pdf_document.load_page(page_num)
-            text = page.get_text()
-            full_text += text
+            for page_num in range(pdf_document.page_count):
+                page = pdf_document.load_page(page_num)
+                text = page.get_text()
+                full_text += text
 
-        return full_text
+            return full_text
 
     def load_data(self, **kwargs):
         documents = []
