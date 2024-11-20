@@ -84,7 +84,8 @@ The production server was provided by MPI and lies behind a VPM with 2-factor au
   - You can find the token value in bitwarden. 
 - Pull and restart the Kantropos containers
   ```sh
-  docker compose -f /data/projects/kantropos/compose.yml -f /data/projects/kantropos/compose.staging.yml -f /data/projects/kantropos/compose.production.yml up -d --pull
+  docker compose -f /data/projects/kantropos/compose.yml -f /data/projects/kantropos/compose.staging.yml -f /data/projects/kantropos/compose.production.yml pull
+  docker compose -f /data/projects/kantropos/compose.yml -f /data/projects/kantropos/compose.staging.yml -f /data/projects/kantropos/compose.production.yml up -d
   ```
 - Clean up unused docker images
   ```sh

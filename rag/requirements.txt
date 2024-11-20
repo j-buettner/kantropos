@@ -5,6 +5,7 @@ llama-index-embeddings-ollama==0.3.1
 llama-index-llms-openai==0.2.7
 llama-index-llms-ollama==0.3.2
 pymupdf==1.24.10
+pymupdf4llm==0.0.17
 tenacity==8.5.0
 llama-index-vector-stores-weaviate==1.1.1
 llama-index-vector-stores-qdrant==0.3.0
