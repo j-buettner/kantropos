@@ -1,5 +1,6 @@
 import { ReferenceDialogContent } from '@/components/References/ReferenceModal'
 import { ShowMore } from '@/components/References/ShowMore'
+import { marked } from 'marked'
 
 interface ExcerptProps {
   headline?: string
@@ -10,7 +11,7 @@ interface ExcerptProps {
 
 export function Excerpt(props: ExcerptProps) {
   const { headline, score, showReferenceDialog } = props
-  const excerpt = props.excerpt.replaceAll('\n', ' ')
+  const excerpt = props.excerpt
   const excerptTruncated = `${excerpt.substring(0, 300)}...`
 
   return (
@@ -25,7 +26,7 @@ export function Excerpt(props: ExcerptProps) {
           onClick={() =>
             showReferenceDialog({
               title: `Excerpt from: ${headline}`,
-              body: excerpt,
+              body: marked.parse(excerpt) as string,
             })
           }
         />
@@ -36,7 +37,7 @@ export function Excerpt(props: ExcerptProps) {
       </div>
       <div
         dangerouslySetInnerHTML={{
-          __html: excerptTruncated,
+          __html: marked.parse(excerptTruncated),
         }}
       />
     </div>
