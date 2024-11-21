@@ -26,7 +26,7 @@ export function Excerpt(props: ExcerptProps) {
           onClick={() =>
             showReferenceDialog({
               title: `Excerpt from: ${headline}`,
-              body: marked.parse(excerpt) as string,
+              body: excerpt,
             })
           }
         />

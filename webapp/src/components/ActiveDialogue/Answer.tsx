@@ -1,9 +1,9 @@
 import { Skeleton } from '@/components/ui/Skeleton'
 import { cn } from '@/lib/utils'
 import { Fragment } from 'react'
-import { marked } from 'marked'
 import { Copy, RotateCw, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { ExchangeAnswer } from '@/lib/dialogue.types'
+import { Markdown } from '@/components/shared/Markdown'
 
 interface AnswerProps {
   answer: ExchangeAnswer
@@ -31,12 +31,7 @@ export function Answer(props: AnswerProps) {
     case 'response':
       return (
         <Fragment>
-          <div
-            className={cn('prose dark:prose-invert prose-stone')}
-            dangerouslySetInnerHTML={{
-              __html: marked.parse(props.answer.value),
-            }}
-          />
+          <Markdown content={props.answer.value} />
           <AnswerActions
             answer={props.answer.value}
             className='col-start-2 flex gap-x-4'
