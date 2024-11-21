@@ -6,6 +6,7 @@ import {
 } from '@/components/ui/Dialog'
 import { DialogPortalProps } from '@radix-ui/react-dialog'
 import { DOMAttributes } from 'react'
+import { Markdown } from '@/components/shared/Markdown'
 
 export interface ReferenceDialogContent {
   title?: string
@@ -32,10 +33,9 @@ export function ReferenceModal(props: ReferenceDialogProps) {
           </DialogTitle>
         )}
         {props.content?.body && (
-          <DialogDescription
-            className='overflow-auto'
-            dangerouslySetInnerHTML={{ __html: props.content?.body }}
-          />
+          <DialogDescription className='overflow-auto'>
+            <Markdown content={props.content?.body} />
+          </DialogDescription>
         )}
       </DialogContent>
       {props.children}
