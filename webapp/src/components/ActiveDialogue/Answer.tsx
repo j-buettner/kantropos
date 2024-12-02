@@ -1,4 +1,3 @@
-import { Skeleton } from '@/components/ui/Skeleton'
 import { cn } from '@/lib/utils'
 import { Fragment } from 'react'
 import { Copy, RotateCw, ThumbsDown, ThumbsUp } from 'lucide-react'
@@ -12,7 +11,7 @@ interface AnswerProps {
 export function Answer(props: AnswerProps) {
   switch (props.answer.type) {
     case 'pending':
-      return <Skeleton className='h-6 w-3/4' />
+      return <Markdown content='processing your question...' />
     case 'error':
       return (
         <div
