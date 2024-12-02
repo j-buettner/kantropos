@@ -3,6 +3,7 @@ import { Brain, MessageCircleQuestion } from 'lucide-react'
 import { Answer } from '@/components/ActiveDialogue/Answer'
 import React from 'react'
 import { Exchange as ExchangeEntry } from '@/lib/dialogue.types'
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 
 interface ExchangeProps {
   entry: Omit<ExchangeEntry, 'id'>
@@ -32,7 +33,11 @@ export function Exchange(props: ExchangeProps) {
         <div>{question}</div>
       </div>
       <div className={cn(sharedCardStyles, 'gap-y-2')}>
-        <Brain className={sharedQAIconStyles} />
+        {answer.type === 'pending' ? (
+          <LoadingSpinner />
+        ) : (
+          <Brain className={sharedQAIconStyles} />
+        )}
         <Answer answer={answer} />
       </div>
     </div>
