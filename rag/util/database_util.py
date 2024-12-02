@@ -93,6 +93,7 @@ class QdrantHelper(ClientHelper):
         if self.client and self.collection_exists(collection_name):
             collection = self.client.get_collection(collection_name)
             print(f"objects in collection:",collection.points_count)
+            print(f"collection configuration:",collection.config)
         else:
             print(f"collection does not exist")
 

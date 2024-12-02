@@ -10,7 +10,7 @@ from util.database_util import (collection_exists, print_collection_details,
                                 get_vector_store, connect_db, disconnect_db, delete_collection_by_name, create_client,
                                 get_retriever, get_node_postprocessors)
 from util.document_util import get_documents_from_directory
-
+from llama_index.core.node_parser import SentenceSplitter
 
 chat_engine = None
 index = None
@@ -30,12 +30,11 @@ def initialize_chat_engine(chat_history):
         retriever=get_retriever(index),
         response_synthesizer=response_synthesizer,
         memory=memory,
-        system_prompt=config.system_prompt,
+        context_template=config.context_prompt_template,
         node_postprocessors=get_node_postprocessors(),
     )
 
     print(f"finished initializing chat engine")
-
 
 def initialize_vector_store_index():
     global index
@@ -54,13 +53,17 @@ def initialize_vector_store_index():
         print(f"create vector store index from data sources, collection:",config.collection_name)
         documents = get_documents_from_directory(config.data_directory)
         storage_context = StorageContext.from_defaults(vector_store=vector_store)
-        index = VectorStoreIndex.from_documents(documents, storage_context=storage_context, embed_model=config.embed_model, show_progress=True)
+        transformations=[SentenceSplitter(chunk_size=config.chunk_size, chunk_overlap=config.chunk_overlap)]
+        index = VectorStoreIndex.from_documents(documents, storage_context=storage_context,
+                                                embed_model=config.embed_model, show_progress=True,
+                                                transformations=transformations)
     elif config.update_db:
         print(f"updating vector store index from data sources, collection:",config.collection_name)
         documents = get_documents_from_directory(config.data_directory)
+        transformations=[SentenceSplitter(chunk_size=config.chunk_size, chunk_overlap=config.chunk_overlap)]
         index = VectorStoreIndex.from_vector_store(vector_store=vector_store, embed_model=config.embed_model)
         for doc in documents:
-            index.update(doc)
+            index.update(doc, show_progress=True, transformations=transformations)
     else:
         print(f"loading vector store index from vector store, collection:",config.collection_name)
         index = VectorStoreIndex.from_vector_store(vector_store=vector_store, embed_model=config.embed_model)
