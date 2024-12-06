@@ -143,16 +143,16 @@ docker_push_corpus_updater_staging:
     - .docker_push
     - .staging_only
   variables:
-    FINAL_DOCKER_IMAGE_NAME: $CORPUS_UPDATER_IMAGE:staging
-    DOCKER_BUILD_ARG: $CORPUS_UPDATER_BUILD_ARG
+    FINAL_DOCKER_IMAGE_NAME: $CORPUS_UPDATER_DOCKER_IMAGE:staging
+    DOCKER_BUILD_ARG: $CORPUS_UPDATER_DOCKER_BUILD_ARG
 
 docker_push_corpus_updater_production:
   extends:
     - .docker_push
     - .production_only
   variables:
-    FINAL_DOCKER_IMAGE_NAME: $CORPUS_UPDATER_IMAGE:production
-    DOCKER_BUILD_ARG: $CORPUS_UPDATER_BUILD_ARG
+    FINAL_DOCKER_IMAGE_NAME: $CORPUS_UPDATER_DOCKER_IMAGE:production
+    DOCKER_BUILD_ARG: $CORPUS_UPDATER_DOCKER_BUILD_ARG
 
 docker_push_db_staging:
   extends:
