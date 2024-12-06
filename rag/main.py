@@ -2,7 +2,9 @@ import http
 import json
 import traceback
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request, Response
+
 from util.chat_util import process_chat, initialize_vector_store_index
 
 
@@ -14,6 +16,7 @@ async def lifespan(app: FastAPI):
     yield
     # Shutdown event
     print("Application shutdown")
+
 
 app = FastAPI(lifespan=lifespan)
 

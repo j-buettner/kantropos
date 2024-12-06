@@ -15,10 +15,30 @@ services:
   rag:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/rag:staging
     restart: always
+    environment:
+      DEFAULT_DATA_DIRECTORY: "sample-corpus"
+      DEFAULT_EMBED_MODEL: "OpenAIEmbedding"
+      DEFAULT_RETRIEVER_SIMILARITY_CUTOFF: 0.8
+      DEFAULT_LLM: "gpt-3.5-turbo"
+      DEFAULT_LLM_REQUEST_TIMEOUT: 60.0
+      DEFAULT_LLM_TEMPERATURE: 0.1
     networks:
       - kantropos
     volumes:
-      - /usr/local/share/kantropos/corpus:/rag/data
+      - /usr/local/share/kantropos/corpora:/rag/corpora
+
+  corpus-updater:
+    image: registry.gitlab.com/integral-learning/kantropos/kantropos/corpus-updater:staging
+    restart: always
+    environment:
+      DEFAULT_DATA_DIRECTORY: "sample-corpus"
+      DEFAULT_EMBED_MODEL: "OpenAIEmbedding"
+      DEFAULT_CHUNK_OVERLAP: 20
+      DEFAULT_EMBED_BATCH_SIZE: 100
+    networks:
+      - kantropos
+    volumes:
+      - /usr/local/share/kantropos/corpora:/corpus-updater/corpora
 
   api:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/api:staging

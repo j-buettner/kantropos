@@ -5,11 +5,24 @@ services:
   rag:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/rag:production
     environment:
-      OLLAMA_BASE_URL: "http://172.20.106.80:11434"
-      LLM: "6" #llama3.2
-      EMBED_MODEL: "5" #jina
+      DEFAULT_OLLAMA_BASE_URL: "http://172.20.106.80:11434"
+      DEFAULT_EMBED_MODEL: "jina/jina-embeddings-v2-base-de"
+      DEFAULT_RETRIEVER_SIMILARITY_CUTOFF: 0.5
+      DEFAULT_LLM: "geacop"
+      DEFAULT_LLM_REQUEST_TIMEOUT: 300.0
+      DEFAULT_LLM_TEMPERATURE: 0.75
     volumes:
-      - /data/projects/kantropos/corpus:/rag/data:ro
+      - /data/projects/kantropos/corpus:/rag/corpora:ro
+
+  corpus-updater:
+    image: registry.gitlab.com/integral-learning/kantropos/kantropos/corpus-updater:production
+    environment:
+      DEFAULT_OLLAMA_BASE_URL: "http://172.20.106.80:11434"
+      DEFAULT_EMBED_MODEL: "jina/jina-embeddings-v2-base-de"
+      DEFAULT_CHUNK_OVERLAP: 200
+      DEFAULT_EMBED_BATCH_SIZE: 10
+    volumes:
+      - /data/projects/kantropos/corpora:/corpus-updater/corpora
 
   api:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/api:production
