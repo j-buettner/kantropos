@@ -116,3 +116,20 @@ The production server was provided by MPI and lies behind a VPM with 2-factor au
   ```sh
   docker image prune
   ```
+  
+### Database migration
+Api uses Flyway as a database migration tool. 
+Whenever you make a change to the Api, that requires changes in the database structure, you need to create a migration script,
+that does those changes.
+Our migration scripts lie inside `api/src/main/resources/db/migration`.
+For the general naming convention, have a look at the [Flyway documentation](https://flywaydb.org/documentation/migrations#naming).
+The version should follow semantic versioning, but omit the major element. Thus the first
+number gets increased, when you implement a new feature and the second one gets increased, when you make a bugfix.  
+To avoid typing all the SQL by hand, you can generate the SQL script, from all JPA Entities, by starting the api WebApplication
+with the spring profile `schemageneration`. This creates the script `api/build/generated-schema/schema.sql`.
+Keep in mind, that the generated SQL gets appended to this file, so better delete it, if present, before generating a new one.
+The easiest way to trigger schema generation is by running
+```sh
+docker compose -f compose.yml -f compose.override.yml -f compose.schemageneration.yml up -d
+```
+This starts all containers in development like usual but additionally creates the `schema.sql`.
