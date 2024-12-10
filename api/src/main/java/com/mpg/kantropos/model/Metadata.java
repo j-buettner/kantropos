@@ -2,7 +2,6 @@ package com.mpg.kantropos.model;
 
 import jakarta.persistence.*;
 import java.util.List;
-import org.hibernate.annotations.NaturalId;
 
 @Entity
 public class Metadata {
@@ -11,7 +10,6 @@ public class Metadata {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Integer id;
 
-  @NaturalId
   @Column(nullable = false)
   private String key;
 
@@ -30,6 +28,9 @@ public class Metadata {
   @Basic(fetch = FetchType.LAZY)
   @Column(columnDefinition = "TEXT")
   private String paperAbstract;
+  
+  @Column(nullable = false)
+  private String corpus;
 
   public Metadata() {}
 
