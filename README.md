@@ -1,6 +1,6 @@
 # Kantropos
 
-Monorepo with Webapp, API and RAG.
+Monorepo with Webapp, API and RAG and Corpus Updater.
 
 ## Getting started
 
@@ -19,8 +19,11 @@ For local development there are the following requirements for each project:
   - OpenJDK 17 (or higher)
   - Install dependencies with gradle??? (IntelliJ offered this)
 - rag: 
-  - Pyton 3.10 (or higher), with a virtual environment, installed at `<root>/rag/venv`
+  - Python 3.10 (or higher), with a virtual environment, installed at `<root>/rag/venv`
   - Install dependencies from `requirements.txt`??? (IntelliJ offered this)
+- corpus-updater:
+  - Python 3.10 (or higher), with a virtual environment, installed at `<root>/corpus-updater/venv`
+  - Install dependencies from `requirements.txt`
 - webapp: 
   - NodeJS 20 (or higher), use a node manager such as [pnpm](https://pnpm.io/cli/env) or [nvm](https://github.com/nvm-sh/nvm?tab=readme-ov-file#usage) to easily switch between node versions
   - install dependencies from package.json, inside `<root>/webapp` run `npm install`
@@ -37,15 +40,37 @@ docker compose up --build -d
 
 ### Data indexed by RAG
 
-The RAG will index the files that are located in the `rag/data` directory (unless otherwise configured in `rag/config.py`). The PDFs that are currently used can be found in our Google Drive, for now the first 30 are used (sorted by name) i.e. from `2AIG7W9F.pdf` to `2Y6CJVHZ.pdf`.
+The RAG will index the files that are located in the `corpora/data` directory (unless otherwise configured in `rag.env`). The PDFs that are currently used can be found in our Google Drive, for now the first 30 are used (sorted by name) i.e. from `2AIG7W9F.pdf` to `2Y6CJVHZ.pdf`.
 
-#### Changes to the RAG dataset
+You can manually embed or update the indexed files using the corpus updater:
+- access the `kantropos-corpus-updater` container (`kantropos-dev-corpus-updater` on develop):
+  ```sh
+  docker exec -it kantropos-corpus-updater bash
+  ```
+- create the markdown files:
+  ```sh
+  curl -X POST "http://localhost:8001/markdowns?data_dir=data"
+  ```
+  You can omit `?data_dir=data` if you are using the default corpus
+- embed the corpus:
+  ```sh
+  curl -X POST "http://localhost:8001/embeddigns?data_dir=data&fill_db_from_scratch=True"
+  ```
+  All parameters (after `?`) can be omitted, if you want to use the default values. The available parameters are:
+  - `data_dir: str`,
+  - `ollama_base_url: str`,
+  - `embed_model_name: str`,
+  - `chunk_size: int`,
+  - `chunk_overlap: int`,
+  - `embed_batch_size: int` and
+  - `fill_db_from_scratch: bool`.
+  
+  You can find the default values and descriptions in the `rag.env`
 
-If you want to change the set of data that is used by the RAG, it will have to be re-indexed. This can be done by setting `fill_db_from_scratch = True` in `rag/config.py`. Remember to set it back to `False` after re-indexing.
 
 ### Live Reload
 
-Webapp and RAG use live reload. For api you need to restart the docker
+Webapp, RAG and the Corpus Updater use live reload. For Api you need to restart the docker
 
 ```sh
 docker compose restart api
@@ -74,7 +99,7 @@ The production server was provided by MPI and lies behind a VPM with 2-factor au
 - Merge `develop` into `main` to create the docker images and push them to gitlab
 - Update files if required:
   - `.env` files:  update the `.env` files in the `/data/projects/kantropos` directory on the MPI server
-  - Corpus: update the corpus files in `/data/projects/kantropos/corpus`
+  - Corpus: update the corpus files in `/data/projects/kantropos/corpora` (see [#2143](https://tree.taiga.io/project/integral-learning/us/2143?milestone=413556) for updating the corpus on staging)
   - Compose files: replace the changed compose files in `/data/projects/kantropos`
 - Log in to the gitlab registry:
   - If you haven't logged in to the gitlab registry yet, do so with:
@@ -91,3 +116,20 @@ The production server was provided by MPI and lies behind a VPM with 2-factor au
   ```sh
   docker image prune
   ```
+  
+### Database migration
+Api uses Flyway as a database migration tool. 
+Whenever you make a change to the Api, that requires changes in the database structure, you need to create a migration script,
+that does those changes.
+Our migration scripts lie inside `api/src/main/resources/db/migration`.
+For the general naming convention, have a look at the [Flyway documentation](https://flywaydb.org/documentation/migrations#naming).
+The version should follow semantic versioning, but omit the major element. Thus the first
+number gets increased, when you implement a new feature and the second one gets increased, when you make a bugfix.  
+To avoid typing all the SQL by hand, you can generate the SQL script, from all JPA Entities, by starting the api WebApplication
+with the spring profile `schemageneration`. This creates the script `api/build/generated-schema/schema.sql`.
+Keep in mind, that the generated SQL gets appended to this file, so better delete it, if present, before generating a new one.
+The easiest way to trigger schema generation is by running
+```sh
+docker compose -f compose.yml -f compose.override.yml -f compose.schemageneration.yml up -d
+```
+This starts all containers in development like usual but additionally creates the `schema.sql`.

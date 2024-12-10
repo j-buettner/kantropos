@@ -19,8 +19,14 @@ services:
     container_name: kantropos-rag
     env_file:
       - rag.env
-    environment:
-      PDF_READER: "pymupdf4llm"
+    depends_on:
+      - qdrant
+      - corpus-updater
+
+  corpus-updater:
+    container_name: kantropos-corpus-updater
+    env_file:
+      - rag.env
     depends_on:
       - qdrant
 

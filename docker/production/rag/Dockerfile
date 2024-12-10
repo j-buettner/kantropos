@@ -9,8 +9,11 @@ WORKDIR /rag
 # Copy current directory contents into container at /rag
 COPY ./rag .
 
+# Copy wait-for-it.sh to /usr/local/bin
+COPY ./wait-for-it.sh /usr/local/bin/wait-for-it.sh
+
 # Install all needed packages specified in requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Run main.py when container launches
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Run main.py after corpus-updater is available
+CMD ["/usr/local/bin/wait-for-it.sh", "corpus-updater:8001", "-t", "0", "--", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
