@@ -1,0 +1,50 @@
+Prompt Eval (t/s),Response Eval (t/s),Total Eval (t/s),Eval Count,Total Duration (s),file,type
+1818.18,37.45,41.09,386,10.367519,raw_bluesky.txt,SINGLE
+2666.67,38.04,42.92,297,7.852221,raw_bluesky.txt,SINGLE
+2500.00,37.60,40.88,432,11.545786,raw_bluesky.txt,SINGLE
+2105.26,37.03,41.65,304,8.258396,raw_bluesky.txt,SINGLE
+2666.67,37.67,42.01,331,8.831884,raw_bluesky.txt,SINGLE
+1161.96,35.82,88.74,384,11.280626,raw_panel1-q2-folgefrage-zu-q1.txt,SINGLE
+29380.95,36.28,86.63,441,12.212450,raw_panel1-q2-folgefrage-zu-q1.txt,SINGLE
+34277.78,36.28,85.47,452,12.507825,raw_panel1-q2-folgefrage-zu-q1.txt,SINGLE
+32473.68,35.74,82.74,466,13.088851,raw_panel1-q2-folgefrage-zu-q1.txt,SINGLE
+30850.00,36.08,75.30,564,15.682963,raw_panel1-q2-folgefrage-zu-q1.txt,SINGLE
+1329.01,33.13,169.96,430,14.580262,raw_panel1-q1.txt,SINGLE
+1334.20,32.06,177.89,388,13.693889,raw_panel1-q1.txt,SINGLE
+1334.20,31.86,230.27,270,10.066383,raw_panel1-q1.txt,SINGLE
+1330.73,31.61,244.50,246,9.382513,raw_panel1-q1.txt,SINGLE
+1332.47,32.59,141.72,544,18.289694,raw_panel1-q1.txt,SINGLE
+1941.18,38.48,40.46,597,15.570547,query2.txt,SINGLE
+1650.00,36.99,39.67,427,11.594946,query2.txt,SINGLE
+2200.00,37.69,40.29,450,11.987715,query2.txt,SINGLE
+2200.00,37.78,39.88,562,14.919311,query2.txt,SINGLE
+2200.00,37.41,39.52,553,14.828203,query2.txt,SINGLE
+1185.19,35.87,39.68,280,7.862074,bluesky.txt,SINGLE
+2000.00,37.41,41.44,280,7.529740,bluesky.txt,SINGLE
+2133.33,38.41,41.89,334,8.737532,bluesky.txt,SINGLE
+2000.00,37.59,41.49,291,7.785677,bluesky.txt,SINGLE
+2133.33,37.74,42.08,263,7.011051,bluesky.txt,SINGLE
+1271.26,32.30,147.89,503,17.249420,raw_panel2-q2 folgefrage-zu-q1.txt,SINGLE
+1322.14,33.50,133.95,611,19.850002,raw_panel2-q2 folgefrage-zu-q1.txt,SINGLE
+1331.60,32.56,102.91,872,28.375517,raw_panel2-q2 folgefrage-zu-q1.txt,SINGLE
+1325.57,32.95,124.13,668,21.880198,raw_panel2-q2 folgefrage-zu-q1.txt,SINGLE
+1333.33,32.34,133.26,588,19.780543,raw_panel2-q2 folgefrage-zu-q1.txt,SINGLE
+1329.87,32.03,145.11,514,17.656094,raw_panel1-q3-folgefrage-zu-q2.txt,SINGLE
+1326.42,33.56,128.89,648,20.916569,raw_panel1-q3-folgefrage-zu-q2.txt,SINGLE
+1333.33,32.89,178.88,397,13.668083,raw_panel1-q3-folgefrage-zu-q2.txt,SINGLE
+1327.28,33.05,142.41,550,18.242663,raw_panel1-q3-folgefrage-zu-q2.txt,SINGLE
+1334.20,33.27,136.51,590,19.324093,raw_panel1-q3-folgefrage-zu-q2.txt,SINGLE
+1332.47,32.96,167.45,436,14.834483,raw_panel2-q1.txt,SINGLE
+1330.73,32.71,145.97,524,17.620451,raw_panel2-q1.txt,SINGLE
+1327.28,33.16,142.46,552,18.250835,raw_panel2-q1.txt,SINGLE
+1332.47,32.61,147.75,513,17.332861,raw_panel2-q1.txt,SINGLE
+1332.47,33.19,158.87,474,15.874818,raw_panel2-q1.txt,SINGLE
+2351.36,37.56,41.71,350.00,9.371161,raw_bluesky.txt,AVG
+25628.87,36.04,83.78,461.40,12.954543,raw_panel1-q2-folgefrage-zu-q1.txt,AVG
+1332.12,32.25,192.87,375.60,13.202548,raw_panel1-q1.txt,AVG
+2038.24,37.67,39.96,517.80,13.780144,query2.txt,AVG
+1890.37,37.40,41.32,289.60,7.785215,bluesky.txt,AVG
+1316.78,32.73,128.43,648.40,21.427136,raw_panel2-q2 folgefrage-zu-q1.txt,AVG
+1330.22,32.96,146.36,539.80,17.961500,raw_panel1-q3-folgefrage-zu-q2.txt,AVG
+1331.08,32.93,152.50,499.80,16.782690,raw_panel2-q1.txt,AVG
+4652.38,34.94,103.37,460.30,14.158117,ALL,AVG

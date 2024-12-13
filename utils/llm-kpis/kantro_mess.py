@@ -15,7 +15,7 @@ import csv
 
 # for removal of debug output set to false
 DEBUG_MODE = os.getenv("DEBUG", "False").lower() == "true"
-DEBUG_MODE = True
+DEBUG_MODE = False
 
 # helper to output debug messages
 def debug_print(message):
@@ -48,7 +48,7 @@ def read_file_content(file_path):
     Returns:
         str: Content of the text file.
     """
-    with open(file_path, 'r', encoding='utf-8') as file:
+    with open(file_path, 'r', encoding='windows-1252') as file:
         return file.read().strip()  # Strip removes leading and trailing whitespace
 
 
@@ -282,12 +282,13 @@ if __name__ == "__main__":
     output_file = "output.csv"
     flag_csv=False
     # set model for run_queries
-    model_name = "llama3.2:3b"  # Replace with the desired model name
+    #model_name = "llama3.2:3b"  # Replace with the desired model name
+    model_name = "geacop:latest"  # Replace with the desired model name
     # set ollama server url for run_queries
     api_url = "http://172.20.106.80:11434/api/generate"  # Adjust URL if necessary
 
     # number of runs per query
-    N=2
+    N=5
 
     # Check if the directory argument is provided
     if len(sys.argv) < 2:
