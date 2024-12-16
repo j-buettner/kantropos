@@ -1,4 +1,6 @@
+import math
 import os
+import traceback
 from multiprocessing import Pool
 
 import pymupdf4llm
@@ -26,6 +28,7 @@ def create_markdown_file(file_info):
             print(f"Created markdown file: {markdown_path}")
         except Exception as e:
             print(f"Error processing {pdf_path}: {e}")
+            print(traceback.format_exc())
     else:
         print(f"Markdown file already exists: {markdown_path}")
 
@@ -38,7 +41,9 @@ def create_markdown_files(data_dir):
 
     file_info_list = [(input_dir, markdown_dir, file) for file in pdf_files]
 
-    with Pool() as pool:
+    total_cpus = os.cpu_count()
+    markdown_cpus = max(1, math.floor(total_cpus * 0.8))
+    with Pool(processes=markdown_cpus) as pool:
         pool.map(create_markdown_file, file_info_list)
 
     print(f"Finished creating markdowns for {len(pdf_files)} pdf files")

@@ -29,6 +29,8 @@ export const testing: Record<string, string[]> = {
     'Are women disproportionally affected by climate change?',
   ],
   development: [
+    'Tell me about Anthropocene in the Solar System',
+    'How does the concept of the Anthropocene extend beyond Earth to influence our understanding of the Solar System and its dynamics?',
     'List the papers where Carbon Dioxide effects for the  Antarctica  are discussed.',
     'Give me references to articles where the problem of the extinction of species is discussed',
     'What are the main issues of the Anthropocene on the basis of the articles which we provided? include the references',
