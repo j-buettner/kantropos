@@ -12,6 +12,9 @@ collection_name_prefix = f"Collection_{data_directory}"
 # ollama url
 ollama_base_url = os.getenv("OLLAMA_BASE_URL", os.getenv("DEFAULT_OLLAMA_BASE_URL"))
 
+# embedding
+fill_db_from_scratch = os.getenv("FILL_DB_FROM_SCRATCH", False)
+
 # retrieval
 embed_model_name = os.getenv("EMBED_MODEL", os.getenv("DEFAULT_EMBED_MODEL"))
 similarity_cutoff = float(os.getenv("RETRIEVER_SIMILARITY_CUTOFF", os.getenv("DEFAULT_RETRIEVER_SIMILARITY_CUTOFF")))

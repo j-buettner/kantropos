@@ -43,7 +43,7 @@ def initialize_vector_store_index():
 
     connect_db()
 
-    if not collection_exists():
+    if config.fill_db_from_scratch or not collection_exists():
         create_collection(config.data_directory)
 
     print(f"loading vector store index from vector store, collection: {config.collection_name}")
