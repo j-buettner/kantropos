@@ -18,7 +18,7 @@ function getAppEnv() {
       }
     case 'production':
       return {
-        BASE_API_URL: 'http://172.20.106.80/api',
+        BASE_API_URL: 'http://172.20.240.80/api',
         KEYCLOAK_URL: 'https://idp.mumie.net/auth/',
         KEYCLOAK_REALM: 'kantropos-production',
         KEYCLOAK_CLIENT_ID: 'kantropos-webapp',
