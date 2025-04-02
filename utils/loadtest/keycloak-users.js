@@ -1,6 +1,6 @@
 const axios = require('axios');
 
-const KEYCLOAK_SERVER_URL = 'https://idp.mumie.net/auth';
+const KEYCLOAK_SERVER_URL = 'https://idp.staging.mumie.net/auth';
 const REALM = 'kantropos-staging';
 const ADMIN_USERNAME = '';
 const ADMIN_PASSWORD = '';
