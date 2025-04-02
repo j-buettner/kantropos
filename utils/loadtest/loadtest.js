@@ -3,7 +3,7 @@ import { check, sleep } from 'k6';
 
 
 const BASE_URL = 'http://localhost:8080';
-const KEYCLOAK_URL = 'https://idp.mumie.net/auth/realms/kantropos/protocol/openid-connect/token';
+const KEYCLOAK_URL = 'https://idp.staging.mumie.net/auth/realms/kantropos-staging/protocol/openid-connect/token';
 const CLIENT_ID = 'kantropos-webapp';
 const TESTUSER_PASSWORD = 'password';
 const QUESTION_1 = 'What are the main issues of the Anthropocene on the basis of the articles which we provided? include the references';
