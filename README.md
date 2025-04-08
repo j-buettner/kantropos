@@ -54,7 +54,7 @@ You can manually embed or update the indexed files using the corpus updater:
   You can omit `?data_dir=data` if you are using the default corpus
 - embed the corpus:
   ```sh
-  curl -X POST "http://localhost:8001/embeddigns?data_dir=data&fill_db_from_scratch=True"
+  curl -X POST "http://localhost:8001/embeddings?data_dir=data&fill_db_from_scratch=True"
   ```
   All parameters (after `?`) can be omitted, if you want to use the default values. The available parameters are:
   - `data_dir: str`,

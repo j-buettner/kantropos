@@ -77,7 +77,9 @@ for key, value in metadata.items():
         blacklist_inserts.append(values)
 
         for order, author in enumerate(authors):
-            blacklist_author_inserts.append(f"        ((SELECT im.id FROM inserted_metadata im WHERE im.key = '{key}'), '{author}', {order})")
+            blacklist_author_inserts.append(
+                f"        ((SELECT im.id FROM inserted_metadata im WHERE im.key = '{key}'), '{author}', {order})"
+            )
 
 # Creating the flyway migration files
 metadata_inserts_part1 = metadata_inserts[:20000]
@@ -92,45 +94,67 @@ metadata_authors_inserts_part1 = metadata_authors_inserts[:halfway]
 metadata_authors_inserts_part2 = metadata_authors_inserts[halfway:]
 
 with open(output_file1, "w") as f:
-    f.write("COPY public.metadata (id, key, corpus, publication_year, title, paper_abstract) FROM stdin;\n")
+    f.write(
+        "COPY public.metadata (id, key, corpus, publication_year, title, paper_abstract) FROM stdin;\n"
+    )
     f.write("\n".join(metadata_inserts_part1) + "\n\\.\n")
 
 with open(output_file2, "w") as f:
-    f.write("COPY public.metadata (id, key, corpus, publication_year, title, paper_abstract) FROM stdin;\n")
+    f.write(
+        "COPY public.metadata (id, key, corpus, publication_year, title, paper_abstract) FROM stdin;\n"
+    )
     f.write("\n".join(metadata_inserts_part2) + "\n\\.\n")
 
 with open(output_file3, "w") as f:
-    f.write("COPY public.metadata (id, key, corpus, publication_year, title, paper_abstract) FROM stdin;\n")
+    f.write(
+        "COPY public.metadata (id, key, corpus, publication_year, title, paper_abstract) FROM stdin;\n"
+    )
     f.write("\n".join(metadata_inserts_part3) + "\n\\.\n")
 
 with open(output_file4, "w") as f:
-    f.write("COPY public.metadata (id, key, corpus, publication_year, title, paper_abstract) FROM stdin;\n")
+    f.write(
+        "COPY public.metadata (id, key, corpus, publication_year, title, paper_abstract) FROM stdin;\n"
+    )
     f.write("\n".join(metadata_inserts_part4) + "\n\\.\n")
 
 with open(output_file5, "w") as f:
-    f.write("COPY public.metadata (id, key, corpus, publication_year, title, paper_abstract) FROM stdin;\n")
+    f.write(
+        "COPY public.metadata (id, key, corpus, publication_year, title, paper_abstract) FROM stdin;\n"
+    )
     f.write("\n".join(metadata_inserts_part5) + "\n\\.\n")
 
 with open(output_file6, "w") as f:
-    f.write("COPY public.metadata (id, key, corpus, publication_year, title, paper_abstract) FROM stdin;\n")
+    f.write(
+        "COPY public.metadata (id, key, corpus, publication_year, title, paper_abstract) FROM stdin;\n"
+    )
     f.write("\n".join(metadata_inserts_part6) + "\n\\.\n")
 
 with open(output_file7, "w") as f:
-    f.write("COPY public.metadata_authors (metadata_id, author, author_order) FROM stdin;\n")
+    f.write(
+        "COPY public.metadata_authors (metadata_id, author, author_order) FROM stdin;\n"
+    )
     f.write("\n".join(metadata_authors_inserts_part1) + "\n\\.\n")
 
 with open(output_file8, "w") as f:
-    f.write("COPY public.metadata_authors (metadata_id, author, author_order) FROM stdin;\n")
+    f.write(
+        "COPY public.metadata_authors (metadata_id, author, author_order) FROM stdin;\n"
+    )
     f.write("\n".join(metadata_authors_inserts_part2) + "\n\\.\n")
-    f.write(f"\nSELECT pg_catalog.setval('public.metadata_id_seq', {metadata_id-1}, true);\n")
+    f.write(
+        f"\nSELECT pg_catalog.setval('public.metadata_id_seq', {metadata_id-1}, true);\n"
+    )
 
 with open(output_file9, "w") as f:
     f.write("WITH inserted_metadata AS (\n")
-    f.write("    INSERT INTO public.metadata (key, corpus, publication_year, title, paper_abstract)\n")
+    f.write(
+        "    INSERT INTO public.metadata (key, corpus, publication_year, title, paper_abstract)\n"
+    )
     f.write("    VALUES\n")
     f.write(",\n".join(blacklist_inserts) + "\n    RETURNING id, key\n)\n")
 
     if blacklist_author_inserts:
-        f.write("\nINSERT INTO public.metadata_authors (metadata_id, author, author_order)\n")
+        f.write(
+            "\nINSERT INTO public.metadata_authors (metadata_id, author, author_order)\n"
+        )
         f.write("VALUES\n")
         f.write(",\n".join(blacklist_author_inserts) + ";\n")

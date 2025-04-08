@@ -27,8 +27,7 @@ services:
 
   corpus-updater:
     build:
-      context: ./corpus-updater
-      dockerfile: ../docker/dev/corpus-updater/Dockerfile
+      dockerfile: docker/dev/corpus-updater/Dockerfile
     container_name: kantropos-dev-corpus-updater
     environment:
       DEFAULT_DATA_DIRECTORY: "data"

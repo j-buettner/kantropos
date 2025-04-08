@@ -26,9 +26,11 @@ services:
   corpus-updater:
     container_name: kantropos-corpus-updater
     env_file:
+      - db.env
       - rag.env
     depends_on:
       - qdrant
+      - api
 
   api:
     container_name: kantropos-api

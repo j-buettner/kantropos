@@ -11,25 +11,29 @@ class CustomPDFReader:
     def load_markdown_data(self):
         documents = []
         missing_markdown_files = []
-        pdf_files = [file for file in os.listdir(self.input_dir) if file.endswith(".pdf")]
+        pdf_files = [
+            file for file in os.listdir(self.input_dir) if file.endswith(".pdf")
+        ]
         for pdf_file in pdf_files:
             print(f"processing file: {pdf_file}")
             markdown_file = f"{os.path.splitext(pdf_file)[0]}.txt"
             markdown_path = os.path.join(self.input_dir, "markdown", markdown_file)
             if os.path.exists(markdown_path):
-                with open(markdown_path, 'r', encoding='utf-8') as file:
+                with open(markdown_path, "r", encoding="utf-8") as file:
                     document = {
                         "text": file.read(),
                         "metadata": {
                             "filename": pdf_file,
-                        }
+                        },
                     }
                     documents.append(document)
             else:
                 missing_markdown_files.append(markdown_file)
             if len(documents) % 100 == 0:
                 print(f"{len(documents)} pdfs processed from file system")
-        print(f"{len(missing_markdown_files)} markdown files are missing: {missing_markdown_files}")
+        print(
+            f"{len(missing_markdown_files)} markdown files are missing: {missing_markdown_files}"
+        )
         return documents
 
 
@@ -39,5 +43,7 @@ def get_documents_from_directory(data_dir):
     documents = []
     for i, doc in enumerate(raw_documents):
         doc_filename = doc["metadata"]["filename"]
-        documents.append(Document(text=doc["text"], metadata=doc["metadata"], doc_id=doc_filename))
+        documents.append(
+            Document(text=doc["text"], metadata=doc["metadata"], doc_id=doc_filename)
+        )
     return documents
