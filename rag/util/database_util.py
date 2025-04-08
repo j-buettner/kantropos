@@ -1,6 +1,7 @@
 import os
 from abc import ABC, abstractmethod
 
+import config
 import qdrant_client
 import weaviate
 from llama_index.core import VectorStoreIndex
@@ -9,8 +10,6 @@ from llama_index.core.retrievers import VectorIndexRetriever
 from llama_index.core.vector_stores.types import VectorStoreQueryMode
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 from llama_index.vector_stores.weaviate import WeaviateVectorStore
-
-import config
 
 
 class ClientHelper(ABC):
@@ -52,16 +51,10 @@ class ClientHelper(ABC):
 class QdrantHelper(ClientHelper):
     def create_client(self):
         self.client = qdrant_client.QdrantClient(
-            host="qdrant",
-            port=6333,
-            api_key=os.getenv("QDRANT_API_KEY"),
-            https=False
+            host="qdrant", port=6333, api_key=os.getenv("QDRANT_API_KEY"), https=False
         )
         self.aclient = qdrant_client.AsyncQdrantClient(
-            host="qdrant",
-            port=6333,
-            api_key=os.getenv("QDRANT_API_KEY"),
-            https=False
+            host="qdrant", port=6333, api_key=os.getenv("QDRANT_API_KEY"), https=False
         )
 
     def get_retriever(self, index: VectorStoreIndex) -> VectorIndexRetriever | None:
@@ -78,8 +71,8 @@ class QdrantHelper(ClientHelper):
             return self.vector_store
         else:
             self.vector_store = QdrantVectorStore(
-                aclient=self.aclient,
-                collection_name=collection_name)
+                aclient=self.aclient, collection_name=collection_name
+            )
         return self.vector_store
 
     def collection_exists(self, collection_name: str):
@@ -122,7 +115,9 @@ class WeaviateHelper(ClientHelper):
         if not (self.vector_store is None):
             return self.vector_store
         else:
-            self.vector_store = WeaviateVectorStore(weaviate_client=self.client, index_name=collection_name)
+            self.vector_store = WeaviateVectorStore(
+                weaviate_client=self.client, index_name=collection_name
+            )
         return self.vector_store
 
     def collection_exists(self, collection_name: str):

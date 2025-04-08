@@ -123,7 +123,8 @@ public class DialogueService {
     try {
       var jsonNodeRoot = objectMapper.readTree(response);
       var answer = jsonNodeRoot.path("response").asText();
-      var sourceNodes = extractSourceNodes(jsonNodeRoot.get("source_nodes"));
+      var corpus = jsonNodeRoot.path("corpus").asText();
+      var sourceNodes = extractSourceNodes(jsonNodeRoot.get("source_nodes"), corpus);
       return new Exchange(question, answer, sourceNodes);
     } catch (JsonProcessingException e) {
       throw new JsonNotCreatableException(
@@ -131,18 +132,19 @@ public class DialogueService {
     }
   }
 
-  private List<SourceNode> extractSourceNodes(JsonNode sourceNodes) {
+  private List<SourceNode> extractSourceNodes(JsonNode sourceNodes, String corpus) {
     if (sourceNodes == null || !sourceNodes.isArray() || sourceNodes.isEmpty()) {
       return new ArrayList<>();
     }
     return StreamSupport.stream(sourceNodes.spliterator(), false)
-        .map(this::createSourceNode)
+        .map(sourceNode -> createSourceNode(sourceNode, corpus))
         .toList();
   }
 
-  private SourceNode createSourceNode(JsonNode sourceNode) {
+  private SourceNode createSourceNode(JsonNode sourceNode, String corpus) {
     return new SourceNode(
         sourceNode.findValue("filename").asText(),
+        corpus,
         sourceNode.findValue("text").asText(),
         sourceNode.get("score").asDouble());
   }

@@ -14,7 +14,9 @@ class CorpusUpdaterRedirector:
             response = requests.post(url)
             response.raise_for_status()
             if response.status_code != 201:
-                raise Exception(f"Unexpected status code: {response.status_code}. Details: {response.text}")
+                raise Exception(
+                    f"Unexpected status code: {response.status_code}. Details: {response.text}"
+                )
             return response.json()
         except requests.exceptions.RequestException as e:
             raise Exception(f"Request failed: {str(e)}")

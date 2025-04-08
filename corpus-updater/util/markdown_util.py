@@ -7,7 +7,7 @@ import pymupdf4llm
 
 
 def create_markdown_directory(input_dir):
-    markdown_dir = os.path.join(input_dir, 'markdown')
+    markdown_dir = os.path.join(input_dir, "markdown")
     if not os.path.exists(markdown_dir):
         os.makedirs(markdown_dir)
         print(f"Created markdown directory: {markdown_dir}")

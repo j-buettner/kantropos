@@ -4,8 +4,7 @@ import traceback
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
-
-from util.chat_util import process_chat, initialize_vector_store_index
+from util.chat_util import initialize_vector_store_index, process_chat
 
 
 @asynccontextmanager
