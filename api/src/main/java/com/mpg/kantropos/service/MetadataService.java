@@ -14,8 +14,8 @@ public class MetadataService {
     this.htmlDecoder = htmlDecoder;
   }
 
-  public Metadata getMetadata(String key) {
-    return metadataRepository.findByKey(key).map(this::decodeMetadata).orElse(new Metadata());
+  public Metadata getMetadata(String key, String corpus) {
+    return metadataRepository.findByKeyAndCorpus(key, corpus).map(this::decodeMetadata).orElse(new Metadata());
   }
 
   private Metadata decodeMetadata(Metadata metadata) {

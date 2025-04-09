@@ -32,13 +32,15 @@ public class ResponseCreator {
     }
 
     String currentFilename = null;
+    String currentCorpus = null;
     var currentSourceNodes = new ArrayList<SourceNodeDTO>();
 
     for (var sourceNode : sourceNodes) {
       var filename = sourceNode.getFilename();
+      currentCorpus = sourceNode.getCorpus();
       if (!filename.equals(currentFilename)) {
         if (currentFilename != null) {
-          referenceDTOs.add(createReferenceDTO(currentFilename, currentSourceNodes));
+          referenceDTOs.add(createReferenceDTO(currentFilename, currentCorpus, currentSourceNodes));
         }
         currentFilename = filename;
         currentSourceNodes = new ArrayList<>();
@@ -46,15 +48,15 @@ public class ResponseCreator {
       currentSourceNodes.add(new SourceNodeDTO(sourceNode.getExcerpt(), sourceNode.getScore()));
     }
 
-    referenceDTOs.add(createReferenceDTO(currentFilename, currentSourceNodes));
+    referenceDTOs.add(createReferenceDTO(currentFilename, currentCorpus, currentSourceNodes));
 
     return referenceDTOs;
   }
 
   private ReferenceDTO createReferenceDTO(
-      String filename, List<SourceNodeDTO> sourceNodesPerReference) {
+      String filename, String corpus, List<SourceNodeDTO> sourceNodesPerReference) {
     var key = filename.split("\\.")[0];
-    var metadata = metadataService.getMetadata(key);
+    var metadata = metadataService.getMetadata(key, corpus);
     return new ReferenceDTO(
         metadata.getTitle(),
         metadata.getPublicationYear(),
