@@ -1,6 +1,6 @@
 import json
 
-import config
+from config import llm_configs, retrieval_configs
 from llama_index.core import VectorStoreIndex, get_response_synthesizer
 from llama_index.core.base.llms.types import ChatMessage
 from llama_index.core.chat_engine import ContextChatEngine
@@ -21,17 +21,17 @@ def initialize_chat_engine(chat_history):
     print(f"initializing chat engine")
 
     memory = ChatMemoryBuffer.from_defaults(
-        token_limit=config.memory_token_limit, chat_history=chat_history
+        token_limit=llm_configs.token_limit, chat_history=chat_history
     )
 
-    response_synthesizer = get_response_synthesizer(llm=config.llm)
+    response_synthesizer = get_response_synthesizer(llm=llm_configs.llm)
 
     chat_engine = ContextChatEngine.from_defaults(
-        llm=config.llm,
+        llm=llm_configs.llm,
         retriever=get_retriever(index),
         response_synthesizer=response_synthesizer,
         memory=memory,
-        context_template=config.context_prompt_template,
+        context_template=llm_configs.context_template,
         node_postprocessors=get_node_postprocessors(),
     )
 
@@ -45,14 +45,14 @@ def initialize_vector_store_index():
 
     connect_db()
 
-    if config.fill_db_from_scratch or not collection_exists():
-        create_collection(config.data_directory)
+    if not collection_exists():
+        create_collection(retrieval_configs.corpus)
 
     print(
-        f"loading vector store index from vector store, collection: {config.collection_name}"
+        f"loading vector store index from vector store, collection: {retrieval_configs.collection_name}"
     )
     index = VectorStoreIndex.from_vector_store(
-        vector_store=get_vector_store(), embed_model=config.embed_model
+        vector_store=get_vector_store(), embed_model=retrieval_configs.embed_model
     )
     print_collection_details()
     disconnect_db()
@@ -70,7 +70,7 @@ def chat_result_to_json_string(chat_result):
             + '"response":'
             + response
             + ', "corpus":"'
-            + config.data_directory
+            + retrieval_configs.corpus
             + '", "source_nodes":'
             + source_nodes
             + "}"

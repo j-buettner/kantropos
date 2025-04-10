@@ -4,7 +4,8 @@ import os
 import re
 import traceback
 
-from fastapi import FastAPI, Query, Response
+from config import embed_configs
+from fastapi import FastAPI, Path, Query, Response
 from llama_index.core import StorageContext, VectorStoreIndex
 from llama_index.core.node_parser import SentenceSplitter
 from llama_index.embeddings.ollama import OllamaEmbedding
@@ -19,20 +20,17 @@ from util.metadata_util import MetadataUpdater
 app = FastAPI()
 
 
-@app.post("/markdowns", status_code=http.HTTPStatus.CREATED)
+@app.post("/markdowns/{corpus}", status_code=http.HTTPStatus.CREATED)
 async def create_markdown(
     response: Response,
-    data_dir: str = Query(
-        default=os.getenv("DATA_DIRECTORY", os.getenv("DEFAULT_DATA_DIRECTORY")),
-        description="The directory containing the PDF files",
+    corpus: str = Path(
+        ..., min_length=1, description="The corpus directory containing the PDF files"
     ),
 ):
-    print(f"Start creating markdowns for corpus: {data_dir}")
+    print(f"Start creating markdowns for corpus: {corpus}")
     try:
-        create_markdown_files(data_dir)
-        return {
-            "message": f"Markdown files created successfully for corpus: {data_dir}"
-        }
+        create_markdown_files(corpus)
+        return {"message": f"Markdown files created successfully for corpus: {corpus}"}
     except Exception as e:
         response.status_code = http.HTTPStatus.INTERNAL_SERVER_ERROR
         error_trace = traceback.format_exc()
@@ -40,55 +38,54 @@ async def create_markdown(
         return error_json
 
 
-@app.post("/embeddings", status_code=http.HTTPStatus.CREATED)
+@app.post("/embeddings/{corpus}", status_code=http.HTTPStatus.CREATED)
 async def embed(
     response: Response,
-    data_dir: str = Query(
-        default=os.getenv("DATA_DIRECTORY", os.getenv("DEFAULT_DATA_DIRECTORY")),
-        description="The directory containing the PDF files",
+    corpus: str = Path(
+        default=...,
+        min_length=1,
+        description="The corpus directory containing the PDF files",
     ),
-    ollama_base_url: str = Query(
-        default=os.getenv("OLLAMA_BASE_URL", os.getenv("DEFAULT_OLLAMA_BASE_URL")),
-        description="The url to connect to Ollama",
+    base_url: str = Query(
+        default=embed_configs.base_url, description="The url to connect to Ollama"
     ),
-    embed_model_name: str = Query(
-        default=os.getenv("EMBED_MODEL", os.getenv("DEFAULT_EMBED_MODEL")),
-        description="The name of the embed model",
+    model_name: str = Query(
+        default=embed_configs.model_name, description="The name of the embed model"
+    ),
+    embed_batch_size: int = Query(
+        default=embed_configs.embed_batch_size,
+        description="Number of chunks processed simultaneously when computing embeddings",
     ),
     chunk_size: int = Query(
-        default=int(os.getenv("CHUNK_SIZE", 1024)),
+        default=embed_configs.chunk_size,
         description="Length of the text segments into which the documents should be divided for embedding",
     ),
     chunk_overlap: int = Query(
-        default=int(os.getenv("CHUNK_OVERLAP", os.getenv("DEFAULT_CHUNK_OVERLAP"))),
+        default=embed_configs.chunk_overlap,
         description="Number of characters that should overlap between two adjacent chunks",
     ),
-    embed_batch_size: int = Query(
-        default=int(
-            os.getenv("EMBED_BATCH_SIZE", os.getenv("DEFAULT_EMBED_BATCH_SIZE"))
-        ),
-        description="Number of chunks processed simultaneously when computing embeddings",
-    ),
     fill_db_from_scratch: bool = Query(
-        default=os.getenv("FILL_DB_FROM_SCRATCH", False),
+        default=embed_configs.fill_db_from_scratch,
         description="Removes the collection and embeds the files from scratch",
     ),
-    update_metadata: bool = False,
+    update_metadata: bool = Query(
+        default=embed_configs.update_metadata,
+        description="Overrides existing metadata",
+    ),
 ):
-    print(f"Start embedding corpus {data_dir} with embed model {embed_model_name}")
+    print(f"Start embedding corpus {corpus} with embed model {model_name}")
     try:
-        collection_name_prefix = f"Collection_{os.path.basename(data_dir)}"
-
-        if embed_model_name == "OpenAIEmbedding":
+        if model_name == "OpenAIEmbedding":
             embed_model = OpenAIEmbedding(embed_batch_size=embed_batch_size)
         else:
             embed_model = OllamaEmbedding(
-                model_name=embed_model_name,
-                base_url=ollama_base_url,
+                model_name=model_name,
+                base_url=base_url,
                 embed_batch_size=embed_batch_size,
             )
 
-        collection_name_postfix = re.sub(r"[/:]", "-", embed_model_name)
+        collection_name_prefix = f"Collection_{corpus}"
+        collection_name_postfix = re.sub(r"[/:]", "-", model_name)
         collection_name = (
             f"{collection_name_prefix}_embedding_{collection_name_postfix}"
         )
@@ -100,7 +97,7 @@ async def embed(
         if collection_exists(collection_name) and fill_db_from_scratch:
             vector_store = delete_collection_by_name(collection_name)
 
-        documents = get_documents_from_directory(data_dir)
+        documents = get_documents_from_directory(corpus)
         transformations = [
             SentenceSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
         ]
@@ -118,7 +115,7 @@ async def embed(
             pdf_files = [
                 os.path.splitext(document.get_doc_id())[0] for document in documents
             ]
-            metadata_updater = MetadataUpdater(data_dir)
+            metadata_updater = MetadataUpdater(corpus)
             metadata_updater.insert_metadata(pdf_files, update_metadata)
         else:
             print(f"updating collection: {collection_name}")
@@ -127,7 +124,7 @@ async def embed(
             )
             if update_metadata:
                 print("updating metadata")
-                metadata_updater = MetadataUpdater(data_dir)
+                metadata_updater = MetadataUpdater(corpus)
                 metadata_updater.connect_to_db()
                 for doc in documents:
                     index.update_ref_doc(
@@ -149,7 +146,7 @@ async def embed(
         print(f"finished embedding")
 
         return {
-            "message": f"Embedding successful for corpus {data_dir} with embedding {embed_model_name}"
+            "message": f"Embedding successful for corpus {corpus} with embedding {model_name}"
         }
     except Exception as e:
         response.status_code = http.HTTPStatus.INTERNAL_SERVER_ERROR

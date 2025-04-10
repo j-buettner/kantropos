@@ -1,9 +1,9 @@
 import os
 from abc import ABC, abstractmethod
 
-import config
 import qdrant_client
 import weaviate
+from config import retrieval_configs
 from llama_index.core import VectorStoreIndex
 from llama_index.core.postprocessor import SimilarityPostprocessor
 from llama_index.core.retrievers import VectorIndexRetriever
@@ -39,7 +39,11 @@ class ClientHelper(ABC):
         pass
 
     def get_node_postprocessors(self):
-        return [SimilarityPostprocessor(similarity_cutoff=config.similarity_cutoff)]
+        return [
+            SimilarityPostprocessor(
+                similarity_cutoff=retrieval_configs.similarity_cutoff
+            )
+        ]
 
     def connect_db(self):
         return
@@ -51,18 +55,24 @@ class ClientHelper(ABC):
 class QdrantHelper(ClientHelper):
     def create_client(self):
         self.client = qdrant_client.QdrantClient(
-            host="qdrant", port=6333, api_key=os.getenv("QDRANT_API_KEY"), https=False
+            host="qdrant",
+            port=6333,
+            api_key=os.getenv("QDRANT__SERVICE__API_KEY"),
+            https=False,
         )
         self.aclient = qdrant_client.AsyncQdrantClient(
-            host="qdrant", port=6333, api_key=os.getenv("QDRANT_API_KEY"), https=False
+            host="qdrant",
+            port=6333,
+            api_key=os.getenv("QDRANT__SERVICE__API_KEY"),
+            https=False,
         )
 
     def get_retriever(self, index: VectorStoreIndex) -> VectorIndexRetriever | None:
         if self.retriever is None:
             self.retriever = VectorIndexRetriever(
                 index=index,
-                similarity_top_k=config.retriever_similarity_top_k,
-                embed_model=config.embed_model,
+                similarity_top_k=retrieval_configs.similarity_top_k,
+                embed_model=retrieval_configs.embed_model,
             )
         return self.retriever
 
@@ -104,8 +114,8 @@ class WeaviateHelper(ClientHelper):
         if self.retriever is None:
             self.retriever = VectorIndexRetriever(
                 index=index,
-                similarity_top_k=config.retriever_similarity_top_k,
-                embed_model=config.embed_model,
+                similarity_top_k=retrieval_configs.similarity_top_k,
+                embed_model=retrieval_configs.embed_model,
                 alpha=1,  # alpha=0 keyword search, alpha=1 vector similarity
                 vector_store_query_mode=VectorStoreQueryMode.HYBRID,
             )
@@ -165,15 +175,15 @@ def get_retriever(index: VectorStoreIndex) -> VectorIndexRetriever | None:
 
 
 def get_vector_store() -> WeaviateVectorStore | QdrantVectorStore:
-    return helper.get_vector_store(config.collection_name)
+    return helper.get_vector_store(retrieval_configs.collection_name)
 
 
 def collection_exists():
-    return helper.collection_exists(config.collection_name)
+    return helper.collection_exists(retrieval_configs.collection_name)
 
 
 def print_collection_details():
-    helper.print_collection_details(config.collection_name)
+    helper.print_collection_details(retrieval_configs.collection_name)
 
 
 def get_node_postprocessors():

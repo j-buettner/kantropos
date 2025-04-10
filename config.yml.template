@@ -1,0 +1,41 @@
+## This file contains configurable parameters for kantropos.
+## Parameters marked as "mandatory" need to be included in the config.yml.
+## The other parameters can be omitted
+## (development | staging | production[mpi]) are the currently used values in the different environments
+
+
+# Parameters used by the corpus updater for embedding
+embedding:
+  model_name: "OpenAIEmbedding"                     # mandatory (OpenAIEmbedding | OpenAIEmbedding | jina/jina-embeddings-v2-base-de)
+  base_url: "http://host.docker.internal:11435"     # mandatory if Ollama is used (http://host.docker.internal:11435 | - | http://172.20.240.80:11434)
+  embed_batch_size: 100                             # (100 | 100 | 10)
+  chunk_size: 1024                                  # (1024 | 1024 | 500)
+  chunk_overlap: 20                                 # (20 | 20 | 50)
+  fill_db_from_scratch: False                       # (False | False | False)
+  update_metadata: False                            # (False | False | False)
+
+
+# Parameters used by rag for retrieval
+retrieval:
+  model_name: "OpenAIEmbedding"                     # mandatory (OpenAIEmbedding | OpenAIEmbedding | jina/jina-embeddings-v2-base-de)
+  base_url: "http://host.docker.internal:11435"     # mandatory if Ollama is used (http://host.docker.internal:11435 | - | http://172.20.240.80:11434)
+  corpus: "data"                                    # mandatory (data | sample-corpus | corpus_110k)
+  similarity_cutoff: 0.8                            # (0.8 | 0.8 | 0.5)
+  similarity_top_k: 4                               # (4 | 4 | 4)
+
+
+# Parameters used by the rag for initializing the chat engine
+llm:
+  model: "gpt-3.5-turbo"                            # mandatory (gpt-3.5-turbo | gpt-3.5-turbo | llama3.2:3b)
+  base_url: "http://host.docker.internal:11435"     # mandatory if Ollama is used (http://host.docker.internal:11435 | - | http://172.20.240.80:11434)
+  temperature: 0.1                                  # (0.1 | 0.1 | 0.75)
+  context_window: 60000                             # (60000 | 60000 | 32768)
+  request_timeout: 60.0                             # (60.0 | 60.0 | 60.0)
+  context_template: >
+      You are a highly intelligent and accurate information retrieval assistant. Generate responses based on
+      information you are given only, without using external knowledge or assumptions.
+      Use dialogue history for context and coherence, and to summarize or refer to previous parts of the conversation
+      when needed.
+      {context_str}
+      Instruction: Based on the above documents, provide a detailed answer for the user question below.
+      Answer "I don't know the answer." if not present in the provided documents.

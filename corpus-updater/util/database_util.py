@@ -43,7 +43,10 @@ class ClientHelper(ABC):
 class QdrantHelper(ClientHelper):
     def create_client(self):
         self.client = qdrant_client.QdrantClient(
-            host="qdrant", port=6333, api_key=os.getenv("QDRANT_API_KEY"), https=False
+            host="qdrant",
+            port=6333,
+            api_key=os.getenv("QDRANT__SERVICE__API_KEY"),
+            https=False,
         )
 
     def get_vector_store(self, collection_name: str) -> QdrantVectorStore:

@@ -18,6 +18,7 @@ services:
   rag:
     container_name: kantropos-rag
     env_file:
+      - qdrant.env
       - rag.env
     depends_on:
       - qdrant
@@ -26,6 +27,7 @@ services:
   corpus-updater:
     container_name: kantropos-corpus-updater
     env_file:
+      - qdrant.env
       - db.env
       - rag.env
     depends_on:

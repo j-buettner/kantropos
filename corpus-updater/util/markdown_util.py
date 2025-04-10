@@ -6,7 +6,7 @@ from multiprocessing import Pool
 import pymupdf4llm
 
 
-def create_markdown_directory(input_dir):
+def create_markdown_directory(input_dir: str) -> str:
     markdown_dir = os.path.join(input_dir, "markdown")
     if not os.path.exists(markdown_dir):
         os.makedirs(markdown_dir)
@@ -33,8 +33,8 @@ def create_markdown_file(file_info):
         print(f"Markdown file already exists: {markdown_path}")
 
 
-def create_markdown_files(data_dir):
-    input_dir = os.path.join("corpora", data_dir)
+def create_markdown_files(corpus: str) -> None:
+    input_dir = os.path.join("corpora", corpus)
     markdown_dir = create_markdown_directory(input_dir)
 
     pdf_files = [file for file in os.listdir(input_dir) if file.endswith(".pdf")]

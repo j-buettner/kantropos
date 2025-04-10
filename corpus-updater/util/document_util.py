@@ -1,14 +1,15 @@
 import os
+from typing import List
 
 from llama_index.core import Document
 
 
 class CustomPDFReader:
 
-    def __init__(self, data_dir):
-        self.input_dir = os.path.join("corpora", data_dir)
+    def __init__(self, corpus: str) -> None:
+        self.input_dir = os.path.join("corpora", corpus)
 
-    def load_markdown_data(self):
+    def load_markdown_data(self) -> List[dict]:
         documents = []
         missing_markdown_files = []
         pdf_files = [
@@ -37,8 +38,8 @@ class CustomPDFReader:
         return documents
 
 
-def get_documents_from_directory(data_dir):
-    custom_reader = CustomPDFReader(data_dir=data_dir)
+def get_documents_from_directory(corpus: str) -> List[Document]:
+    custom_reader = CustomPDFReader(corpus=corpus)
     raw_documents = custom_reader.load_markdown_data()
     documents = []
     for i, doc in enumerate(raw_documents):
