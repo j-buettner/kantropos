@@ -1,4 +1,4 @@
-import { cn } from '#lib/utils.ts'
+import { cn } from '@kantropos/core/utils'
 
 export function MpiLogo() {
   return (

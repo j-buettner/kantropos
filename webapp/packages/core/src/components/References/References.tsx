@@ -27,12 +27,12 @@ export function References(props: ReferencesProps) {
     <div ref={setModalContainer} className='contain-strict h-full'>
       <div className='flex flex-col h-full overflow-auto p-5 xl:p-8'>
         <ReferenceModal container={modalContainer} content={modalContent}>
-          <H2 className='flex items-center py-2 px-4 rounded bg-accent text-base font-bold'>
+          <H2 className='flex items-center py-2 px-4 rounded bg-card border text-base font-bold'>
             <Info className='w-6 h-6 mr-2' />
             References
           </H2>
           {props.references.length === 0 ? (
-            <div className='text-sm'>
+            <div className='text-sm py-2 px-4'>
               The answer was not based on any references
             </div>
           ) : (

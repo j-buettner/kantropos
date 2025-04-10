@@ -24,7 +24,7 @@ export function Exchange(props: ExchangeProps) {
         className={cn(
           sharedCardStyles,
           'border-2 rounded',
-          props.highlight && 'bg-accent border-0',
+          props.highlight && 'bg-card border',
           props.onClick && !props.highlight && 'cursor-pointer',
         )}
         onClick={props.onClick}

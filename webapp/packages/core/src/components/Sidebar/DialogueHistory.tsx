@@ -54,7 +54,7 @@ export function DialogueHistory(props: DialogueHistoryProps) {
 
 function formatHistoryEntry(
   entry: DialoguesResponse[number],
-  truncatedLength = 33,
+  truncatedLength = 30,
 ) {
   const truncatedTitle = entry.title.substring(0, truncatedLength)
   const titlePostfix = entry.title.length > truncatedLength ? '...' : ''
