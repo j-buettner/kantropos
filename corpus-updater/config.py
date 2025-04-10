@@ -28,6 +28,18 @@ class EmbedConfig:
         self.fill_db_from_scratch = fill_db_from_scratch
         self.update_metadata = update_metadata
 
+        print(
+            {
+                "model_name": {model_name},
+                "base_url": {base_url},
+                "embed_batch_size": embed_batch_size,
+                "chunk_size": chunk_size,
+                "chunk_overlap": chunk_overlap,
+                "fill_db_from_scratch": fill_db_from_scratch,
+                "update_metadata": update_metadata,
+            }
+        )
+
 
 def load_embed_configs(embed_configurations: dict) -> EmbedConfig:
     model_name_key = "model_name"

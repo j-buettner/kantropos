@@ -1,4 +1,3 @@
-import json
 import re
 
 import yaml
@@ -124,17 +123,21 @@ def load_retrieval_configs(retrieval_configurations: dict) -> RetrievalConfig:
 def load_llm_configs(llm_configurations: dict) -> LlmConfig:
     model_key = "model"
     base_url_key = "base_url"
-    model = llm_configurations.get(model_key)
-    base_url = llm_configurations.get(base_url_key)
+    model_value = llm_configurations.get(model_key)
+    base_url_value = llm_configurations.get(base_url_key)
 
-    if model is None or base_url is None:
+    if model_value is None:
         raise ValueError(
-            f"Missing mandatory llm configuration values: '{model_key}' and '{base_url_key}' are required."
+            f"Missing mandatory llm configuration value: '{model_key}' is required."
+        )
+    if not model_value == "gpt-3.5-turbo" and base_url_value is None:
+        raise ValueError(
+            f"Missing mandatory llm configuration value: '{base_url_key}' is required when using Ollama as llm."
         )
 
     return LlmConfig(
-        model,
-        base_url,
+        model_value,
+        base_url_value,
         llm_configurations.get("temperature"),
         llm_configurations.get("context_window"),
         llm_configurations.get("request_timeout"),
