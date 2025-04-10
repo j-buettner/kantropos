@@ -5,12 +5,12 @@ import requests
 
 class CorpusUpdaterRedirector:
 
-    def __init__(self):
-        self.corpus_updater_url = "http://corpus-updater:8001"
+    def __init__(self) -> None:
+        self.__corpus_updater_url = "http://corpus-updater:8001"
 
-    def redirect_to_corpus_updater(self, endpoint):
+    def __redirect_to_corpus_updater(self, endpoint: str) -> dict:
         try:
-            url = os.path.join(self.corpus_updater_url, endpoint)
+            url = os.path.join(self.__corpus_updater_url, endpoint)
             response = requests.post(url)
             response.raise_for_status()
             if response.status_code != 201:
@@ -21,20 +21,18 @@ class CorpusUpdaterRedirector:
         except requests.exceptions.RequestException as e:
             raise Exception(f"Request failed: {str(e)}")
 
-    def create_markdown(self):
-        return self.redirect_to_corpus_updater("markdowns")
+    def create_markdown(self, corpus: str) -> dict:
+        return self.__redirect_to_corpus_updater(f"markdowns/{corpus}")
 
-    def embed(self):
-        return self.redirect_to_corpus_updater("embeddings")
+    def embed(self, corpus: str) -> dict:
+        return self.__redirect_to_corpus_updater(f"embeddings/{corpus}")
 
 
-def create_collection(data_dir):
+def create_collection(corpus: str) -> None:
     corpus_updater_redirector = CorpusUpdaterRedirector()
 
-    markdown_dir = os.path.join("corpora", data_dir, "markdown")
-    if not os.path.exists(markdown_dir):
-        markdown_response = corpus_updater_redirector.create_markdown()
-        print(markdown_response.get("message"))
+    markdown_response = corpus_updater_redirector.create_markdown(corpus)
+    print(markdown_response.get("message"))
 
-    embed_response = corpus_updater_redirector.embed()
+    embed_response = corpus_updater_redirector.embed(corpus)
     print(embed_response.get("message"))
