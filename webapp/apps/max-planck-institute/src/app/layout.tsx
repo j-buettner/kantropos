@@ -26,7 +26,7 @@ export default function RootLayout({
   children: ReactNode
 }>) {
   return (
-    <html lang='en' suppressHydrationWarning>
+    <html lang='en'>
       <body
         className={cn(
           'bg-background text-foreground font-sans antialiased',

@@ -1,11 +1,11 @@
 import '#styles/globals.css'
 import type { Metadata } from 'next'
 import { ReactNode } from 'react'
-import { Inter } from 'next/font/google'
+import { Montserrat } from 'next/font/google'
 import { cn } from '@kantropos/core/utils'
 import { KeycloakProvider } from '@kantropos/core/auth'
 
-const fontSans = Inter({
+const fontSans = Montserrat({
   subsets: ['latin'],
   variable: '--font-sans',
 })
@@ -26,7 +26,7 @@ export default function RootLayout({
   children: ReactNode
 }>) {
   return (
-    <html lang='en' suppressHydrationWarning>
+    <html lang='en'>
       <body
         className={cn(
           'bg-background text-foreground font-sans antialiased',
