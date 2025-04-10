@@ -11,4 +11,4 @@ COPY . .
 RUN npm install
 
 # Command to run application
-CMD ["npm", "run", "dev"]
+CMD ["npm", "run", "dev:mpi"]

@@ -39,14 +39,16 @@ variables:
   CORPUS_UPDATER_DOCKER_BUILD_ARG: "-f docker/production/corpus-updater/Dockerfile"
   DB_DOCKER_BUILD_ARG: "-f docker/production/db/Dockerfile"
   WEBAPP_DOCKER_BUILD_ARG: "-f docker/production/webapp/Dockerfile"
+  STAGING_BRANCH_REGEXP: "/^dev(elop)?/"
+  PRODUCTION_BRANCH: "main"
 
 .staging_only:
   rules:
-    - if: $CI_COMMIT_BRANCH =~ /^dev(elop)?/
+    - if: $CI_COMMIT_BRANCH =~ $STAGING_BRANCH_REGEXP
 
 .production_only:
   rules:
-    - if: $CI_COMMIT_BRANCH == 'main'
+    - if: $CI_COMMIT_BRANCH == $PRODUCTION_BRANCH
 
 build_api:
   stage: build
@@ -67,7 +69,8 @@ build_api:
         - webapp/package-lock.json
     paths:
       - webapp/.npm/
-      - webapp/.next/cache
+      - webapp/apps/max-planck-institute/.next/cache
+      - webapp/apps/university-of-labour/.next/cache
   before_script:
     - cd webapp
     - npm ci --cache .npm --prefer-offline --ignore-scripts --no-audit --no-fund
@@ -77,16 +80,19 @@ build_api:
   stage: build
   artifacts:
     paths:
-      - ./webapp/out
+      - ./webapp/apps/max-planck-institute/out
+      - ./webapp/apps/university-of-labour/out
   script:
-    - APP_ENV=$APP_ENV npm run build
+    - APP_ENV=$APP_ENV npm run build:mpi
+    - APP_ENV=$APP_ENV npm run build:uol
 
 build_webapp_staging:
   extends:
     - .build_webapp
-    - .staging_only
   variables:
     APP_ENV: staging
+  rules:
+    - if: $CI_COMMIT_BRANCH != $PRODUCTION_BRANCH
 
 build_webapp_production:
   extends:

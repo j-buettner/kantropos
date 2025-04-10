@@ -1,24 +1,33 @@
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
+The project is evolved into a monorepo with the following structure:
+
+**./webapps/apps**  
+Contains the end product applications. Currently, these are separate NextJS applications.
+
+**./webapps/build-tools**  
+Internal packages used for defining base configuration for the build-tools used. Used in any workspace that needs these build tools.
+
+**./webapps/packages**  
+Internal packages that contain re-usable components that can be used for building the end product applications.
+
 ## Getting Started
 
-First, run the development server:
+The root package.json has some NPM scripts that point to specific workspaces. For all available scripts, check the individual package.json file for each workspace.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Run the University of Labour app in dev mode with
+npm run dev:uol
+
+# Run the Max Planck Institue app in dev mode with
+npm run dev:mpi
+
+# Or to build either of MPI/UOL app run the respective command
+npm run build:uol
+npm run build:mpi 
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
 
 ## Learn More
 
@@ -29,8 +38,3 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
