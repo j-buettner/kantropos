@@ -28,7 +28,9 @@ class ClientHelper(ABC):
         pass
 
     @abstractmethod
-    def delete_collection_by_name(self, collection_name: str) -> WeaviateVectorStore | QdrantVectorStore:
+    def delete_collection_by_name(
+        self, collection_name: str
+    ) -> WeaviateVectorStore | QdrantVectorStore:
         pass
 
     def connect_db(self):
@@ -43,15 +45,17 @@ class QdrantHelper(ClientHelper):
         self.client = qdrant_client.QdrantClient(
             host="qdrant",
             port=6333,
-            api_key=os.getenv("QDRANT_API_KEY"),
-            https=False
+            api_key=os.getenv("QDRANT__SERVICE__API_KEY"),
+            https=False,
         )
 
     def get_vector_store(self, collection_name: str) -> QdrantVectorStore:
         if not (self.vector_store is None):
             return self.vector_store
         else:
-            self.vector_store = QdrantVectorStore(client=self.client, collection_name=collection_name)
+            self.vector_store = QdrantVectorStore(
+                client=self.client, collection_name=collection_name
+            )
         return self.vector_store
 
     def collection_exists(self, collection_name: str):
@@ -89,7 +93,9 @@ class WeaviateHelper(ClientHelper):
         if not (self.vector_store is None):
             return self.vector_store
         else:
-            self.vector_store = WeaviateVectorStore(weaviate_client=self.client, index_name=collection_name)
+            self.vector_store = WeaviateVectorStore(
+                weaviate_client=self.client, index_name=collection_name
+            )
         return self.vector_store
 
     def collection_exists(self, collection_name: str):
@@ -146,7 +152,9 @@ def print_collection_details(collection_name: str):
     helper.print_collection_details(collection_name)
 
 
-def delete_collection_by_name(collection_name: str) -> WeaviateVectorStore | QdrantVectorStore:
+def delete_collection_by_name(
+    collection_name: str,
+) -> WeaviateVectorStore | QdrantVectorStore:
     return helper.delete_collection_by_name(collection_name)
 
 

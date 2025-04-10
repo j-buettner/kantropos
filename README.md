@@ -14,7 +14,7 @@ For local development there are the following requirements for each project:
 
 - kantropos:
   - Docker (with Docker Compose)
-  - a `db.env`, `qdrant.env` and `rag.env` in the root directory (see templates)
+  - a `db.env`, `qdrant.env`, `rag.env` and `config.yml` in the root directory (see templates)
 - api: 
   - OpenJDK 17 (or higher)
   - Install dependencies with gradle??? (IntelliJ offered this)
@@ -40,7 +40,8 @@ docker compose up --build -d
 
 ### Data indexed by RAG
 
-The RAG will index the files that are located in the `corpora/data` directory (unless otherwise configured in `rag.env`). The PDFs that are currently used can be found in our Google Drive, for now the first 30 are used (sorted by name) i.e. from `2AIG7W9F.pdf` to `2Y6CJVHZ.pdf`.
+The RAG will index the files that are located in the corpus directory configured in the `config.yml`. 
+The PDFs that are currently used can be found in our Google Drive, for now the first 30 are used (sorted by name) i.e. from `2AIG7W9F.pdf` to `2Y6CJVHZ.pdf`.
 
 You can manually embed or update the indexed files using the corpus updater:
 - access the `kantropos-corpus-updater` container (`kantropos-dev-corpus-updater` on develop):
@@ -49,23 +50,25 @@ You can manually embed or update the indexed files using the corpus updater:
   ```
 - create the markdown files:
   ```sh
-  curl -X POST "http://localhost:8001/markdowns?data_dir=data"
+  curl -X POST "http://localhost:8001/markdowns/{corpus}"
   ```
-  You can omit `?data_dir=data` if you are using the default corpus
+  You need to explicitly set the `corpus` for which you want to create the markdown files.
 - embed the corpus:
   ```sh
-  curl -X POST "http://localhost:8001/embeddigns?data_dir=data&fill_db_from_scratch=True"
+  curl -X POST "http://localhost:8001/embeddings/{corpus}?embed_model_name=OpenAIEmbedding&fill_db_from_scratch=True"
   ```
-  All parameters (after `?`) can be omitted, if you want to use the default values. The available parameters are:
-  - `data_dir: str`,
-  - `ollama_base_url: str`,
-  - `embed_model_name: str`,
+  You need to explicitly set the `corpus` for which you want to trigger the embedding. 
+  All query parameters (after `?`) can be omitted, if you want to use the default values. 
+  The available parameters are:
+  - `base_url: str`,
+  - `model_name: str`,
+  - `embed_batch_size: int`,
   - `chunk_size: int`,
   - `chunk_overlap: int`,
-  - `embed_batch_size: int` and
-  - `fill_db_from_scratch: bool`.
+  - `fill_db_from_scratch: bool` and
+  - `update_metadata: bool`.
   
-  You can find the default values and descriptions in the `rag.env`
+  You can find the default values and descriptions in the `config.yml`.
 
 
 ### Live Reload

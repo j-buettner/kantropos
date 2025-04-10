@@ -1,61 +1,151 @@
-import os
 import re
 
+import yaml
 from llama_index.embeddings.ollama import OllamaEmbedding
 from llama_index.embeddings.openai import OpenAIEmbedding
 from llama_index.llms.ollama import Ollama
 from llama_index.llms.openai import OpenAI
 
-data_directory = os.getenv("DATA_DIRECTORY", os.getenv("DEFAULT_DATA_DIRECTORY"))
-collection_name_prefix = f"Collection_{data_directory}"
 
-# ollama url
-ollama_base_url = os.getenv("OLLAMA_BASE_URL", os.getenv("DEFAULT_OLLAMA_BASE_URL"))
+class RetrievalConfig:
+    embed_model: OpenAIEmbedding | OllamaEmbedding
+    corpus: str
+    collection_name: str
+    similarity_cutoff: float | None
+    similarity_top_k: int | None
 
-# embedding
-fill_db_from_scratch = os.getenv("FILL_DB_FROM_SCRATCH", False)
+    def __init__(
+        self,
+        model_name: str,
+        base_url: str,
+        corpus: str,
+        similarity_cutoff: float,
+        similarity_top_k: int,
+    ):
+        if model_name == "OpenAIEmbedding":
+            self.embed_model = OpenAIEmbedding()
+        else:
+            self.embed_model = OllamaEmbedding(model_name=model_name, base_url=base_url)
 
-# retrieval
-embed_model_name = os.getenv("EMBED_MODEL", os.getenv("DEFAULT_EMBED_MODEL"))
-similarity_cutoff = float(os.getenv("RETRIEVER_SIMILARITY_CUTOFF", os.getenv("DEFAULT_RETRIEVER_SIMILARITY_CUTOFF")))
-retriever_similarity_top_k = int(os.getenv("RETRIEVER_SIMILARITY_TOP_K", 4))
+        self.corpus = corpus
+        self.collection_name = (
+            f"Collection_{corpus}_embedding_{re.sub(r'[/:]', '-', model_name)}"
+        )
+        self.similarity_cutoff = similarity_cutoff
+        self.similarity_top_k = similarity_top_k
 
-# llm
-llm_model_name = os.getenv("LLM", os.getenv("DEFAULT_LLM"))
-context_window_size = int(os.getenv("LLM_CONTEXT_WINDOW_SIZE", 60000))
-memory_token_limit = int(context_window_size * 0.75)
-temperature = float(os.getenv("LLM_TEMPERATURE", os.getenv("DEFAULT_LLM_TEMPERATURE")))
-llm_request_timeout = float(os.getenv("LLM_REQUEST_TIMEOUT", os.getenv("DEFAULT_LLM_REQUEST_TIMEOUT")))
+        print(
+            {
+                "model_name": model_name,
+                "base_url": base_url,
+                "embed_model.config": self.embed_model.model_config,
+                "corpus": self.corpus,
+                "collection_name": self.collection_name,
+                "similarity_cutoff": self.similarity_cutoff,
+                "similarity_top_k": self.similarity_top_k,
+            }
+        )
 
-# llm system prompt (context prompt template)
-default_context_prompt_template = """
-      You are a highly intelligent and accurate information retrieval assistant. Generate responses based on 
-      information you are given only, without using external knowledge or assumptions.
-      Use dialogue history for context and coherence, and to summarize or refer to previous parts of the conversation 
-      when needed.
-      {context_str}
-      Instruction: Based on the above documents, provide a detailed answer for the user question below.
-      Answer "I don't know the answer." if not present in the provided documents.
-      """
-context_prompt_template = os.getenv("CONTEXT_PROMPT_TEMPLATE", default_context_prompt_template)
 
-if llm_model_name == "gpt-3.5-turbo":
-    llm = OpenAI(model="gpt-3.5-turbo", context_window=context_window_size, temperature=temperature)
-else:
-    llm = Ollama(model=llm_model_name, request_timeout=llm_request_timeout, base_url=ollama_base_url,
-                 context_window=context_window_size, temperature=temperature)
+class LlmConfig:
+    llm: OpenAI | Ollama
+    context_template: str | None
+    token_limit: int | None
 
-if embed_model_name == "OpenAIEmbedding":
-    embed_model = OpenAIEmbedding()
-else:
-    embed_model = OllamaEmbedding(model_name=embed_model_name, base_url=ollama_base_url)
+    def __init__(
+        self,
+        model: str,
+        base_url: str = None,
+        temperature: float = None,
+        context_window: int = None,
+        request_timeout: float = None,
+        context_template: str = None,
+    ):
 
-collection_name_postfix = re.sub(r"[/:]", "-", embed_model_name)
-collection_name = f"{collection_name_prefix}_embedding_{collection_name_postfix}"
+        if model == "gpt-3.5-turbo":
+            self.llm = OpenAI(model=model, temperature=temperature)
+        else:
+            self.llm = Ollama(
+                model=model,
+                base_url=base_url,
+                temperature=temperature,
+                context_window=context_window,
+                request_timeout=request_timeout,
+            )
 
-print(f"configuration: embed_model={embed_model.model_name}; similarity_cutoff={similarity_cutoff}; "
-      f"collection_name={collection_name}; "
-      f"ollama_base_url={ollama_base_url}; data_directory={data_directory}; "
-      f"llm={llm.model}; context window size={context_window_size}; memory token limit={memory_token_limit}; "
-      f"retriever_similarity_top_k={retriever_similarity_top_k}; ollama_base_url={ollama_base_url}; ")
-print(f"context_prompt_template:{context_prompt_template}")
+        if context_window is not None:
+            self.token_limit = int(context_window * 0.75)
+
+        self.context_template = context_template
+
+        print(
+            {
+                "model": model,
+                "base_url": base_url,
+                "temperature": temperature,
+                "context_window": context_window,
+                "request_timeout": request_timeout,
+                "llm.config": self.llm.model_config,
+                "token_limit": self.token_limit,
+                "context_template": self.context_template,
+            }
+        )
+
+
+def load_retrieval_configs(retrieval_configurations: dict) -> RetrievalConfig:
+    model_name_key = "model_name"
+    base_url_key = "base_url"
+    corpus_key = "corpus"
+    model_name_value = retrieval_configurations.get(model_name_key)
+    base_url_value = retrieval_configurations.get(base_url_key)
+    corpus_value = retrieval_configurations.get(corpus_key)
+    if model_name_value is None or corpus_value is None:
+        print(
+            f"debug: {model_name_key}: {model_name_value}, {corpus_key}: {corpus_value}"
+        )
+        raise ValueError(
+            f"The retrieval configurations '{corpus_key}' and '{model_name_key}' are mandatory"
+        )
+    if not model_name_value == "OpenAIEmbedding" and base_url_value is None:
+        raise ValueError(
+            f"Missing mandatory retrieval configuration value: '{base_url_key}' is required when using Ollama embeddings."
+        )
+
+    return RetrievalConfig(
+        model_name_value,
+        base_url_value,
+        corpus_value,
+        retrieval_configurations.get("similarity_cutoff"),
+        retrieval_configurations.get("similarity_top_k"),
+    )
+
+
+def load_llm_configs(llm_configurations: dict) -> LlmConfig:
+    model_key = "model"
+    base_url_key = "base_url"
+    model_value = llm_configurations.get(model_key)
+    base_url_value = llm_configurations.get(base_url_key)
+
+    if model_value is None:
+        raise ValueError(
+            f"Missing mandatory llm configuration value: '{model_key}' is required."
+        )
+    if not model_value == "gpt-3.5-turbo" and base_url_value is None:
+        raise ValueError(
+            f"Missing mandatory llm configuration value: '{base_url_key}' is required when using Ollama as llm."
+        )
+
+    return LlmConfig(
+        model_value,
+        base_url_value,
+        llm_configurations.get("temperature"),
+        llm_configurations.get("context_window"),
+        llm_configurations.get("request_timeout"),
+        llm_configurations.get("context_template"),
+    )
+
+
+with open("config.yml", "r") as file:
+    configs = yaml.safe_load(file)
+retrieval_configs = load_retrieval_configs(configs.get("retrieval", {}))
+llm_configs = load_llm_configs(configs.get("llm", {}))

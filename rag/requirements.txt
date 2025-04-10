@@ -8,3 +8,4 @@ llama-index-llms-ollama==0.3.2
 tenacity==8.5.0
 llama-index-vector-stores-weaviate==1.1.1
 llama-index-vector-stores-qdrant==0.3.0
+PyYAML==6.0.2

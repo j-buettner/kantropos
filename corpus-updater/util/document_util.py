@@ -1,43 +1,50 @@
 import os
+from typing import List
 
 from llama_index.core import Document
 
 
 class CustomPDFReader:
 
-    def __init__(self, data_dir):
-        self.input_dir = os.path.join("corpora", data_dir)
+    def __init__(self, corpus: str) -> None:
+        self.input_dir = os.path.join("corpora", corpus)
 
-    def load_markdown_data(self):
+    def load_markdown_data(self) -> List[dict]:
         documents = []
         missing_markdown_files = []
-        pdf_files = [file for file in os.listdir(self.input_dir) if file.endswith(".pdf")]
+        pdf_files = [
+            file for file in os.listdir(self.input_dir) if file.endswith(".pdf")
+        ]
         for pdf_file in pdf_files:
             print(f"processing file: {pdf_file}")
             markdown_file = f"{os.path.splitext(pdf_file)[0]}.txt"
             markdown_path = os.path.join(self.input_dir, "markdown", markdown_file)
             if os.path.exists(markdown_path):
-                with open(markdown_path, 'r', encoding='utf-8') as file:
+                with open(markdown_path, "r", encoding="utf-8") as file:
                     document = {
                         "text": file.read(),
                         "metadata": {
                             "filename": pdf_file,
-                        }
+                        },
                     }
                     documents.append(document)
             else:
                 missing_markdown_files.append(markdown_file)
             if len(documents) % 100 == 0:
                 print(f"{len(documents)} pdfs processed from file system")
-        print(f"{len(missing_markdown_files)} markdown files are missing: {missing_markdown_files}")
+        print(
+            f"{len(missing_markdown_files)} markdown files are missing: {missing_markdown_files}"
+        )
         return documents
 
 
-def get_documents_from_directory(data_dir):
-    custom_reader = CustomPDFReader(data_dir=data_dir)
+def get_documents_from_directory(corpus: str) -> List[Document]:
+    custom_reader = CustomPDFReader(corpus=corpus)
     raw_documents = custom_reader.load_markdown_data()
     documents = []
     for i, doc in enumerate(raw_documents):
         doc_filename = doc["metadata"]["filename"]
-        documents.append(Document(text=doc["text"], metadata=doc["metadata"], doc_id=doc_filename))
+        documents.append(
+            Document(text=doc["text"], metadata=doc["metadata"], doc_id=doc_filename)
+        )
     return documents

@@ -13,32 +13,19 @@ services:
     build:
       dockerfile: docker/dev/rag/Dockerfile
     container_name: kantropos-dev-rag
-    environment:
-      DEFAULT_DATA_DIRECTORY: "data"
-      DEFAULT_OLLAMA_BASE_URL: "http://host.docker.internal:11434"
-      DEFAULT_EMBED_MODEL: "OpenAIEmbedding"
-      DEFAULT_RETRIEVER_SIMILARITY_CUTOFF: 0.8
-      DEFAULT_LLM: "gpt-3.5-turbo"
-      DEFAULT_LLM_REQUEST_TIMEOUT: 60.0
-      DEFAULT_LLM_TEMPERATURE: 0.1
     volumes:
       - ./rag:/rag
       - ./corpora:/rag/corpora
+      - ./config.yml:/rag/config.yml
 
   corpus-updater:
     build:
-      context: ./corpus-updater
-      dockerfile: ../docker/dev/corpus-updater/Dockerfile
+      dockerfile: docker/dev/corpus-updater/Dockerfile
     container_name: kantropos-dev-corpus-updater
-    environment:
-      DEFAULT_DATA_DIRECTORY: "data"
-      DEFAULT_OLLAMA_BASE_URL: "http://host.docker.internal:11434"
-      DEFAULT_EMBED_MODEL: "OpenAIEmbedding"
-      DEFAULT_CHUNK_OVERLAP: 20
-      DEFAULT_EMBED_BATCH_SIZE: 100
     volumes:
       - ./corpus-updater:/corpus-updater
       - ./corpora:/corpus-updater/corpora
+      - ./config.yml:/corpus-updater/config.yml
 
   api:
     build:
