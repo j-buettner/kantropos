@@ -1,0 +1,10 @@
+{
+  "extends": [
+    "@kantropos/typescript-config/react-library.json",
+    "@kantropos/typescript-config/no-emit.json"
+  ],
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+  ],
+}

@@ -1,0 +1,48 @@
+{
+  "name": "@kantropos/core",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "next lint",
+    "type": "tsc",
+    "test": "npm run lint && npm run type"
+  },
+  "exports": {
+    "./utils": "./src/lib/utils.ts",
+    "./components": "./src/components/index.ts",
+    "./hooks": "./src/hooks/index.ts",
+    "./auth": "./src/auth/index.ts"
+  },
+  "imports": {
+    "#*": "./src/*"
+  },
+  "dependencies": {
+    "@radix-ui/react-dialog": "^1.0.5",
+    "@radix-ui/react-dropdown-menu": "^2.0.6",
+    "@radix-ui/react-select": "^2.1.1",
+    "@radix-ui/react-separator": "^1.0.3",
+    "@radix-ui/react-slot": "^1.0.2",
+    "@radix-ui/react-tabs": "^1.0.4",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.1.1",
+    "keycloak-js": "^25.0.4",
+    "lucide-react": "^0.379.0",
+    "marked": "^13.0.0",
+    "next": "14.2.3",
+    "next-themes": "^0.3.0",
+    "react": "^18",
+    "react-dom": "^18",
+    "tailwind-merge": "^2.3.0",
+    "tailwindcss-animate": "^1.0.7"
+  },
+  "devDependencies": {
+    "@kantropos/eslint-config": "*",
+    "@kantropos/typescript-config": "*",
+    "@tailwindcss/typography": "^0.5.13",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "eslint": "^8",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5"
+  }
+}

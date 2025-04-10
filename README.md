@@ -27,6 +27,7 @@ For local development there are the following requirements for each project:
 - webapp: 
   - NodeJS 20 (or higher), use a node manager such as [pnpm](https://pnpm.io/cli/env) or [nvm](https://github.com/nvm-sh/nvm?tab=readme-ov-file#usage) to easily switch between node versions
   - install dependencies from package.json, inside `<root>/webapp` run `npm install`
+  - Check the README.md of the webapp for more details on the available run scripts.
 
 The root of the repository can be openend in IntelliJ Ultimate (or Community Edition), this way you can work on all projects from one editor. To achieve that one has to setup the modules correctly such that the correct SDKs are used for Java and Python (for Python setting up a virtual environment is also recommended).
 
