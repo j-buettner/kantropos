@@ -1,0 +1,62 @@
+{
+  "realm": "kantropos-staging",
+  "enabled": true,
+  "defaultRoles": [],
+  "roles": {
+    "realm": [
+      {
+        "name": "user-manager",
+        "description": "Allows the user to register, edit and delete users in kantropos",
+        "composite": true,
+        "composites": {
+          "client": {
+            "realm-management": [
+              "manage-users",
+              "view-users"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "kantropos-api",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "bearerOnly": true,
+      "publicClient": false,
+      "standardFlowEnabled": true
+    },
+    {
+      "clientId": "kantropos-webapp",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "rootUrl": "https://kantropos.staging.mumie.net",
+      "adminUrl": "https://kantropos.staging.mumie.net",
+      "redirectUris": ["https://kantropos.staging.mumie.net/*"],
+      "webOrigins": [
+        "https://kantropos.staging.mumie.net"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "test",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "User",
+      "email": "test@dontbugme.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "test",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

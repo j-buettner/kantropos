@@ -44,9 +44,36 @@ services:
     depends_on:
       - db
 
+  keycloak-db:
+    image: postgres:16
+    container_name: kantropos-keycloak-postgres
+    env_file:
+      - keycloak.env
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak-user
+    volumes:
+      - keycloak_pgdata:/var/lib/postgresql/data
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1.4
+    container_name: kantropos-keycloak
+    env_file:
+      - keycloak.env
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak-user
+      KC_HTTP_PORT: 9090
+      KC_HTTP_RELATIVE_PATH: /auth/
+    depends_on:
+      - keycloak-db
+
   webapp:
     container_name: kantropos-webapp
 
 volumes:
   pgdata:
+  keycloak_pgdata:
   qdrant_data:

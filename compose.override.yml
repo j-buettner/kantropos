@@ -35,6 +35,19 @@ services:
     volumes:
       - ./api:/api
 
+  keycloak-db:
+    container_name: kantropos-dev-keycloak-postgres
+
+  keycloak:
+    container_name: kantropos-dev-keycloak
+    command:
+      - start-dev
+      - --import-realm
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./keycloak.development.json:/opt/keycloak/data/import/keycloak.development.json
+
   webapp:
     build:
       context: ./webapp

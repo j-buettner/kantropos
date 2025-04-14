@@ -9,6 +9,7 @@ include:
         - $DB_ENV_FILE: db.env
         - $QDRANT_ENV_FILE: qdrant.env
         - $RAG_ENV_FILE: rag.env
+        - $KEYCLOAK_ENV_FILE: keycloak.env
   - project: "integral-learning/infrastructure/release-workflow"
     file: "Release-Workflow.gitlab-ci.yml"
     ref: "v1.2.4"
