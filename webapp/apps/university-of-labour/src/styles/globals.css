@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  https://zippystarter.com/tools/shadcn-ui-theme-generator
+  with hex color: #003974
+*/
+@layer base {
+  :root  {
+    --background: 211 10% 95%;
+    --foreground: 211 5% 10%;
+    --card: 211 10% 90%;
+    --card-foreground: 211 5% 15%;
+    --popover: 211 10% 95%;
+    --popover-foreground: 211 95% 10%;
+    --primary: 211 100% 22.7%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 211 10% 75%;
+    --secondary-foreground: 0 0% 0%;
+    --muted: 173 10% 85%;
+    --muted-foreground: 211 5% 40%;
+    --accent: 173 10% 80%;
+    --accent-foreground: 211 5% 15%;
+    --destructive: 0 50% 50%;
+    --destructive-foreground: 211 5% 90%;
+    --border: 211 20% 75%;
+    --input: 211 20% 50%;
+    --ring: 211 100% 22.7%;
+    --radius: 0.3rem;
+  }
+  :root[class~='dark'] {
+    --background: 211 10% 10%;
+    --foreground: 211 5% 90%;
+    --card: 211 10% 10%;
+    --card-foreground: 211 5% 90%;
+    --popover: 211 10% 5%;
+    --popover-foreground: 211 5% 90%;
+    --primary: 211 100% 22.7%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 211 10% 20%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 173 10% 25%;
+    --muted-foreground: 211 5% 65%;
+    --accent: 173 10% 25%;
+    --accent-foreground: 211 5% 90%;
+    --destructive: 0 50% 50%;
+    --destructive-foreground: 211 5% 90%;
+    --border: 211 20% 50%;
+    --input: 211 20% 50%;
+    --ring: 211 100% 22.7%;
+    --radius: 0.3rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+}

@@ -27,26 +27,25 @@ variables:
   API_SLUG: 'api'
   RAG_SLUG: 'rag'
   CORPUS_UPDATER_SLUG: 'corpus-updater'
-  DB_SLUG: 'db'
   WEBAPP_SLUG: 'webapp'
   API_DOCKER_IMAGE: $CI_REGISTRY_IMAGE/$API_SLUG
   RAG_DOCKER_IMAGE: $CI_REGISTRY_IMAGE/$RAG_SLUG
   CORPUS_UPDATER_DOCKER_IMAGE: $CI_REGISTRY_IMAGE/$CORPUS_UPDATER_SLUG
-  DB_DOCKER_IMAGE: $CI_REGISTRY_IMAGE/$DB_SLUG
   WEBAPP_DOCKER_IMAGE: $CI_REGISTRY_IMAGE/$WEBAPP_SLUG
   API_DOCKER_BUILD_ARG: "--build-arg UNZIPPED_JAR=api/build/docker/app --build-arg MAIN_CLASS_ARG=com.mpg.kantropos.WebApplication -f docker/production/api/Dockerfile"
   RAG_DOCKER_BUILD_ARG: "-f docker/production/rag/Dockerfile"
   CORPUS_UPDATER_DOCKER_BUILD_ARG: "-f docker/production/corpus-updater/Dockerfile"
-  DB_DOCKER_BUILD_ARG: "-f docker/production/db/Dockerfile"
   WEBAPP_DOCKER_BUILD_ARG: "-f docker/production/webapp/Dockerfile"
+  STAGING_BRANCH_REGEXP: "/^dev(elop)?/"
+  PRODUCTION_BRANCH: "main"
 
 .staging_only:
   rules:
-    - if: $CI_COMMIT_BRANCH =~ /^dev(elop)?/
+    - if: $CI_COMMIT_BRANCH =~ $STAGING_BRANCH_REGEXP
 
 .production_only:
   rules:
-    - if: $CI_COMMIT_BRANCH == 'main'
+    - if: $CI_COMMIT_BRANCH == $PRODUCTION_BRANCH
 
 build_api:
   stage: build
@@ -67,7 +66,8 @@ build_api:
         - webapp/package-lock.json
     paths:
       - webapp/.npm/
-      - webapp/.next/cache
+      - webapp/apps/max-planck-institute/.next/cache
+      - webapp/apps/university-of-labour/.next/cache
   before_script:
     - cd webapp
     - npm ci --cache .npm --prefer-offline --ignore-scripts --no-audit --no-fund
@@ -77,16 +77,19 @@ build_api:
   stage: build
   artifacts:
     paths:
-      - ./webapp/out
+      - ./webapp/apps/max-planck-institute/out
+      - ./webapp/apps/university-of-labour/out
   script:
-    - APP_ENV=$APP_ENV npm run build
+    - APP_ENV=$APP_ENV npm run build:mpi
+    - APP_ENV=$APP_ENV npm run build:uol
 
 build_webapp_staging:
   extends:
     - .build_webapp
-    - .staging_only
   variables:
     APP_ENV: staging
+  rules:
+    - if: $CI_COMMIT_BRANCH != $PRODUCTION_BRANCH
 
 build_webapp_production:
   extends:
@@ -153,22 +156,6 @@ docker_push_corpus_updater_production:
   variables:
     FINAL_DOCKER_IMAGE_NAME: $CORPUS_UPDATER_DOCKER_IMAGE:production
     DOCKER_BUILD_ARG: $CORPUS_UPDATER_DOCKER_BUILD_ARG
-
-docker_push_db_staging:
-  extends:
-    - .docker_push
-    - .staging_only
-  variables:
-    FINAL_DOCKER_IMAGE_NAME: $DB_DOCKER_IMAGE:staging
-    DOCKER_BUILD_ARG: $DB_DOCKER_BUILD_ARG
-
-docker_push_db_production:
-  extends:
-    - .docker_push
-    - .production_only
-  variables:
-    FINAL_DOCKER_IMAGE_NAME: $DB_DOCKER_IMAGE:production
-    DOCKER_BUILD_ARG: $DB_DOCKER_BUILD_ARG
 
 docker_push_webapp_staging:
   extends:

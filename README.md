@@ -27,6 +27,7 @@ For local development there are the following requirements for each project:
 - webapp: 
   - NodeJS 20 (or higher), use a node manager such as [pnpm](https://pnpm.io/cli/env) or [nvm](https://github.com/nvm-sh/nvm?tab=readme-ov-file#usage) to easily switch between node versions
   - install dependencies from package.json, inside `<root>/webapp` run `npm install`
+  - Check the README.md of the webapp for more details on the available run scripts.
 
 The root of the repository can be openend in IntelliJ Ultimate (or Community Edition), this way you can work on all projects from one editor. To achieve that one has to setup the modules correctly such that the correct SDKs are used for Java and Python (for Python setting up a virtual environment is also recommended).
 
@@ -40,8 +41,8 @@ docker compose up --build -d
 
 ### Data indexed by RAG
 
-The RAG will index the files that are located in the corpus directory configured in the `config.yml`. 
-The PDFs that are currently used can be found in our Google Drive, for now the first 30 are used (sorted by name) i.e. from `2AIG7W9F.pdf` to `2Y6CJVHZ.pdf`.
+The RAG will index the files that are located in the corpus directory configured in the `config.yml`.
+You can find the corpus used on staging (`sample-corpus`) and corresponding `metadata.json` in our Google Drive.
 
 You can manually embed or update the indexed files using the corpus updater:
 - access the `kantropos-corpus-updater` container (`kantropos-dev-corpus-updater` on develop):
@@ -66,9 +67,13 @@ You can manually embed or update the indexed files using the corpus updater:
   - `chunk_size: int`,
   - `chunk_overlap: int`,
   - `fill_db_from_scratch: bool` and
-  - `update_metadata: bool`.
+  - `update_existing_metadata: bool`.
   
   You can find the default values and descriptions in the `config.yml`.
+- update the metadata: You can update the metadata of a specific corpus without triggering the embedding:
+  ```sh
+  curl -X POST "http://localhost:8001/metadata/{corpus}"
+  ```
 
 
 ### Live Reload
@@ -101,7 +106,7 @@ The production server was provided by MPI and lies behind a VPM with 2-factor au
 
 - Merge `develop` into `main` to create the docker images and push them to gitlab
 - Update files if required:
-  - `.env` files:  update the `.env` files in the `/data/projects/kantropos` directory on the MPI server
+  - `.env` files and `config.yml`:  update the `.env` files and `config.yml` in the `/data/projects/kantropos` directory on the MPI server
   - Corpus: update the corpus files in `/data/projects/kantropos/corpora` (see [#2143](https://tree.taiga.io/project/integral-learning/us/2143?milestone=413556) for updating the corpus on staging)
   - Compose files: replace the changed compose files in `/data/projects/kantropos`
 - Log in to the gitlab registry:

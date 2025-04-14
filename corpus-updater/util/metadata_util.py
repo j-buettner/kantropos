@@ -7,7 +7,7 @@ import psycopg2
 
 class MetadataUpdater:
     __corpus: str
-    __metadata: dict
+    __metadata: dict | None
     __connection: Any
     __cursor: Any
 
@@ -18,6 +18,14 @@ class MetadataUpdater:
         if os.path.exists(metadata_filepath):
             with open(metadata_filepath, "r", encoding="utf-8") as f:
                 self.__metadata = json.load(f)
+        else:
+            self.__metadata = None
+
+    def metadata_json_exists(self) -> bool:
+        if not self.__metadata:
+            print(f"No metadata to update: 'metadata.json' not found.")
+            return False
+        return True
 
     def connect_to_db(self) -> None:
         db_params = {
@@ -37,9 +45,9 @@ class MetadataUpdater:
         self.__cursor.close()
         self.__connection.close()
 
-    def __extract_metadata(self, file: str) -> Tuple[str, str, int, List[str]] | None:
-        if file in self.__metadata:
-            entry = self.__metadata[file]
+    def __extract_metadata(self, key: str) -> Tuple[str, str, int, List[str]] | None:
+        if key in self.__metadata:
+            entry = self.__metadata[key]
             title = entry.get("title", None)
             paper_abstract = entry.get("abstract", None)
             publication_year = entry.get("publication_year", None)
@@ -92,22 +100,35 @@ class MetadataUpdater:
             self.__cursor.execute(insert_author_query, (metadata_id, author, order))
 
     def update_metadata_entry(
-        self, file: str, update_metadata: Optional[bool] = True
+        self, key: str, update_existing_metadata: Optional[bool] = True
     ) -> None:
-        metadata = self.__extract_metadata(file)
+        metadata = self.__extract_metadata(key)
         if metadata:
             metadata_id = self.__update_metadata(
-                file, metadata[0], metadata[1], metadata[2], update_metadata
+                key, metadata[0], metadata[1], metadata[2], update_existing_metadata
             )
             if metadata_id:
                 self.__insert_authors(metadata_id, metadata[3])
 
-    def insert_metadata(self, pdf_files: List[str], update_metadata: bool) -> None:
+    def insert_metadata(self, keys: List[str], update_existing_metadata: bool) -> None:
+        if not self.metadata_json_exists():
+            return
         self.connect_to_db()
 
-        for file in pdf_files:
-            self.update_metadata_entry(file, update_metadata)
+        for key in keys:
+            self.update_metadata_entry(key, update_existing_metadata)
 
         self.commit_db_changes()
         self.disconnect_from_db()
-        print("finished inserting metadata")
+
+    def update_metadata(self):
+        input_dir = os.path.join("corpora", self.__corpus)
+        keys = [
+            os.path.splitext(file)[0]
+            for file in os.listdir(input_dir)
+            if file.endswith(".pdf")
+        ]
+
+        self.insert_metadata(keys, True)
+
+        print(f"finished updating metadata")

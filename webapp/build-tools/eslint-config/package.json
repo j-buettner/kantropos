@@ -1,0 +1,13 @@
+{
+  "name": "@kantropos/eslint-config",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./next-js": "./next.js"
+  },
+  "devDependencies": {
+    "eslint": "^8",
+    "eslint-config-next": "14.2.3",
+    "eslint-config-prettier": "^9.1.0"
+  }
+}

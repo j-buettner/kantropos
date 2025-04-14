@@ -39,12 +39,14 @@ public class Metadata {
       Integer publicationYear,
       List<String> authors,
       String title,
-      String paperAbstract) {
+      String paperAbstract,
+      String corpus) {
     this.key = key;
     this.publicationYear = publicationYear;
     this.authors = authors;
     this.title = title;
     this.paperAbstract = paperAbstract;
+    this.corpus = corpus;
   }
 
   public Integer getId() {
@@ -70,4 +72,6 @@ public class Metadata {
   public String getPaperAbstract() {
     return paperAbstract;
   }
+  
+  public String getCorpus() { return corpus; }
 }

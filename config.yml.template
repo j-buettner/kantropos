@@ -12,7 +12,7 @@ embedding:
   chunk_size: 1024                                  # (1024 | 1024 | 500)
   chunk_overlap: 20                                 # (20 | 20 | 50)
   fill_db_from_scratch: False                       # (False | False | False)
-  update_metadata: False                            # (False | False | False)
+  update_existing_metadata: False                   # (False | False | False)
 
 
 # Parameters used by rag for retrieval

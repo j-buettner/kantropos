@@ -148,9 +148,9 @@ class WeaviateHelper(ClientHelper):
     def connect_db(self):
         self.client.connect()
         if self.client.is_ready():
-            print(f"databank connection established")
+            print(f"database connection established")
         else:
-            print(f"databank connection could not be established")
+            print(f"database connection could not be established")
 
     # only do that vor weaviate client, if qdrant connection is closed (client_qdrant.close()) the client has to
     # be recreated, because there is no connect or open connection function for qdrant client. And doing that the vector
@@ -158,9 +158,9 @@ class WeaviateHelper(ClientHelper):
     def disconnect_db(self):
         if self.client.is_ready():
             self.client.close()
-            print(f"databank connection terminated")
+            print(f"database connection terminated")
         else:
-            print(f"no existing databank connection")
+            print(f"no existing database connection")
 
 
 helper = QdrantHelper()
