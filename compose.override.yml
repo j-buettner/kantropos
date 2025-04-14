@@ -1,10 +1,6 @@
 services:
   db:
-    image: postgres:16
     container_name: kantropos-dev-postgres
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
 
   qdrant:
     container_name: kantropos-dev-qdrant

@@ -1,11 +1,14 @@
 services:
   db:
+    image: postgres:16
     container_name: kantropos-postgres
     env_file:
       - db.env
     environment:
       POSTGRES_DB: kantropos
       POSTGRES_USER: kantropos-user
+    volumes:
+      - pgdata:/var/lib/postgresql/data
 
   qdrant:
     image: qdrant/qdrant:v1.12.1

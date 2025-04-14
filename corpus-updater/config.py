@@ -8,7 +8,7 @@ class EmbedConfig:
     chunk_size: int | None
     chunk_overlap: int | None
     fill_db_from_scratch: bool | None
-    update_metadata: bool | None
+    update_existing_metadata: bool | None
 
     def __init__(
         self,
@@ -18,7 +18,7 @@ class EmbedConfig:
         chunk_size: int = None,
         chunk_overlap: int = None,
         fill_db_from_scratch: bool = None,
-        update_metadata: bool = None,
+        update_existing_metadata: bool = None,
     ) -> None:
         self.model_name = model_name
         self.base_url = base_url
@@ -26,7 +26,7 @@ class EmbedConfig:
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
         self.fill_db_from_scratch = fill_db_from_scratch
-        self.update_metadata = update_metadata
+        self.update_existing_metadata = update_existing_metadata
 
         print(
             {
@@ -36,7 +36,7 @@ class EmbedConfig:
                 "chunk_size": chunk_size,
                 "chunk_overlap": chunk_overlap,
                 "fill_db_from_scratch": fill_db_from_scratch,
-                "update_metadata": update_metadata,
+                "update_existing_metadata": update_existing_metadata,
             }
         )
 
@@ -62,7 +62,7 @@ def load_embed_configs(embed_configurations: dict) -> EmbedConfig:
         embed_configurations.get("chunk_size"),
         embed_configurations.get("chunk_overlap"),
         embed_configurations.get("fill_db_from_scratch"),
-        embed_configurations.get("update_metadata"),
+        embed_configurations.get("update_existing_metadata"),
     )
 
 
