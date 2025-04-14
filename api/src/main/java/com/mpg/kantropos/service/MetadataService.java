@@ -26,6 +26,7 @@ public class MetadataService {
         metadata.getPublicationYear(),
         metadata.getAuthors(),
         decodedTitle,
-        decodedAbstract);
+        decodedAbstract,
+        metadata.getCorpus());
   }
 }

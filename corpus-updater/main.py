@@ -68,9 +68,9 @@ async def embed(
         default=embed_configs.fill_db_from_scratch,
         description="Removes the collection and embeds the files from scratch",
     ),
-    update_metadata: bool = Query(
-        default=embed_configs.update_metadata,
-        description="Overrides existing metadata",
+    update_existing_metadata: bool = Query(
+        default=embed_configs.update_existing_metadata,
+        description="Overwrites existing metadata",
     ),
 ):
     print(f"Start embedding corpus {corpus} with embed model {model_name}")
@@ -112,19 +112,20 @@ async def embed(
                 transformations=transformations,
             )
             print(f"adding metadata")
-            pdf_files = [
+            pdf_keys = [
                 os.path.splitext(document.get_doc_id())[0] for document in documents
             ]
             metadata_updater = MetadataUpdater(corpus)
-            metadata_updater.insert_metadata(pdf_files, update_metadata)
+            metadata_updater.insert_metadata(pdf_keys, update_existing_metadata)
+            print("finished adding metadata")
         else:
             print(f"updating collection: {collection_name}")
             index = VectorStoreIndex.from_vector_store(
                 vector_store=vector_store, embed_model=embed_model
             )
-            if update_metadata:
+            metadata_updater = MetadataUpdater(corpus)
+            if update_existing_metadata and metadata_updater.metadata_json_exists():
                 print("updating metadata")
-                metadata_updater = MetadataUpdater(corpus)
                 metadata_updater.connect_to_db()
                 for doc in documents:
                     index.update_ref_doc(
@@ -148,6 +149,25 @@ async def embed(
         return {
             "message": f"Embedding successful for corpus {corpus} with embedding {model_name}"
         }
+    except Exception as e:
+        response.status_code = http.HTTPStatus.INTERNAL_SERVER_ERROR
+        error_trace = traceback.format_exc()
+        error_json = json.dumps({"error:": str(e), "traceback": error_trace})
+        return error_json
+
+
+@app.post("/metadata/{corpus}", status_code=http.HTTPStatus.CREATED)
+async def update_metadata(
+    response: Response,
+    corpus: str = Path(
+        ..., min_length=1, description="The corpus directory containing the PDF files"
+    ),
+):
+    print(f"Start updating the metadata for corpus: {corpus}")
+    try:
+        metadata_updater = MetadataUpdater(corpus)
+        metadata_updater.update_metadata()
+        return {"message": f"Metadata updated successfully for corpus: {corpus}"}
     except Exception as e:
         response.status_code = http.HTTPStatus.INTERNAL_SERVER_ERROR
         error_trace = traceback.format_exc()
