@@ -40,6 +40,26 @@ services:
       caddy.1_handle_path: /api/*
       caddy.1_handle_path.reverse_proxy: "{{upstreams 8080}}"
 
+  keycloak-db:
+    restart: always
+    networks:
+      - kantropos
+
+  keycloak:
+    restart: always
+    command:
+      - start
+    environment:
+      KC_HTTP_ENABLED: true
+      KC_HOSTNAME: https://kantropos.staging.mumie.net/auth/
+    networks:
+      - kantropos
+      - reverse_proxy
+    labels:
+      caddy: kantropos.staging.mumie.net
+      caddy.2_handle: /auth*
+      caddy.2_handle.reverse_proxy: "{{upstreams 9090}}"
+
   webapp:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/webapp:staging
     restart: always
@@ -47,10 +67,9 @@ services:
       - reverse_proxy
     labels:
       caddy: kantropos.staging.mumie.net
-      caddy.2_handle.reverse_proxy: "{{upstreams 80}}"
+      caddy.3_handle.reverse_proxy: "{{upstreams 80}}"
 
 networks:
   kantropos:
   reverse_proxy:
     external: true
-

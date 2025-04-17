@@ -12,22 +12,22 @@ function getAppEnv() {
     case 'staging':
       return {
         BASE_API_URL: 'https://kantropos.staging.mumie.net/api',
-        KEYCLOAK_URL: 'https://idp.staging.mumie.net/auth/',
+        KEYCLOAK_URL: 'https://kantropos.staging.mumie.net/auth',
         KEYCLOAK_REALM: 'kantropos-staging',
         KEYCLOAK_CLIENT_ID: 'kantropos-webapp',
       }
     case 'production':
       return {
         BASE_API_URL: 'http://172.20.240.80/api',
-        KEYCLOAK_URL: 'https://idp.mumie.net/auth/',
+        KEYCLOAK_URL: 'http://172.20.240.80/auth',
         KEYCLOAK_REALM: 'kantropos-production',
         KEYCLOAK_CLIENT_ID: 'kantropos-webapp',
       }
     default:
       return {
         BASE_API_URL: 'http://localhost:8080',
-        KEYCLOAK_URL: 'https://idp.staging.mumie.net/auth/',
-        KEYCLOAK_REALM: 'kantropos-staging',
+        KEYCLOAK_URL: 'http://localhost:9090/auth/',
+        KEYCLOAK_REALM: 'development',
         KEYCLOAK_CLIENT_ID: 'kantropos-webapp',
       }
   }

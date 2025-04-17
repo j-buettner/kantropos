@@ -14,7 +14,7 @@ For local development there are the following requirements for each project:
 
 - kantropos:
   - Docker (with Docker Compose)
-  - a `db.env`, `qdrant.env`, `rag.env` and `config.yml` in the root directory (see templates)
+  - a `db.env`, `qdrant.env`, `rag.env`, `keycloak.env` and `config.yml` in the root directory (see templates)
 - api: 
   - OpenJDK 17 (or higher)
   - Install dependencies with gradle??? (IntelliJ offered this)
@@ -38,6 +38,10 @@ Use docker compose to start all modules, e.g.
 # IMPORTANT!! Do not start docker compose with sudo 
 docker compose up --build -d
 ```
+A locally running Keycloak instance will be used as the IDP. It is running on port 9090.
+The Keycloak admin password is defined in `keycloak.env`. When starting the Keycloak container for the first time, 
+a realm and a *test* user will be automatically created by importing `keycloak.development.json`. You will also 
+find the credentials of the Kantropos *test* user there.
 
 ### Data indexed by RAG
 
