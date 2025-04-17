@@ -43,10 +43,6 @@ The Keycloak admin password is defined in `keycloak.env`. When starting the Keyc
 a realm and a *test* user will be automatically created by importing `keycloak.development.json`. You will also 
 find the credentials of the Kantropos *test* user there.
 
-Using `keycloak.staging.json`, a realm with a *test* user can be created for the staging environment in a similar manner. 
-However, this process is not automatic and must be performed manually on the staging server by importing the JSON file. 
-If necessary, the realm name and other settings may need to be adjusted during the import.
-
 ### Data indexed by RAG
 
 The RAG will index the files that are located in the corpus directory configured in the `config.yml`.
