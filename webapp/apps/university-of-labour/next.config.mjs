@@ -11,8 +11,8 @@ function getAppEnv() {
   switch (process.env.APP_ENV) {
     case 'staging':
       return {
-        BASE_API_URL: 'https://kantropos.staging.mumie.net/api',
-        KEYCLOAK_URL: 'https://kantropos.staging.mumie.net/auth',
+        BASE_API_URL: 'https://kantropos-uol.staging.mumie.net/api',
+        KEYCLOAK_URL: 'https://kantropos-uol.staging.mumie.net/auth',
         KEYCLOAK_REALM: 'kantropos-staging',
         KEYCLOAK_CLIENT_ID: 'kantropos-webapp',
       }

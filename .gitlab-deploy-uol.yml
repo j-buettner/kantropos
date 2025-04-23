@@ -1,0 +1,11 @@
+include:
+  - component: gitlab.com/integral-learning/infrastructure/docker-compose-deployment/docker-compose-deployment@1
+    inputs:
+      staging-domain: kantropos-uol.staging.mumie.net
+      staging-compose-files: "compose.yml:compose.staging.yml:compose.staging-uol.yml"
+      production-domain: not.in.use
+      env-files:
+        - $DB_UOL_ENV_FILE: db.env
+        - $QDRANT_UOL_ENV_FILE: qdrant.env
+        - $RAG_UOL_ENV_FILE: rag.env
+        - $KEYCLOAK_UOL_ENV_FILE: keycloak.env
