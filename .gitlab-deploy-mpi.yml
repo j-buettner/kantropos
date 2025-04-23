@@ -1,0 +1,11 @@
+include:
+  - component: gitlab.com/integral-learning/infrastructure/docker-compose-deployment/docker-compose-deployment@1
+    inputs:
+      staging-domain: kantropos.staging.mumie.net
+      staging-compose-files: "compose.yml:compose.staging.yml:compose.staging-mpi.yml"
+      production-domain: not.in.use
+      env-files:
+        - $DB_MPI_ENV_FILE: db.env
+        - $QDRANT_MPI_ENV_FILE: qdrant.env
+        - $RAG_MPI_ENV_FILE: rag.env
+        - $KEYCLOAK_MPI_ENV_FILE: keycloak.env

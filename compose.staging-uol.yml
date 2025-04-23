@@ -1,0 +1,17 @@
+services:
+  api:
+    environment:
+      - KEYCLOAK_AUTH_SERVER_URL=https://kantropos-uol.staging.mumie.net/auth
+    labels:
+      caddy: kantropos-uol.staging.mumie.net
+
+  keycloak:
+    environment:
+      KC_HOSTNAME: https://kantropos-uol.staging.mumie.net/auth/
+    labels:
+      caddy: kantropos-uol.staging.mumie.net
+
+  webapp:
+    image: registry.gitlab.com/integral-learning/kantropos/kantropos/webapp-uol:staging
+    labels:
+      caddy: kantropos-uol.staging.mumie.net
