@@ -145,3 +145,19 @@ The easiest way to trigger schema generation is by running
 docker compose -f compose.yml -f compose.override.yml -f compose.schemageneration.yml up -d
 ```
 This starts all containers in development like usual but additionally creates the `schema.sql`.
+
+### Setup database backup
+
+#### qdrant
+
+To backup the qdrant storage, you can use the script `utils/backup_qdrant.sh`.
+It creates a backup of the qdrant storage and saves it to the specified directory.
+The script checks for changes in the storage and only creates a new backup, if there are changes.
+This is useful, if you want to backup the storage periodically, but don't want to create a new backup every time.
+The script also removes old backups, so you don't have to worry about that.
+To use the script, you need to specify the `CONTAINER_NAME` and the `BACKUP_DIR` in the script.
+For periodic automatic backups, you can use a cronjob like this:
+```sh
+0 2 * * * /path/to/backup_qdrant.sh
+```
+This will run the script every day at 2am.
