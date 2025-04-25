@@ -156,7 +156,7 @@ The script checks for changes in the storage and only creates a new backup, if t
 This is useful, if you want to backup the storage periodically, but don't want to create a new backup every time.
 The script also removes old backups, so you don't have to worry about that.
 To use the script, you need to specify the `CONTAINER_NAME` and the `BACKUP_DIR` in the script.
-For periodic automatic backups, you can use a cronjob like this:
+For periodic automatic backups, you can add a cronjob to your crontab (`crontab -e`) like this:
 ```sh
 0 2 * * * /path/to/backup_qdrant.sh
 ```
