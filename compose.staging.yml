@@ -15,7 +15,6 @@ services:
     networks:
       - kantropos
     volumes:
-      - /usr/local/share/kantropos/corpora:/rag/corpora
       - /usr/local/share/kantropos/config.yml:/rag/config.yml
 
   corpus-updater:

@@ -29,7 +29,7 @@ For local development there are the following requirements for each project:
   - install dependencies from package.json, inside `<root>/webapp` run `npm install`
   - Check the README.md of the webapp for more details on the available run scripts.
 
-The root of the repository can be openend in IntelliJ Ultimate (or Community Edition), this way you can work on all projects from one editor. To achieve that one has to setup the modules correctly such that the correct SDKs are used for Java and Python (for Python setting up a virtual environment is also recommended).
+The root of the repository can be opened in IntelliJ Ultimate (or Community Edition), this way you can work on all projects from one editor. To achieve that one has to set up the modules correctly such that the correct SDKs are used for Java and Python (for Python setting up a virtual environment is also recommended).
 
 Use docker compose to start all modules, e.g.
 
@@ -43,12 +43,12 @@ The Keycloak admin password is defined in `keycloak.env`. When starting the Keyc
 a realm and a *test* user will be automatically created by importing `keycloak.development.json`. You will also 
 find the credentials of the Kantropos *test* user there.
 
-### Data indexed by RAG
+### Data indexed by the Corpus Updater
 
-The RAG will index the files that are located in the corpus directory configured in the `config.yml`.
+If no collection exists on startup, RAG will trigger the Corpus Updater to index the files that are located in the corpus directory configured in the `config.yml`.
 You can find the corpus used on staging (`sample-corpus`) and corresponding `metadata.json` in our Google Drive.
 
-You can manually embed or update the indexed files using the corpus updater:
+You can manually embed or update the indexed files:
 - access the `kantropos-corpus-updater` container (`kantropos-dev-corpus-updater` on develop):
   ```sh
   docker exec -it kantropos-corpus-updater bash
@@ -90,7 +90,7 @@ docker compose restart api
 
 ### Deploying on Production
 
-The production server was provided by MPI and lies behind a VPM with 2-factor authentication. To update Kantropos on the production server, you need to do the following steps manually:
+The production server was provided by MPI and lies behind a VPM with 2-factor authentication. To update Kantropos on the production server, you need to do the following steps manually (do the same for UoL production):
 
 #### Prerequirements
 
@@ -128,6 +128,34 @@ The production server was provided by MPI and lies behind a VPM with 2-factor au
   ```sh
   docker image prune
   ```
+
+#### Setup database backup - postgres
+
+We use a postgres-backupper service on production to regularly create the postgres backups.
+The backups are stored in `/data/projects/kantropos/backups/db` and `/data/projects/kantropos/backups/keycloak-db`.
+The backupper needs writing permissions in those directories to store the backups there.
+```sh
+sudo chown -R 999:999 /data/projects/kantropos/backups/db
+sudo chown -R 999:999 /data/projects/kantropos/backups/keycloak-db
+```
+
+#### Setup database backup - qdrant
+
+To back up the qdrant storage, you can use the script `utils/backup_qdrant.sh`.
+It creates a backup of the qdrant storage and saves it to the specified directory.
+The script checks for changes in the storage and only creates a new backup, if there are changes.
+This is useful, if you want to back up the storage periodically, but don't want to create a new backup every time.
+The script also removes old backups, so you don't have to worry about that.
+To use the script, you need to specify the `CONTAINER_NAME` and the `BACKUP_DIR` in the script.
+For periodic automatic backups, you can add a cronjob to your crontab (`crontab -e`) like this:
+```sh
+0 2 * * * /path/to/backup_qdrant.sh
+```
+This will run the script every day at 2am.
+
+> The command `crontab -e` edits the cron table of the current user.
+> On MPI and UoL production only the root user has writing permissions in the backup directories.
+> Use `sudo EDITOR=vim crontab -e` instead!
   
 ### Database migration
 Api uses Flyway as a database migration tool. 
@@ -135,7 +163,7 @@ Whenever you make a change to the Api, that requires changes in the database str
 that does those changes.
 Our migration scripts lie inside `api/src/main/resources/db/migration`.
 For the general naming convention, have a look at the [Flyway documentation](https://flywaydb.org/documentation/migrations#naming).
-The version should follow semantic versioning, but omit the major element. Thus the first
+The version should follow semantic versioning, but omit the major element. Thus, the first
 number gets increased, when you implement a new feature and the second one gets increased, when you make a bugfix.  
 To avoid typing all the SQL by hand, you can generate the SQL script, from all JPA Entities, by starting the api WebApplication
 with the spring profile `schemageneration`. This creates the script `api/build/generated-schema/schema.sql`.
@@ -145,19 +173,3 @@ The easiest way to trigger schema generation is by running
 docker compose -f compose.yml -f compose.override.yml -f compose.schemageneration.yml up -d
 ```
 This starts all containers in development like usual but additionally creates the `schema.sql`.
-
-### Setup database backup
-
-#### qdrant
-
-To backup the qdrant storage, you can use the script `utils/backup_qdrant.sh`.
-It creates a backup of the qdrant storage and saves it to the specified directory.
-The script checks for changes in the storage and only creates a new backup, if there are changes.
-This is useful, if you want to backup the storage periodically, but don't want to create a new backup every time.
-The script also removes old backups, so you don't have to worry about that.
-To use the script, you need to specify the `CONTAINER_NAME` and the `BACKUP_DIR` in the script.
-For periodic automatic backups, you can add a cronjob to your crontab (`crontab -e`) like this:
-```sh
-0 2 * * * /path/to/backup_qdrant.sh
-```
-This will run the script every day at 2am.
