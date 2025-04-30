@@ -18,8 +18,8 @@ function getAppEnv() {
       }
     case 'production':
       return {
-        BASE_API_URL: 'http://172.20.240.80/api',
-        KEYCLOAK_URL: 'http://172.20.240.80/auth',
+        BASE_API_URL: 'http://148.251.184.244/api',
+        KEYCLOAK_URL: 'http://148.251.184.244/auth',
         KEYCLOAK_REALM: 'kantropos-production',
         KEYCLOAK_CLIENT_ID: 'kantropos-webapp',
       }

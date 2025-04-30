@@ -2,7 +2,6 @@ services:
   rag:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/rag:production
     volumes:
-      - /data/projects/kantropos/corpus:/rag/corpora:ro
       - /data/projects/kantropos/config.yml:/rag/config.yml
 
   corpus-updater:
@@ -19,13 +18,10 @@ services:
       caddy: :80
 
   keycloak:
-    environment:
-      KC_HOSTNAME: http://172.20.240.80/auth/
     labels:
       caddy: :80
 
   webapp:
-    image: registry.gitlab.com/integral-learning/kantropos/kantropos/webapp:production
     labels:
       caddy: :80
 
