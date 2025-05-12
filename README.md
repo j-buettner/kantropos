@@ -45,8 +45,10 @@ find the credentials of the Kantropos *test* user there.
 
 ### Data indexed by the Corpus Updater
 
-If no collection exists on startup, RAG will trigger the Corpus Updater to index the files that are located in the corpus directory configured in the `config.yml`.
-You can find the corpus used on staging (`sample-corpus`) and corresponding `metadata.json` in our Google Drive.
+If no collection exists on startup, RAG will trigger the Corpus Updater.
+The Corpus Updater will index the files that are located in the corpus directory configured in the `config.yml`.
+If a pdf file has no metadata entry in the database, the data is extracted from the `metadata.bib` in the corpus directory (if present). 
+You can find the corpus used on staging (`sample-corpus`) and corresponding `metadata.bib` in our Google Drive.
 
 You can manually embed or update the indexed files:
 - access the `kantropos-corpus-updater` container (`kantropos-dev-corpus-updater` on develop):

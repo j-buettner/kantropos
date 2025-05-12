@@ -1,7 +1,7 @@
-import json
 import os
 from typing import Any, List, Optional, Tuple
 
+import bibtexparser
 import psycopg2
 
 
@@ -13,17 +13,16 @@ class MetadataUpdater:
 
     def __init__(self, corpus: str) -> None:
         self.__corpus = corpus
-        metadata_filepath = os.path.join("corpora", corpus, "metadata", "metadata.json")
+        metadata_filepath = os.path.join("corpora", corpus, "metadata.bib")
 
         if os.path.exists(metadata_filepath):
-            with open(metadata_filepath, "r", encoding="utf-8") as f:
-                self.__metadata = json.load(f)
+            self.__metadata = bibtexparser.parse_file(metadata_filepath).entries_dict
         else:
             self.__metadata = None
 
-    def metadata_json_exists(self) -> bool:
+    def metadata_exists(self) -> bool:
         if not self.__metadata:
-            print(f"No metadata to update: 'metadata.json' not found.")
+            print(f"No metadata to update: 'metadata.bib' not found.")
             return False
         return True
 
@@ -45,14 +44,49 @@ class MetadataUpdater:
         self.__cursor.close()
         self.__connection.close()
 
+    @staticmethod
+    def __remove_outer_braces(value: str) -> str:
+        if value.startswith("{") and value.endswith("}"):
+            value = value[1:-1].strip()
+        return value
+
     def __extract_metadata(self, key: str) -> Tuple[str, str, int, List[str]] | None:
-        if key in self.__metadata:
-            entry = self.__metadata[key]
-            title = entry.get("title", None)
-            paper_abstract = entry.get("abstract", None)
-            publication_year = entry.get("publication_year", None)
-            authors = entry.get("authors", [])
-            return title, paper_abstract, publication_year, authors
+        for entry_key, entry in self.__metadata.items():
+            if (
+                "file" in entry
+                and self.__remove_outer_braces(entry["file"]) == f"{key}:PDF"
+            ):
+                title_field = entry.get("title", None)
+                title = title_field.value if title_field else None
+                if title:
+                    title = title.replace("{", "").replace("}", "")
+                paper_abstract_field = entry.get("abstract", None)
+                paper_abstract = (
+                    self.__remove_outer_braces(paper_abstract_field.value)
+                    if paper_abstract_field
+                    else None
+                )
+                year_field = entry.get("year", None)
+                publication_year = None
+                if year_field:
+                    try:
+                        publication_year = (
+                            int(self.__remove_outer_braces(year_field.value))
+                            if year_field.value
+                            else None
+                        )
+                    except ValueError:
+                        publication_year = None
+                authors_field = entry.get("author", "")
+                authors = []
+                if authors_field:
+                    authors_str = self.__remove_outer_braces(authors_field.value)
+                    authors = [
+                        a.strip()
+                        for a in authors_str.replace("\n", " ").split(" and ")
+                        if a.strip()
+                    ]
+                return title, paper_abstract, publication_year, authors
         return None
 
     def __update_metadata(
@@ -111,7 +145,7 @@ class MetadataUpdater:
                 self.__insert_authors(metadata_id, metadata[3])
 
     def insert_metadata(self, keys: List[str], update_existing_metadata: bool) -> None:
-        if not self.metadata_json_exists():
+        if not self.metadata_exists():
             return
         self.connect_to_db()
 
@@ -123,11 +157,7 @@ class MetadataUpdater:
 
     def update_metadata(self):
         input_dir = os.path.join("corpora", self.__corpus)
-        keys = [
-            os.path.splitext(file)[0]
-            for file in os.listdir(input_dir)
-            if file.endswith(".pdf")
-        ]
+        keys = [file for file in os.listdir(input_dir) if file.endswith(".pdf")]
 
         self.insert_metadata(keys, True)
 
