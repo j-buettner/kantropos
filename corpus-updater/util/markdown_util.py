@@ -1,5 +1,6 @@
 import math
 import os
+import shutil
 import traceback
 from multiprocessing import Pool
 
@@ -13,6 +14,15 @@ def create_markdown_directory(input_dir: str) -> str:
         print(f"Created markdown directory: {markdown_dir}")
     return markdown_dir
 
+def copy_txt_files_to_markdown_directory(input_dir: str, markdown_dir: str) -> None:
+    txt_files = [file for file in os.listdir(input_dir) if file.endswith(".txt")]
+    if txt_files:
+        print(f"Found {len(txt_files)} .txt file(s). Copying to markdown directory ...")
+        for file in txt_files:
+            src_path = os.path.join(input_dir, file)
+            dst_path = os.path.join(markdown_dir, file)
+            shutil.copy(src_path, dst_path)
+        print(f"Successfully copied .txt file(s) to markdown directory")
 
 def create_markdown_file(file_info):
     input_dir, markdown_dir, file = file_info
@@ -36,6 +46,8 @@ def create_markdown_file(file_info):
 def create_markdown_files(corpus: str) -> None:
     input_dir = os.path.join("corpora", corpus)
     markdown_dir = create_markdown_directory(input_dir)
+
+    copy_txt_files_to_markdown_directory(input_dir, markdown_dir)
 
     pdf_files = [file for file in os.listdir(input_dir) if file.endswith(".pdf")]
 
