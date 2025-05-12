@@ -55,8 +55,7 @@ public class ResponseCreator {
 
   private ReferenceDTO createReferenceDTO(
       String filename, String corpus, List<SourceNodeDTO> sourceNodesPerReference) {
-    var key = filename.split("\\.")[0];
-    var metadata = metadataService.getMetadata(key, corpus);
+    var metadata = metadataService.getMetadata(filename, corpus);
     return new ReferenceDTO(
         metadata.getTitle(),
         metadata.getPublicationYear(),
