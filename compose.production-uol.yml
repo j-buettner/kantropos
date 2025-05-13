@@ -1,0 +1,11 @@
+services:
+  api:
+    environment:
+      - KEYCLOAK_AUTH_SERVER_URL=http://148.251.184.244/auth
+
+  keycloak:
+    environment:
+      KC_HOSTNAME: http://148.251.184.244/auth/
+
+  webapp:
+    image: registry.gitlab.com/integral-learning/kantropos/kantropos/webapp-uol:production

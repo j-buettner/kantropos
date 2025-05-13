@@ -15,7 +15,6 @@ services:
     networks:
       - kantropos
     volumes:
-      - /usr/local/share/kantropos/corpora:/rag/corpora
       - /usr/local/share/kantropos/config.yml:/rag/config.yml
 
   corpus-updater:
@@ -36,7 +35,6 @@ services:
       - kantropos
       - reverse_proxy
     labels:
-      caddy: kantropos.staging.mumie.net
       caddy.1_handle_path: /api/*
       caddy.1_handle_path.reverse_proxy: "{{upstreams 8080}}"
 
@@ -51,22 +49,18 @@ services:
       - start
     environment:
       KC_HTTP_ENABLED: true
-      KC_HOSTNAME: https://kantropos.staging.mumie.net/auth/
     networks:
       - kantropos
       - reverse_proxy
     labels:
-      caddy: kantropos.staging.mumie.net
       caddy.2_handle: /auth*
       caddy.2_handle.reverse_proxy: "{{upstreams 9090}}"
 
   webapp:
-    image: registry.gitlab.com/integral-learning/kantropos/kantropos/webapp:staging
     restart: always
     networks:
       - reverse_proxy
     labels:
-      caddy: kantropos.staging.mumie.net
       caddy.3_handle.reverse_proxy: "{{upstreams 80}}"
 
 networks:

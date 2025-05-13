@@ -1,15 +1,4 @@
 include:
-  - component: gitlab.com/integral-learning/infrastructure/docker-compose-deployment/docker-compose-deployment@1
-    inputs:
-      staging-domain: kantropos.staging.mumie.net
-      staging-compose-files: "compose.yml:compose.staging.yml"
-      production-domain: not.used.mumie.net
-      production-compose-files: "compose.yml:compose.staging.yml:compose.production.yml"
-      env-files:
-        - $DB_ENV_FILE: db.env
-        - $QDRANT_ENV_FILE: qdrant.env
-        - $RAG_ENV_FILE: rag.env
-        - $KEYCLOAK_ENV_FILE: keycloak.env
   - project: "integral-learning/infrastructure/release-workflow"
     file: "Release-Workflow.gitlab-ci.yml"
     ref: "v1.2.4"
@@ -28,15 +17,18 @@ variables:
   API_SLUG: 'api'
   RAG_SLUG: 'rag'
   CORPUS_UPDATER_SLUG: 'corpus-updater'
-  WEBAPP_SLUG: 'webapp'
+  WEBAPP_MPI_SLUG: 'webapp-mpi'
+  WEBAPP_UOL_SLUG: 'webapp-uol'
   API_DOCKER_IMAGE: $CI_REGISTRY_IMAGE/$API_SLUG
   RAG_DOCKER_IMAGE: $CI_REGISTRY_IMAGE/$RAG_SLUG
   CORPUS_UPDATER_DOCKER_IMAGE: $CI_REGISTRY_IMAGE/$CORPUS_UPDATER_SLUG
-  WEBAPP_DOCKER_IMAGE: $CI_REGISTRY_IMAGE/$WEBAPP_SLUG
+  WEBAPP_MPI_DOCKER_IMAGE: $CI_REGISTRY_IMAGE/$WEBAPP_MPI_SLUG
+  WEBAPP_UOL_DOCKER_IMAGE: $CI_REGISTRY_IMAGE/$WEBAPP_UOL_SLUG
   API_DOCKER_BUILD_ARG: "--build-arg UNZIPPED_JAR=api/build/docker/app --build-arg MAIN_CLASS_ARG=com.mpg.kantropos.WebApplication -f docker/production/api/Dockerfile"
   RAG_DOCKER_BUILD_ARG: "-f docker/production/rag/Dockerfile"
   CORPUS_UPDATER_DOCKER_BUILD_ARG: "-f docker/production/corpus-updater/Dockerfile"
-  WEBAPP_DOCKER_BUILD_ARG: "-f docker/production/webapp/Dockerfile"
+  WEBAPP_MPI_DOCKER_BUILD_ARG: "--build-arg BUILD_OUTPUT_PATH=./webapp/apps/max-planck-institute/out -f docker/production/webapp/Dockerfile"
+  WEBAPP_UOL_DOCKER_BUILD_ARG: "--build-arg BUILD_OUTPUT_PATH=./webapp/apps/university-of-labour/out -f docker/production/webapp/Dockerfile"
   STAGING_BRANCH_REGEXP: "/^dev(elop)?/"
   PRODUCTION_BRANCH: "main"
 
@@ -158,26 +150,54 @@ docker_push_corpus_updater_production:
     FINAL_DOCKER_IMAGE_NAME: $CORPUS_UPDATER_DOCKER_IMAGE:production
     DOCKER_BUILD_ARG: $CORPUS_UPDATER_DOCKER_BUILD_ARG
 
-docker_push_webapp_staging:
+docker_push_webapp_mpi_staging:
   extends:
     - .docker_push
     - .staging_only
   variables:
-    FINAL_DOCKER_IMAGE_NAME: $WEBAPP_DOCKER_IMAGE:staging
-    DOCKER_BUILD_ARG: $WEBAPP_DOCKER_BUILD_ARG
+    FINAL_DOCKER_IMAGE_NAME: $WEBAPP_MPI_DOCKER_IMAGE:staging
+    DOCKER_BUILD_ARG: $WEBAPP_MPI_DOCKER_BUILD_ARG
 
-docker_push_webapp_production:
+docker_push_webapp_uol_staging:
+  extends:
+    - .docker_push
+    - .staging_only
+  variables:
+    FINAL_DOCKER_IMAGE_NAME: $WEBAPP_UOL_DOCKER_IMAGE:staging
+    DOCKER_BUILD_ARG: $WEBAPP_UOL_DOCKER_BUILD_ARG
+
+docker_push_webapp_mpi_production:
   extends:
     - .docker_push
     - .production_only
   variables:
-    FINAL_DOCKER_IMAGE_NAME: $WEBAPP_DOCKER_IMAGE:production
-    DOCKER_BUILD_ARG: $WEBAPP_DOCKER_BUILD_ARG
+    FINAL_DOCKER_IMAGE_NAME: $WEBAPP_MPI_DOCKER_IMAGE:production
+    DOCKER_BUILD_ARG: $WEBAPP_MPI_DOCKER_BUILD_ARG
 
-compose-production:
-  rules:
-    - if: $CI_COMMIT_BRANCH == 'main'
-      when: never
+docker_push_webapp_uol_production:
+  extends:
+    - .docker_push
+    - .production_only
+  variables:
+    FINAL_DOCKER_IMAGE_NAME: $WEBAPP_UOL_DOCKER_IMAGE:production
+    DOCKER_BUILD_ARG: $WEBAPP_UOL_DOCKER_BUILD_ARG
+
+.trigger_deploy_staging:
+  extends: .staging_only
+  stage: deploy
+  trigger:
+    include:
+      - local: $DEPLOY_FILE
+
+trigger_deploy_mpi:
+  extends: .trigger_deploy_staging
+  variables:
+    DEPLOY_FILE: .gitlab-deploy-mpi.yml
+
+trigger_deploy_uol:
+  extends: .trigger_deploy_staging
+  variables:
+    DEPLOY_FILE: .gitlab-deploy-uol.yml
 
 after_script:
   - echo "END CI"

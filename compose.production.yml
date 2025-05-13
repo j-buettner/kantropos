@@ -2,7 +2,6 @@ services:
   rag:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/rag:production
     volumes:
-      - /data/projects/kantropos/corpus:/rag/corpora:ro
       - /data/projects/kantropos/config.yml:/rag/config.yml
 
   corpus-updater:
@@ -19,12 +18,53 @@ services:
       caddy: :80
 
   keycloak:
-    environment:
-      KC_HOSTNAME: http://172.20.240.80/auth/
     labels:
       caddy: :80
 
   webapp:
-    image: registry.gitlab.com/integral-learning/kantropos/kantropos/webapp:production
     labels:
       caddy: :80
+
+  db-backupper:
+    image: prodrigestivill/postgres-backup-local:17
+    container_name: kantropos-db-backupper
+    user: postgres:postgres
+    volumes:
+      - /data/projects/kantropos/backups/db:/backups
+    depends_on:
+      - db
+    env_file:
+      - db.env
+    environment:
+      - POSTGRES_HOST=db
+      - POSTGRES_DB=kantropos
+      - POSTGRES_USER=kantropos-user
+      - SCHEDULE=@daily
+      - BACKUP_ON_START=TRUE
+      - BACKUP_KEEP_DAYS=7
+      - BACKUP_KEEP_WEEKS=4
+      - BACKUP_KEEP_MONTHS=6
+    networks:
+      - kantropos
+
+  keycloak-db-backupper:
+    image: prodrigestivill/postgres-backup-local:17
+    container_name: kantropos-keycloak-db-backupper
+    user: postgres:postgres
+    volumes:
+      - /data/projects/kantropos/backups/keycloak-db:/backups
+    depends_on:
+      - keycloak-db
+    env_file:
+      - keycloak.env
+    environment:
+      - POSTGRES_HOST=keycloak-db
+      - POSTGRES_DB=keycloak
+      - POSTGRES_USER=keycloak-user
+      - SCHEDULE=@daily
+      - BACKUP_ON_START=TRUE
+      - BACKUP_KEEP_DAYS=7
+      - BACKUP_KEEP_WEEKS=4
+      - BACKUP_KEEP_MONTHS=6
+    networks:
+      - kantropos

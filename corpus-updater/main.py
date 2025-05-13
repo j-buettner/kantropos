@@ -1,6 +1,5 @@
 import http
 import json
-import os
 import re
 import traceback
 
@@ -112,9 +111,7 @@ async def embed(
                 transformations=transformations,
             )
             print(f"adding metadata")
-            pdf_keys = [
-                os.path.splitext(document.get_doc_id())[0] for document in documents
-            ]
+            pdf_keys = [document.get_doc_id() for document in documents]
             metadata_updater = MetadataUpdater(corpus)
             metadata_updater.insert_metadata(pdf_keys, update_existing_metadata)
             print("finished adding metadata")
@@ -124,16 +121,14 @@ async def embed(
                 vector_store=vector_store, embed_model=embed_model
             )
             metadata_updater = MetadataUpdater(corpus)
-            if update_existing_metadata and metadata_updater.metadata_json_exists():
+            if metadata_updater.metadata_exists() and update_existing_metadata:
                 print("updating metadata")
                 metadata_updater.connect_to_db()
                 for doc in documents:
                     index.update_ref_doc(
                         doc, show_progress=True, transformations=transformations
                     )
-                    metadata_updater.update_metadata_entry(
-                        os.path.splitext(doc.get_doc_id())[0]
-                    )
+                    metadata_updater.update_metadata_entry(doc.get_doc_id())
                     metadata_updater.commit_db_changes()
                 metadata_updater.disconnect_from_db()
                 print("finished updating metadata")
