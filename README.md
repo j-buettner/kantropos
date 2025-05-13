@@ -103,7 +103,15 @@ The production server was provided by MPI and lies behind a VPM with 2-factor au
     ```sh
     docker ps
     ```
-  - If it isn't running, start with:
+  - If it isn't running, check if `reverse_proxy` network exists with:
+    ```sh
+    docker network ls
+    ```
+  - If the network doesn't exist, create it with:
+    ```sh
+    docker network create reverse_proxy
+    ```
+  - create the `webserver` container with:
     ```sh
     docker compose -f /data/projects/kantropos/compose.caddy-proxy.yml up -d
     ```
@@ -118,13 +126,14 @@ The production server was provided by MPI and lies behind a VPM with 2-factor au
 - Log in to the gitlab registry:
   - If you haven't logged in to the gitlab registry yet, do so with:
     ```sh
-    docker login registry.gitlab.com -u mpi-production -p <Kantropos GitLab deploy token>
+    docker login registry.gitlab.com -u <username> -p <Kantropos GitLab deploy token>
     ```
-  - You can find the token value in bitwarden. 
-- Pull and restart the Kantropos containers
+  - Use `mpi-production` or `uol-production` as username depending on the server you're working on.
+  - You can find the token values in bitwarden. 
+- Pull and restart the Kantropos containers (replace `compose.production-mpi.yml` with `compose.production-uol.yml` on the UoL server)
   ```sh
-  docker compose -f /data/projects/kantropos/compose.yml -f /data/projects/kantropos/compose.staging.yml -f /data/projects/kantropos/compose.production.yml pull
-  docker compose -f /data/projects/kantropos/compose.yml -f /data/projects/kantropos/compose.staging.yml -f /data/projects/kantropos/compose.production.yml up -d
+  docker compose -f /data/projects/kantropos/compose.yml -f /data/projects/kantropos/compose.staging.yml -f /data/projects/kantropos/compose.production.yml -f /data/projects/kantropos/compose.production-mpi.yml pull
+  docker compose -f /data/projects/kantropos/compose.yml -f /data/projects/kantropos/compose.staging.yml -f /data/projects/kantropos/compose.production.yml -f /data/projects/kantropos/compose.production-mpi.yml up -d
   ```
 - Clean up unused docker images
   ```sh

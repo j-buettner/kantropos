@@ -68,4 +68,3 @@ services:
       - BACKUP_KEEP_MONTHS=6
     networks:
       - kantropos
-
