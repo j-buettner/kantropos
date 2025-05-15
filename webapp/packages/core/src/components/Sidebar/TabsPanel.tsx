@@ -53,11 +53,7 @@ export function TabsPanel(props: TabsPanelProps) {
       className='text-sm grow flex flex-col gap-3'
       onValueChange={onTabChange}
     >
-      <TabsList className={cn('grid grid-cols-3 w-full ')}>
-        <TabsTrigger value='timeline'>
-          <ArrowDownWideNarrow className={iconPrefixSize('small')} />
-          Timeline
-        </TabsTrigger>
+      <TabsList className={cn('grid grid-cols-2 w-full ')}>
         <TabsTrigger value='history'>
           <FolderClock className={iconPrefixSize('small')} />
           History
@@ -67,12 +63,6 @@ export function TabsPanel(props: TabsPanelProps) {
           Testing
         </TabsTrigger>
       </TabsList>
-      <TabsContent value='timeline'>
-        <div className='flex items-center'>
-          <Construction className={iconPrefixSize('large')} />
-          out-of-scope for MVP
-        </div>
-      </TabsContent>
       <TabsContent value='history'>
         <DialogueHistory history={props.dialoguesHistory} />
       </TabsContent>
