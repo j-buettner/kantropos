@@ -9,7 +9,7 @@ Clone the repository to your local machine with,
 ```sh
 git clone git@gitlab.com:integral-learning/kantropos/kantropos.git
 ```
-testing pipeline
+
 For local development there are the following requirements for each project:
 
 - kantropos:
