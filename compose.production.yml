@@ -14,16 +14,6 @@ services:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/api:production
     environment:
       SPRING_PROFILES_ACTIVE: production
-    labels:
-      caddy: :80
-
-  keycloak:
-    labels:
-      caddy: :80
-
-  webapp:
-    labels:
-      caddy: :80
 
   db-backupper:
     image: prodrigestivill/postgres-backup-local:17

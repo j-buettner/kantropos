@@ -2,10 +2,16 @@ services:
   api:
     environment:
       - KEYCLOAK_AUTH_SERVER_URL=http://172.20.240.80/auth
+    labels:
+      caddy: :80
 
   keycloak:
     environment:
       KC_HOSTNAME: http://172.20.240.80/auth/
+    labels:
+      caddy: :80
 
   webapp:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/webapp-mpi:production
+    labels:
+      caddy: :80
