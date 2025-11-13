@@ -18,8 +18,8 @@ function getAppEnv() {
       }
     case 'production':
       return {
-        BASE_API_URL: 'http://148.251.184.244/api',
-        KEYCLOAK_URL: 'http://148.251.184.244/auth',
+        BASE_API_URL: 'https://rag4uol.university-of-labour.de/api',
+        KEYCLOAK_URL: 'https://rag4uol.university-of-labour.de/auth',
         KEYCLOAK_REALM: 'kantropos-production',
         KEYCLOAK_CLIENT_ID: 'kantropos-webapp',
       }
