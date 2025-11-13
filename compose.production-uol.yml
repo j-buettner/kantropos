@@ -1,11 +1,17 @@
 services:
   api:
     environment:
-      - KEYCLOAK_AUTH_SERVER_URL=http://148.251.184.244/auth
+      - KEYCLOAK_AUTH_SERVER_URL=https://rag4uol.university-of-labour.de/auth
+    labels:
+      caddy: rag4uol.university-of-labour.de
 
   keycloak:
     environment:
-      KC_HOSTNAME: http://148.251.184.244/auth/
+      KC_HOSTNAME: https://rag4uol.university-of-labour.de/auth/
+    labels:
+      caddy: rag4uol.university-of-labour.de
 
   webapp:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/webapp-uol:production
+    labels:
+      caddy: rag4uol.university-of-labour.de
