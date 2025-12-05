@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpServerErrorException;
 
 @RestController
-@CrossOrigin(origins = "*")
 public class DialogueController {
 
   @SuppressWarnings({"unused", "FieldCanBeLocal"})

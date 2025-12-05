@@ -1,5 +1,5 @@
 # Use Eclipse Temurin with Alpine as parent image
-FROM eclipse-temurin:17.0.13_11-jdk-alpine
+FROM eclipse-temurin:21.0.9_10-jdk-alpine
 
 # Accept a build argument for the path to the unzipped JAR contents
 ARG UNZIPPED_JAR

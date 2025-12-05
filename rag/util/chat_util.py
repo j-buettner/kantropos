@@ -3,13 +3,13 @@ import json
 from config import llm_configs, retrieval_configs
 from llama_index.core import VectorStoreIndex, get_response_synthesizer
 from llama_index.core.base.llms.types import ChatMessage
-from llama_index.core.chat_engine import ContextChatEngine
 from llama_index.core.memory import ChatMemoryBuffer
 from util.corpus_updater_util import create_collection
 from util.database_util import (collection_exists, connect_db, create_client,
                                 disconnect_db, get_node_postprocessors,
                                 get_retriever, get_vector_store,
                                 print_collection_details)
+from util.llama_index_util import CustomContextChatEngine
 
 chat_engine = None
 index = None
@@ -26,7 +26,7 @@ def initialize_chat_engine(chat_history):
 
     response_synthesizer = get_response_synthesizer(llm=llm_configs.llm)
 
-    chat_engine = ContextChatEngine.from_defaults(
+    chat_engine = CustomContextChatEngine.from_defaults(
         llm=llm_configs.llm,
         retriever=get_retriever(index),
         response_synthesizer=response_synthesizer,
