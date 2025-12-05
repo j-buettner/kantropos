@@ -111,7 +111,7 @@ async def embed(
                 transformations=transformations,
             )
             print(f"adding metadata")
-            pdf_keys = [document.get_doc_id() for document in documents]
+            pdf_keys = [document.id_ for document in documents]
             metadata_updater = MetadataUpdater(corpus)
             metadata_updater.insert_metadata(pdf_keys, update_existing_metadata)
             print("finished adding metadata")

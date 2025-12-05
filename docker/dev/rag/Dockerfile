@@ -1,5 +1,5 @@
 # Use official Python runtime as parent image
-FROM python:3.12.3
+FROM python:3.13.9
 
 ENV PYTHONUNBUFFERED=1
 

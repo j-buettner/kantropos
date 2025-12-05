@@ -42,7 +42,7 @@ variables:
 
 build_api:
   stage: build
-  image: eclipse-temurin:17.0.13_11-jdk-alpine
+  image: eclipse-temurin:21.0.9_10-jdk-alpine
   script:
     - cd api
     - ./gradlew assemble unzipBootJar
