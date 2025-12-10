@@ -6,6 +6,7 @@ import { UserProfileDropdown } from '#components/shared/UserProfileDropdown.tsx'
 import { DialoguesResponse } from '#lib/dialogue.types.ts'
 import { UseActiveDialogue } from '#hooks/useActiveDialogue/useActiveDialogue.tsx'
 import { ReactNode } from 'react'
+import { HistoryBox } from '#components/Sidebar/HistoryBox.tsx'
 
 interface SidebarProps {
   name: string
@@ -17,6 +18,9 @@ interface SidebarProps {
 }
 
 export function Sidebar(props: SidebarProps) {
+  const tabKeys = process.env.TAB_KEYS ?? 'history'
+  const showExampleTab = tabKeys.includes('example')
+
   return (
     <div className={cn('flex flex-col gap-y-10 h-full')}>
       {props.Logo}
@@ -27,10 +31,14 @@ export function Sidebar(props: SidebarProps) {
           Start new dialogue
         </Button>
       </div>
-      <TabsPanel
-        sendQuestion={props.sendQuestion}
-        dialoguesHistory={props.dialoguesHistory}
-      />
+      {showExampleTab ? (
+        <TabsPanel
+          sendQuestion={props.sendQuestion}
+          dialoguesHistory={props.dialoguesHistory}
+        />
+      ) : (
+        <HistoryBox dialoguesHistory={props.dialoguesHistory} />
+      )}
     </div>
   )
 }

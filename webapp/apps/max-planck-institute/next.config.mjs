@@ -15,6 +15,7 @@ function getAppEnv() {
         KEYCLOAK_URL: 'https://kantropos.staging.mumie.net/auth',
         KEYCLOAK_REALM: 'kantropos-staging',
         KEYCLOAK_CLIENT_ID: 'kantropos-webapp',
+        TAB_KEYS: 'history',
       }
     case 'production':
       return {
@@ -22,6 +23,7 @@ function getAppEnv() {
         KEYCLOAK_URL: 'http://172.20.240.80/auth',
         KEYCLOAK_REALM: 'kantropos-production',
         KEYCLOAK_CLIENT_ID: 'kantropos-webapp',
+        TAB_KEYS: 'history',
       }
     default:
       return {
@@ -29,6 +31,7 @@ function getAppEnv() {
         KEYCLOAK_URL: 'http://localhost:9090/auth/',
         KEYCLOAK_REALM: 'development',
         KEYCLOAK_CLIENT_ID: 'kantropos-webapp',
+        TAB_KEYS: 'history, example',
       }
   }
 }

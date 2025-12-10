@@ -5,6 +5,7 @@ export interface AppEnv {
   KEYCLOAK_URL: string
   KEYCLOAK_REALM: string
   KEYCLOAK_CLIENT_ID: string
+  TAB_KEYS: string
   [p: string]: string
 }
 
