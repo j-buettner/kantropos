@@ -15,10 +15,14 @@ class MetadataUpdater:
         self.__corpus = corpus
         metadata_filepath = os.path.join("corpora", corpus, "metadata.bib")
 
+        print("DEBUG: metadata_filepath: " + metadata_filepath)
+
         if os.path.exists(metadata_filepath):
             self.__metadata = bibtexparser.parse_file(metadata_filepath).entries_dict
         else:
             self.__metadata = None
+        print("DEBUG: PRINIT INIT METADATA")
+        print(self.__metadata)
 
     def metadata_exists(self) -> bool:
         if not self.__metadata:
@@ -51,11 +55,17 @@ class MetadataUpdater:
         return value
 
     def __extract_metadata(self, key: str) -> Tuple[str, str, int, List[str]] | None:
+        print("DEBUG: EXTRACT METDATA INTERN")
         for entry_key, entry in self.__metadata.items():
+            print("DEBUG: START METADATA EXTRACTING")
+            print("DEBUG: enztry: " + str(entry))
+            print("DEBUG: key: "  + str(key))
+            print("DEBUG: IF ", f"{{{key}}}:PDF", self.__remove_outer_braces(entry["file"]))
             if (
                 "file" in entry
-                and self.__remove_outer_braces(entry["file"]) == f"{key}:PDF"
+                and self.__remove_outer_braces(entry["file"]) == f"{{{key}}}:PDF" #TODO: remove one of the {}
             ):
+                print("DEBUG: GET TITLE")
                 title_field = entry.get("title", None)
                 title = title_field.value if title_field else None
                 if title:
@@ -66,6 +76,7 @@ class MetadataUpdater:
                     if paper_abstract_field
                     else None
                 )
+                print("DEBUG: GET YEAR")
                 year_field = entry.get("year", None)
                 publication_year = None
                 if year_field:
@@ -77,9 +88,11 @@ class MetadataUpdater:
                         )
                     except ValueError:
                         publication_year = None
+                print("DEBUG: GET AUTHORS")
                 authors_field = entry.get("author", "")
                 authors = []
                 if authors_field:
+                    print("DEBUG: HAS AUTHORS")
                     authors_str = self.__remove_outer_braces(authors_field.value)
                     authors = [
                         a.strip()
@@ -87,7 +100,16 @@ class MetadataUpdater:
                         if a.strip()
                     ]
                 return title, paper_abstract, publication_year, authors
+            print("DEBUG: NOTHING TO RETURN AFTER EXTRACTING METADATA")
         return None
+
+    def extract_metadata_for_given_pdf(self, pdf_file):
+        print("DEBUG: PDF NAME" + pdf_file)
+        print("DEBUG: PRINT METADATA IN EXTRACTOR")
+        print(self.__metadata)
+        full_metadata = self.__extract_metadata(pdf_file)
+        print("DEBUG: FULL EXTRACTED METADATA:", full_metadata)
+        return full_metadata
 
     def __update_metadata(
         self,

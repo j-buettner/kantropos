@@ -2,14 +2,17 @@ import os
 from typing import List
 
 from llama_index.core import Document
+from util.metadata_util import MetadataUpdater
 
 
 class CustomPDFReader:
 
     def __init__(self, corpus: str) -> None:
         self.input_dir = os.path.join("corpora", corpus)
+        self.metadata_updater = MetadataUpdater(corpus)
 
     def load_markdown_data(self) -> List[dict]:
+        print("DEBUG: LOAD MARKDOWN DATA")
         documents = []
         missing_markdown_files = []
         pdf_files = [
@@ -17,6 +20,7 @@ class CustomPDFReader:
         ]
         for pdf_file in pdf_files:
             print(f"processing file: {pdf_file}")
+            print("DEBUG OUTPUT EXTRACT METATDAT: ", self.metadata_updater.extract_metadata_for_given_pdf(pdf_file))
             markdown_file = f"{os.path.splitext(pdf_file)[0]}.txt"
             markdown_path = os.path.join(self.input_dir, "markdown", markdown_file)
             if os.path.exists(markdown_path):
