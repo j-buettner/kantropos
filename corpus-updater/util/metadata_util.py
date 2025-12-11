@@ -89,7 +89,7 @@ class MetadataUpdater:
                     except ValueError:
                         publication_year = None
                 print("DEBUG: GET AUTHORS")
-                authors_field = entry.get("author", "")
+                authors_field = entry.get("authors", "")
                 authors = []
                 if authors_field:
                     print("DEBUG: HAS AUTHORS")
