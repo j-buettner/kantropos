@@ -20,18 +20,24 @@ class CustomPDFReader:
         ]
         for pdf_file in pdf_files:
             print(f"processing file: {pdf_file}")
-            print("DEBUG OUTPUT EXTRACT METATDAT: ", self.metadata_updater.extract_metadata_for_given_pdf(pdf_file))
             markdown_file = f"{os.path.splitext(pdf_file)[0]}.txt"
             markdown_path = os.path.join(self.input_dir, "markdown", markdown_file)
+            title, year, author = self.metadata_updater.extract_title_author_year_from_metadata_for_given_pdf(pdf_file)
+            author = ", ".join(str(a) for a in author)
+            print("DEBUG: title year authors: ", title, year, author)
             if os.path.exists(markdown_path):
                 with open(markdown_path, "r", encoding="utf-8") as file:
                     document = {
                         "text": file.read(),
                         "metadata": {
                             "filename": pdf_file,
+                            "title": title,
+                            "year": year,
+                            "author": author,
                         },
                     }
                     documents.append(document)
+                    print("DEBUG: documents appended")
             else:
                 missing_markdown_files.append(markdown_file)
             if len(documents) % 100 == 0:
@@ -45,8 +51,10 @@ class CustomPDFReader:
 def get_documents_from_directory(corpus: str) -> List[Document]:
     custom_reader = CustomPDFReader(corpus=corpus)
     raw_documents = custom_reader.load_markdown_data()
+    print("DEBUG: MARKDOWN DATAT LOADED")
     documents = []
     for i, doc in enumerate(raw_documents):
+        print("DEBUG: doc[metadata][filename]", doc["metadata"]["filename"])
         doc_filename = doc["metadata"]["filename"]
         documents.append(
             Document(text=doc["text"], metadata=doc["metadata"], doc_id=doc_filename)

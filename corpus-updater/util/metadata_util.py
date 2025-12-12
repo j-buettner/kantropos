@@ -60,10 +60,9 @@ class MetadataUpdater:
             print("DEBUG: START METADATA EXTRACTING")
             print("DEBUG: enztry: " + str(entry))
             print("DEBUG: key: "  + str(key))
-            print("DEBUG: IF ", f"{{{key}}}:PDF", self.__remove_outer_braces(entry["file"]))
             if (
                 "file" in entry
-                and self.__remove_outer_braces(entry["file"]) == f"{{{key}}}:PDF" #TODO: remove one of the {}
+                and self.__remove_outer_braces(entry["file"]) == f"{key}:PDF" #TODO: remove one of the {}
             ):
                 print("DEBUG: GET TITLE")
                 title_field = entry.get("title", None)
@@ -89,7 +88,7 @@ class MetadataUpdater:
                     except ValueError:
                         publication_year = None
                 print("DEBUG: GET AUTHORS")
-                authors_field = entry.get("authors", "")
+                authors_field = entry.get("author", "")
                 authors = []
                 if authors_field:
                     print("DEBUG: HAS AUTHORS")
@@ -103,13 +102,16 @@ class MetadataUpdater:
             print("DEBUG: NOTHING TO RETURN AFTER EXTRACTING METADATA")
         return None
 
-    def extract_metadata_for_given_pdf(self, pdf_file):
+    def extract_title_author_year_from_metadata_for_given_pdf(self, pdf_file):
         print("DEBUG: PDF NAME" + pdf_file)
         print("DEBUG: PRINT METADATA IN EXTRACTOR")
         print(self.__metadata)
         full_metadata = self.__extract_metadata(pdf_file)
         print("DEBUG: FULL EXTRACTED METADATA:", full_metadata)
-        return full_metadata
+        title = full_metadata[0]
+        year = full_metadata[2]
+        authors = full_metadata[3]
+        return title, year, authors
 
     def __update_metadata(
         self,
