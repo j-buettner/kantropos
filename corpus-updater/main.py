@@ -96,14 +96,9 @@ async def embed(
         if collection_exists(collection_name) and fill_db_from_scratch:
             vector_store = delete_collection_by_name(collection_name)
         documents = get_documents_from_directory(corpus)
-        print("DEBUG: get_documents_from_directory done")
-        #print("DEBUG: documents: ", documents)
-        print("DEBUG: chunk_size: ", chunk_size, chunk_overlap)
         transformations = [
             SentenceSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
         ]
-        print("DEBUG: transaformation done")
-        print("DEBUG: transformations:", transformations)
         if not collection_exists(collection_name):
             print(f"creating collection: {collection_name}")
             storage_context = StorageContext.from_defaults(vector_store=vector_store)
@@ -151,7 +146,6 @@ async def embed(
     except Exception as e:
         response.status_code = http.HTTPStatus.INTERNAL_SERVER_ERROR
         error_trace = traceback.format_exc()
-        print("DEBUG: ERROR TRACE: ", error_trace)
         error_json = json.dumps({"error:": str(e), "traceback": error_trace})
         return error_json
 
