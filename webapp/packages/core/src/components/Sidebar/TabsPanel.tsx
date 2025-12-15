@@ -7,12 +7,7 @@ import {
   TabsTrigger,
 } from '#components/ui/Tabs.tsx'
 import { cn, history, iconPrefixSize, updateSearchParams } from '#lib/utils.ts'
-import {
-  ArrowDownWideNarrow,
-  Construction,
-  FolderClock,
-  Microscope,
-} from 'lucide-react'
+import { FolderClock, Microscope } from 'lucide-react'
 import { QuestionList } from '#components/shared/QuestionList.tsx'
 import { testing } from '#lib/questions.ts'
 import { usePathname, useSearchParams } from 'next/navigation'
@@ -58,15 +53,15 @@ export function TabsPanel(props: TabsPanelProps) {
           <FolderClock className={iconPrefixSize('small')} />
           History
         </TabsTrigger>
-        <TabsTrigger value='testing'>
+        <TabsTrigger value='example'>
           <Microscope className={iconPrefixSize('small')} />
-          Testing
+          Example
         </TabsTrigger>
       </TabsList>
       <TabsContent value='history'>
         <DialogueHistory history={props.dialoguesHistory} />
       </TabsContent>
-      <TabsContent value='testing'>
+      <TabsContent value='example'>
         {questionGroup && (
           <>
             <Select
@@ -99,7 +94,8 @@ function useTabSearchParam() {
   const searchParams = useSearchParams()
   const pathname = usePathname()
   const tabKey = 'tab'
-  const defaultTab = searchParams.get(tabKey) ?? 'history'
+  const tabParam = searchParams.get(tabKey)
+  const defaultTab = getDefaultTab(tabParam)
 
   function onTabChange(value: string) {
     const updatedSearchParams = updateSearchParams(searchParams, {
@@ -110,4 +106,12 @@ function useTabSearchParam() {
     history.replace(`${pathname}?${updatedSearchParams.toString()}`)
   }
   return { defaultTab, onTabChange }
+}
+
+function getDefaultTab(tabParam: string | null): string {
+  const tabKeys = process.env.TAB_KEYS ?? 'history'
+  if (tabParam === null || !tabKeys.includes(tabParam)) {
+    return 'history'
+  }
+  return tabParam
 }
