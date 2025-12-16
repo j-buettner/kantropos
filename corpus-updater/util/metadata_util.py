@@ -89,6 +89,13 @@ class MetadataUpdater:
                 return title, paper_abstract, publication_year, authors
         return None
 
+    def extract_title_author_year_from_metadata_for_given_pdf(self, pdf_file):
+        full_metadata = self.__extract_metadata(pdf_file)
+        title = full_metadata[0]
+        year = full_metadata[2]
+        authors = full_metadata[3]
+        return title, year, authors
+
     def __update_metadata(
         self,
         key: str,
