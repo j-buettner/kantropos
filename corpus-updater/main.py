@@ -95,6 +95,7 @@ async def embed(
 
         if collection_exists(collection_name) and fill_db_from_scratch:
             vector_store = delete_collection_by_name(collection_name)
+
         documents = get_documents_from_directory(corpus)
         transformations = [
             SentenceSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)

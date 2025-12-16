@@ -54,7 +54,7 @@ class MetadataUpdater:
         for entry_key, entry in self.__metadata.items():
             if (
                 "file" in entry
-                and self.__remove_outer_braces(entry["file"]) == f"{key}:PDF" #TODO: remove one of the {}
+                and self.__remove_outer_braces(entry["file"]) == f"{key}:PDF"
             ):
                 title_field = entry.get("title", None)
                 title = title_field.value if title_field else None
