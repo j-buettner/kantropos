@@ -166,5 +166,6 @@ async def update_metadata(
     except Exception as e:
         response.status_code = http.HTTPStatus.INTERNAL_SERVER_ERROR
         error_trace = traceback.format_exc()
+        print("DEBUG: ERROR TRACE: ", error_trace)
         error_json = json.dumps({"error:": str(e), "traceback": error_trace})
         return error_json

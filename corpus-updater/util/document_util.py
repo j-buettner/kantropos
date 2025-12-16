@@ -22,7 +22,7 @@ class CustomPDFReader:
             markdown_file = f"{os.path.splitext(pdf_file)[0]}.txt"
             markdown_path = os.path.join(self.input_dir, "markdown", markdown_file)
             title, year, author = self.metadata_updater.extract_title_author_year_from_metadata_for_given_pdf(pdf_file)
-            author = ", ".join(str(a) for a in author)
+            author = "; ".join(str(a) for a in author)
             if os.path.exists(markdown_path):
                 with open(markdown_path, "r", encoding="utf-8") as file:
                     document = {

@@ -26,6 +26,7 @@ async def chat(request: Request, response: Response):
         request_body = await request.json()
         result = await process_chat(request_body)
         result_parsed = json.loads(result)
+        print("DEBUG: result_parsed: ", result_parsed)
         return result_parsed
     except Exception as e:
         response.status_code = http.HTTPStatus.INTERNAL_SERVER_ERROR
