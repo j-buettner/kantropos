@@ -43,6 +43,7 @@ export default function Home() {
             activeDialogueStore.fetchReferencesForExchange
           }
           selectedExchangeId={activeDialogue.selectedExchange?.exchangeId}
+          downloadDialogue={activeDialogueStore.downloadDialogue}
         />
       </main>
       <aside className={cn('border-l')}>

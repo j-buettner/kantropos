@@ -17,13 +17,17 @@ public class SecurityConfig {
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     http.sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .cors(cors -> cors.configurationSource(request -> {
-          var config = new CorsConfiguration();
-          config.addAllowedOrigin("*");
-          config.addAllowedHeader("*");
-          config.addAllowedMethod("*");
-          return config;
-        }))
+        .cors(
+            cors ->
+                cors.configurationSource(
+                    request -> {
+                      var config = new CorsConfiguration();
+                      config.addAllowedOrigin("*");
+                      config.addAllowedHeader("*");
+                      config.addAllowedMethod("*");
+                      config.addExposedHeader("Content-Disposition");
+                      return config;
+                    }))
         .csrf(AbstractHttpConfigurer::disable)
         .authorizeHttpRequests(request -> request.anyRequest().authenticated())
         .oauth2ResourceServer((oauth2) -> oauth2.jwt(Customizer.withDefaults()));

@@ -65,6 +65,16 @@ def chat_result_to_json_string(chat_result):
         source_nodes = json.dumps(
             chat_result.source_nodes, default=lambda o: o.__dict__
         )
+
+        llm_config = {"model": llm_configs.model}
+        if llm_configs.temperature:
+            llm_config["temperature"] = llm_configs.temperature
+
+        retrieval_config = {"model": retrieval_configs.model_name}
+        if retrieval_configs.similarity_cutoff:
+            retrieval_config["similarity_cutoff"] = retrieval_configs.similarity_cutoff
+        if retrieval_configs.similarity_top_k:
+            retrieval_config["similarity_top_k"] = retrieval_configs.similarity_top_k
         merged = (
             "{"
             + '"response":'
@@ -73,8 +83,13 @@ def chat_result_to_json_string(chat_result):
             + retrieval_configs.corpus
             + '", "source_nodes":'
             + source_nodes
+            + ', "llm_config":'
+            + json.dumps(llm_config)
+            + ', "retrieval_config":'
+            + json.dumps(retrieval_config)
             + "}"
         )
+        print(merged)
         return merged
     except json.JSONDecodeError as e:
         print(f"Failed to decode JSON:", e)
