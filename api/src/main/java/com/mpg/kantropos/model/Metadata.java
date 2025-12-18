@@ -28,7 +28,7 @@ public class Metadata {
   @Basic(fetch = FetchType.LAZY)
   @Column(columnDefinition = "TEXT")
   private String paperAbstract;
-  
+
   @Column(nullable = false)
   private String corpus;
 
@@ -72,6 +72,8 @@ public class Metadata {
   public String getPaperAbstract() {
     return paperAbstract;
   }
-  
-  public String getCorpus() { return corpus; }
+
+  public String getCorpus() {
+    return corpus;
+  }
 }

@@ -12,6 +12,7 @@ import { history, updateSearchParams, urlForDialogueId } from '#lib/utils.ts'
 import { Exchange } from '#lib/dialogue.types.ts'
 import { getReferencesForExchange } from '#hooks/useActiveDialogue/getReferencesForExchange.ts'
 import { UseGetToken } from '#lib/auth.types.ts'
+import { getDialogueAsPdf } from '#hooks/useActiveDialogue/getDialogueAsPdf.ts'
 
 export interface UseActiveDialogue {
   sendQuestion: (question: string) => Promise<void>
@@ -19,6 +20,7 @@ export interface UseActiveDialogue {
   startNewDialogue: () => void
   fetchDialogue: (dialogueId: string) => Promise<void>
   fetchReferencesForExchange: (exchangeId: Exchange['id']) => Promise<void>
+  downloadDialogue: () => Promise<void>
 }
 
 export function useActiveDialogue(auth: UseGetToken): UseActiveDialogue {
@@ -155,5 +157,18 @@ function useActions(
       })
       history.push(`${pathname}?${updatedSearchParams.toString()}`)
     }, [pathname, searchParams]),
+
+    downloadDialogue: useCallback(async () => {
+      try {
+        if (dialogueId === null) {
+          return
+        }
+
+        const token = await getToken()
+        await getDialogueAsPdf({ dialogueId }, token)
+      } catch (e: unknown) {
+        //todo
+      }
+    }, [getToken, dialogueId]),
   }
 }

@@ -8,6 +8,7 @@ from llama_index.llms.openai import OpenAI
 
 
 class RetrievalConfig:
+    model_name: str
     embed_model: OpenAIEmbedding | OllamaEmbedding
     corpus: str
     collection_name: str
@@ -22,6 +23,7 @@ class RetrievalConfig:
         similarity_cutoff: float,
         similarity_top_k: int,
     ):
+        self.model_name = model_name
         if model_name == "OpenAIEmbedding":
             self.embed_model = OpenAIEmbedding()
         else:
@@ -48,6 +50,8 @@ class RetrievalConfig:
 
 
 class LlmConfig:
+    model: str
+    temperature: float
     llm: OpenAI | Ollama
     context_template: str | None
     token_limit: int | None
@@ -61,7 +65,8 @@ class LlmConfig:
         request_timeout: float = None,
         context_template: str = None,
     ):
-
+        self.model = model
+        self.temperature = temperature
         if model == "gpt-3.5-turbo":
             self.llm = OpenAI(model=model, temperature=temperature)
         else:
