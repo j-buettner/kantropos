@@ -1,8 +1,14 @@
 import re
+import importlib.util
 
 import yaml
 from llama_index.embeddings.ollama import OllamaEmbedding
 from llama_index.embeddings.openai import OpenAIEmbedding
+if importlib.util.find_spec("llama_index.embeddings.huggingface") is not None:
+    from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+    HAS_HUGGINGFACE_EMBEDDING = True
+else:
+    HAS_HUGGINGFACE_EMBEDDING = False
 from llama_index.llms.ollama import Ollama
 from llama_index.llms.openai import OpenAI
 
@@ -10,6 +16,8 @@ from llama_index.llms.openai import OpenAI
 class RetrievalConfig:
     model_name: str
     embed_model: OpenAIEmbedding | OllamaEmbedding
+    if HAS_HUGGINGFACE_EMBEDDING:
+        embed_model: OpenAIEmbedding | OllamaEmbedding | HuggingFaceEmbedding
     corpus: str
     collection_name: str
     similarity_cutoff: float | None
@@ -20,12 +28,27 @@ class RetrievalConfig:
         model_name: str,
         base_url: str,
         corpus: str,
+        embedding_revision_sha: str,
         similarity_cutoff: float,
         similarity_top_k: int,
     ):
         self.model_name = model_name
         if model_name == "OpenAIEmbedding":
             self.embed_model = OpenAIEmbedding()
+        elif model_name.startswith("jinaai/jina-embeddings"):
+            if not HAS_HUGGINGFACE_EMBEDDING:
+                raise ValueError(
+                    f"llama-index-embeddings-huggingface is not installed. Choose a different embedding model instead "
+                    f"of '{model_name}' or make sure that llama-index-embeddings-huggingface is installed.'"
+                )
+            model_kwargs = {}
+            if embedding_revision_sha and embedding_revision_sha.strip():
+                model_kwargs["revision"] = embedding_revision_sha
+            self.embed_model = HuggingFaceEmbedding(
+                model_name=model_name,
+                trust_remote_code = True,
+                model_kwargs=model_kwargs,
+            )
         else:
             self.embed_model = OllamaEmbedding(model_name=model_name, base_url=base_url)
 
@@ -40,6 +63,7 @@ class RetrievalConfig:
             {
                 "model_name": model_name,
                 "base_url": base_url,
+                "embedding_revision_sha": embedding_revision_sha,
                 "embed_model.config": self.embed_model.model_config,
                 "corpus": self.corpus,
                 "collection_name": self.collection_name,
@@ -120,6 +144,7 @@ def load_retrieval_configs(retrieval_configurations: dict) -> RetrievalConfig:
         model_name_value,
         base_url_value,
         corpus_value,
+        retrieval_configurations.get("embedding_revision_sha"),
         retrieval_configurations.get("similarity_cutoff"),
         retrieval_configurations.get("similarity_top_k"),
     )

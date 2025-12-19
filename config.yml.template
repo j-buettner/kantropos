@@ -6,22 +6,26 @@
 
 # Parameters used by the corpus updater for embedding
 embedding:
-  model_name: "OpenAIEmbedding"                     # mandatory (OpenAIEmbedding | OpenAIEmbedding | jina/jina-embeddings-v2-base-de | jina/jina-embeddings-v2-base-de)
+  model_name: "OpenAIEmbedding"                     # mandatory (OpenAIEmbedding | OpenAIEmbedding | jinaai/jina-embeddings-v3 | jina/jina-embeddings-v2-base-de)
+                                                    # jinaai/jina-embeddings* is pulled from huggingface.co
   base_url: "http://host.docker.internal:11435"     # mandatory if Ollama is used (http://host.docker.internal:11435 | - | http://172.20.240.80:11434 | http://148.251.184.244:11434)
   embed_batch_size: 100                             # (100 | 100 | 10 | 10)
   chunk_size: 1024                                  # (1024 | 1024 | 500 | 500)
   chunk_overlap: 20                                 # (20 | 20 | 50 | 50)
   fill_db_from_scratch: False                       # (False | False | False | False)
   update_existing_metadata: False                   # (False | False | False | False)
+  embedding_revision_sha: None                      # optional, only relevant for embeddings from huggingface.co (None|None|"f1944de8402dcd5f2b03f822a4bc22a7f2de2eb9"|None)
 
 
 # Parameters used by rag for retrieval
 retrieval:
-  model_name: "OpenAIEmbedding"                     # mandatory (OpenAIEmbedding | OpenAIEmbedding | jina/jina-embeddings-v2-base-de | jina/jina-embeddings-v2-base-de)
+  model_name: "OpenAIEmbedding"                     # mandatory (OpenAIEmbedding | OpenAIEmbedding | jinaai/jina-embeddings-v3 | jina/jina-embeddings-v2-base-de)
+                                                    # jinaai/jina-embeddings* is pulled from huggingface.co
   base_url: "http://host.docker.internal:11435"     # mandatory if Ollama is used (http://host.docker.internal:11435 | - | http://172.20.240.80:11434 | http://148.251.184.244:11434)
   corpus: "data"                                    # mandatory (data | sample-corpus | corpus_110k | Anthropozän & Nachhaltiges Management)
   similarity_cutoff: 0.8                            # (0.8 | 0.8 | 0.5 | 0.5)
   similarity_top_k: 4                               # (4 | 4 | 4 | 4)
+  embedding_revision_sha: None                      # optional, only relevant for embeddings from huggingface.co (None|None|"f1944de8402dcd5f2b03f822a4bc22a7f2de2eb9"|None)
 
 
 # Parameters used by the rag for initializing the chat engine
