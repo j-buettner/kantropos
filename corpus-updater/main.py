@@ -2,6 +2,7 @@ import http
 import json
 import re
 import traceback
+import importlib.util
 
 from config import embed_configs
 from fastapi import FastAPI, Path, Query, Response
@@ -9,6 +10,11 @@ from llama_index.core import StorageContext, VectorStoreIndex
 from llama_index.core.node_parser import SentenceSplitter
 from llama_index.embeddings.ollama import OllamaEmbedding
 from llama_index.embeddings.openai import OpenAIEmbedding
+if importlib.util.find_spec("llama_index.embeddings.huggingface") is not None:
+    from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+    HAS_HUGGINGFACE_EMBEDDING = True
+else:
+    HAS_HUGGINGFACE_EMBEDDING = False
 from util.database_util import (collection_exists, connect_db, create_client,
                                 delete_collection_by_name, disconnect_db,
                                 get_vector_store, print_collection_details)
@@ -71,11 +77,31 @@ async def embed(
         default=embed_configs.update_existing_metadata,
         description="Overwrites existing metadata",
     ),
+    embedding_revision_sha: str = Query(
+        default=embed_configs.embedding_revision_sha,
+        description="Embedding revision sha",
+    ),
+
 ):
     print(f"Start embedding corpus {corpus} with embed model {model_name}")
     try:
         if model_name == "OpenAIEmbedding":
             embed_model = OpenAIEmbedding(embed_batch_size=embed_batch_size)
+        elif model_name.startswith("jinaai/jina-embeddings"):
+            if not HAS_HUGGINGFACE_EMBEDDING:
+                raise ValueError(
+                    f"llama-index-embeddings-huggingface is not installed. Choose a different embedding model instead "
+                    f"of '{model_name}' or make sure that llama-index-embeddings-huggingface is installed.'"
+                )
+            model_kwargs = {}
+            if embedding_revision_sha and embedding_revision_sha.strip():
+                model_kwargs["revision"] = embedding_revision_sha
+            embed_model = HuggingFaceEmbedding(
+            model_name=model_name,
+            trust_remote_code=True,
+            embed_batch_size=embed_batch_size,
+            model_kwargs=model_kwargs,
+            )
         else:
             embed_model = OllamaEmbedding(
                 model_name=model_name,
@@ -147,7 +173,7 @@ async def embed(
     except Exception as e:
         response.status_code = http.HTTPStatus.INTERNAL_SERVER_ERROR
         error_trace = traceback.format_exc()
-        error_json = json.dumps({"error:": str(e), "traceback": error_trace})
+        error_json = json.dumps({"error": str(e), "traceback": error_trace})
         return error_json
 
 

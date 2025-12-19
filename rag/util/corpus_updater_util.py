@@ -1,6 +1,7 @@
 import os
 
 import requests
+from typing import Any
 
 
 class CorpusUpdaterRedirector:
@@ -8,7 +9,8 @@ class CorpusUpdaterRedirector:
     def __init__(self) -> None:
         self.__corpus_updater_url = "http://corpus-updater:8001"
 
-    def __redirect_to_corpus_updater(self, endpoint: str) -> dict:
+    def __redirect_to_corpus_updater(self, endpoint: str) -> Any:
+        response = None
         try:
             url = os.path.join(self.__corpus_updater_url, endpoint)
             response = requests.post(url)
@@ -19,7 +21,8 @@ class CorpusUpdaterRedirector:
                 )
             return response.json()
         except requests.exceptions.RequestException as e:
-            raise Exception(f"Request failed: {str(e)}")
+            if not response is None:
+                print(response.text)
 
     def create_markdown(self, corpus: str) -> dict:
         return self.__redirect_to_corpus_updater(f"markdowns/{corpus}")

@@ -4,10 +4,14 @@ ENV PYTHONUNBUFFERED=1
 
 WORKDIR /corpus-updater
 
+# Copy requirements first
+COPY corpus-updater/requirements.txt .
+
+# Install all needed packages specified in requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+
 COPY ./corpus-updater .
 
 COPY ../wait-for-it.sh /usr/local/bin/wait-for-it.sh
-
-RUN pip install -r requirements.txt
 
 CMD ["/usr/local/bin/wait-for-it.sh", "api:8080", "-t", "0", "--", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8001", "--reload"]

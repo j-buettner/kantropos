@@ -3,3 +3,4 @@
 *.env
 config.yml
 corpora
+huggingface_cache
