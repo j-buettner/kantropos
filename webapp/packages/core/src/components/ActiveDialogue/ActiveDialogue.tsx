@@ -14,6 +14,7 @@ interface ActiveDialogueProps {
   newExchange: ActiveDialogueState['newExchange']
   dialogueId: ActiveDialogueState['dialogueId']
   selectedExchangeId?: ActiveDialogueState['exchanges'][number]['id']
+  downloadDialogue: UseActiveDialogue['downloadDialogue']
 }
 
 export function ActiveDialogue(props: ActiveDialogueProps) {
@@ -50,7 +51,11 @@ export function ActiveDialogue(props: ActiveDialogueProps) {
           'flex justify-center',
         )}
       >
-        <AskQuestion sendQuestion={props.sendQuestion} />
+        <AskQuestion
+          sendQuestion={props.sendQuestion}
+          downloadDialogue={props.downloadDialogue}
+          dialogueId={props.dialogueId}
+        />
       </div>
     </div>
   )

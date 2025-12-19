@@ -11,7 +11,7 @@ public class SourceNode {
 
   @Column(nullable = false)
   private String filename;
-  
+
   @Column(nullable = false)
   private String corpus;
 
@@ -37,8 +37,10 @@ public class SourceNode {
   public String getFilename() {
     return filename;
   }
-  
-  public String getCorpus() { return corpus; }
+
+  public String getCorpus() {
+    return corpus;
+  }
 
   public String getExcerpt() {
     return excerpt;
