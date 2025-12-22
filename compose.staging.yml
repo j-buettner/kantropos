@@ -39,6 +39,8 @@ services:
     labels:
       caddy.1_handle_path: /api/*
       caddy.1_handle_path.reverse_proxy: "{{upstreams 8080}}"
+    volumes:
+      - /usr/local/share/kantropos/corpora:/app/corpora:ro
 
   keycloak-db:
     restart: always

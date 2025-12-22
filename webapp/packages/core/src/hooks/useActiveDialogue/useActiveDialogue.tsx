@@ -9,11 +9,12 @@ import {
 } from './activeDialogueReducer.ts'
 import { getDialogue } from '#hooks/useActiveDialogue/getDialogue.ts'
 import { history, updateSearchParams, urlForDialogueId } from '#lib/utils.ts'
-import { Exchange } from '#lib/dialogue.types.ts'
+import { Exchange, Reference } from '#lib/dialogue.types.ts'
 import { getReferencesForExchange } from '#hooks/useActiveDialogue/getReferencesForExchange.ts'
 import { UseGetToken } from '#lib/auth.types.ts'
 import { CorpusQuery } from '#lib/corpus.types.ts'
 import { getDialogueAsPdf } from '#hooks/useActiveDialogue/getDialogueAsPdf.ts'
+import { getPDF } from '#hooks/useActiveDialogue/getPDF.ts'
 
 export interface UseActiveDialogue {
   sendQuestion: (question: string) => Promise<void>
@@ -25,6 +26,7 @@ export interface UseActiveDialogue {
     corpora: Exchange['corpora'],
   ) => Promise<void>
   downloadDialogue: () => Promise<void>
+  viewReferencePDF: (reference: Reference) => Promise<void>
 }
 
 export function useActiveDialogue(
@@ -193,5 +195,14 @@ function useActions(
         //todo
       }
     }, [getToken, dialogueId]),
+
+    viewReferencePDF: useCallback(
+      async ({ corpus, filename }: Reference) => {
+        const token = await getToken()
+        const pdf = await getPDF({ corpus, filename }, token)
+        window.open(URL.createObjectURL(pdf), '_blank')
+      },
+      [getToken],
+    ),
   }
 }
