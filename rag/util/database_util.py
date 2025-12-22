@@ -1,3 +1,4 @@
+import importlib.util
 import os
 from abc import ABC, abstractmethod
 
@@ -10,6 +11,13 @@ from llama_index.core.retrievers import VectorIndexRetriever
 from llama_index.core.vector_stores.types import VectorStoreQueryMode
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 from llama_index.vector_stores.weaviate import WeaviateVectorStore
+if importlib.util.find_spec("llama_index.postprocessor") is not None and \
+        importlib.util.find_spec("llama_index.postprocessor.flag_embedding_reranker") is not None  and \
+        importlib.util.find_spec("FlagEmbedding") is not None:
+    from llama_index.postprocessor.flag_embedding_reranker import FlagEmbeddingReranker
+    HAS_FLAG_EMBEDDING_RERANKER = True
+else:
+    HAS_FLAG_EMBEDDING_RERANKER = False
 
 
 class ClientHelper(ABC):
@@ -39,11 +47,29 @@ class ClientHelper(ABC):
         pass
 
     def get_node_postprocessors(self):
-        return [
-            SimilarityPostprocessor(
-                similarity_cutoff=retrieval_configs.similarity_cutoff
+        similarity = SimilarityPostprocessor(
+            similarity_cutoff=retrieval_configs.similarity_cutoff
+        )
+        if retrieval_configs.postprocessor == "reranker":
+            if not HAS_FLAG_EMBEDDING_RERANKER:
+                raise ValueError(
+                    f"llama_index.postprocessor.flag_embedding_reranker and/or FlagEmbedding is not installed. "
+                    f"use similarity postprocessing instead or  "
+                    f"make sure that the required libraries are installed.'"
+                )
+            reranker = FlagEmbeddingReranker(
+                model="OpenSciLM/OpenScholar_Reranker",
+                top_n=retrieval_configs.similarity_top_k,
+                #use_fp16=True,
             )
-        ]
+            return [
+                similarity,
+                reranker
+            ]
+        else:
+            return [
+                similarity
+            ]
 
     def connect_db(self):
         return
@@ -69,9 +95,13 @@ class QdrantHelper(ClientHelper):
 
     def get_retriever(self, index: VectorStoreIndex) -> VectorIndexRetriever | None:
         if self.retriever is None:
+            if retrieval_configs.postprocessor == "reranker":
+                top_k = retrieval_configs.similarity_top_k * 10
+            else:
+                top_k = retrieval_configs.similarity_top_k
             self.retriever = VectorIndexRetriever(
                 index=index,
-                similarity_top_k=retrieval_configs.similarity_top_k,
+                similarity_top_k=top_k,
                 embed_model=retrieval_configs.embed_model,
             )
         return self.retriever

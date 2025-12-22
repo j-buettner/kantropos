@@ -12,6 +12,8 @@ public class RetrievalConfig {
   @Column(nullable = false)
   private String model;
 
+  private String postprocessor;
+
   private float similarityCutoff;
 
   private int similarityTopK;
@@ -30,6 +32,10 @@ public class RetrievalConfig {
     return model;
   }
 
+  public String getPostprocessor() {
+        return postprocessor;
+    }
+
   public float getSimilarityCutoff() {
     return similarityCutoff;
   }
@@ -37,6 +43,10 @@ public class RetrievalConfig {
   public int getSimilarityTopK() {
     return similarityTopK;
   }
+
+  public void setPostprocessor(String postprocessor) {
+        this.postprocessor = postprocessor;
+    }
 
   public void setSimilarityCutoff(float similarityCutoff) {
     this.similarityCutoff = similarityCutoff;

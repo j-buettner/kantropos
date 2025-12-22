@@ -26,6 +26,7 @@ retrieval:
   similarity_cutoff: 0.8                            # (0.8 | 0.8 | 0.5 | 0.5)
   similarity_top_k: 4                               # (4 | 4 | 4 | 4)
   embedding_revision_sha: None                      # optional, only relevant for embeddings from huggingface.co (None|None|"f1944de8402dcd5f2b03f822a4bc22a7f2de2eb9"|None)
+  postprocessor: similarity                         # optional value [similarity|reranker], default: similarity, OpenSciLM/OpenScholar_Reranker is used as reranker
 
 
 # Parameters used by the rag for initializing the chat engine
