@@ -7,8 +7,8 @@ ENV PYTHONUNBUFFERED=1
 WORKDIR /rag
 
 # Copy requirements first
-COPY corpus-updater/requirements.txt .
-COPY corpus-updater/requirements_extended.txt .
+COPY rag/requirements.txt .
+COPY rag/requirements_extended.txt .
 
 # Install all needed packages specified in requirements.txt
 RUN pip install --no-cache-dir -r requirements_extended.txt
