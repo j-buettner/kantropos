@@ -16,6 +16,7 @@ services:
       - kantropos
     volumes:
       - /usr/local/share/kantropos/config.yml:/rag/config.yml
+      - /usr/local/share/kantropos/corpora.yml:/rag/corpora.yml
 
   corpus-updater:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/corpus-updater:staging

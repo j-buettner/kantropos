@@ -22,7 +22,11 @@ public class ResponseCreator {
     var sourceNodes = lastExchange.getSourceNodes();
     var referenceDTOs = getReferenceDTOs(sourceNodes);
     return new ExchangeResponse(
-        dialogue.getDialogueId(), lastExchange.getId(), lastExchange.getAnswer(), referenceDTOs);
+        dialogue.getDialogueId(),
+        lastExchange.getId(),
+        lastExchange.getAnswer(),
+        lastExchange.getCorpora(),
+        referenceDTOs);
   }
 
   public List<ReferenceDTO> getReferenceDTOs(List<SourceNode> sourceNodes) {
@@ -57,6 +61,7 @@ public class ResponseCreator {
       String filename, String corpus, List<SourceNodeDTO> sourceNodesPerReference) {
     var metadata = metadataService.getMetadata(filename, corpus);
     return new ReferenceDTO(
+        corpus,
         metadata.getTitle(),
         metadata.getPublicationYear(),
         metadata.getPaperAbstract(),

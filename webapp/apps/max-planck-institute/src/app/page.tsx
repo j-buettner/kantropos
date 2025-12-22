@@ -2,19 +2,34 @@
 
 import { cn } from '@kantropos/core/utils'
 import { ActiveDialogue, References, Sidebar } from '@kantropos/core/components'
-import { useActiveDialogue, useDialoguesHistory } from '@kantropos/core/hooks'
+import {
+  useActiveDialogue,
+  useDialoguesHistory,
+  useCorpus,
+} from '@kantropos/core/hooks'
 import { useGetToken, useUserContext } from '@kantropos/core/auth'
 import { MpiLogo } from '#app/MpiLogo.tsx'
+import { useMemo } from 'react'
 
 export default function Home() {
   const getToken = useGetToken()
-  const activeDialogueStore = useActiveDialogue({ getToken })
+  const corpusQuery = useCorpus({ getToken })
+  const activeDialogueStore = useActiveDialogue({ getToken }, corpusQuery)
   const dialogueHistory = useDialoguesHistory(
     { getToken },
     activeDialogueStore.state.refetchHistory,
   )
   const user = useUserContext()
   const activeDialogue = activeDialogueStore.state
+  const selectedCorporaDisplayNames = useMemo(() => {
+    if (!activeDialogue.selectedExchange?.corpora) return []
+
+    return corpusQuery.availableCorpora
+      .filter((corpusData) =>
+        activeDialogue.selectedExchange!.corpora.includes(corpusData.corpus),
+      )
+      .map((corpusData) => corpusData.displayName)
+  }, [activeDialogue.selectedExchange, corpusQuery.availableCorpora])
 
   return (
     <div
@@ -43,6 +58,7 @@ export default function Home() {
             activeDialogueStore.fetchReferencesForExchange
           }
           selectedExchangeId={activeDialogue.selectedExchange?.exchangeId}
+          corpusQuery={corpusQuery}
           downloadDialogue={activeDialogueStore.downloadDialogue}
         />
       </main>
@@ -50,6 +66,7 @@ export default function Home() {
         {!activeDialogue.loading && (
           <References
             references={activeDialogue.selectedExchange?.references}
+            corpora={selectedCorporaDisplayNames}
           />
         )}
       </aside>

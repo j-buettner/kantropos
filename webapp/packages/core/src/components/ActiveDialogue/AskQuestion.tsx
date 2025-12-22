@@ -1,12 +1,16 @@
-import { KeyboardEvent, useState } from 'react'
+import { KeyboardEvent, useEffect, useState } from 'react'
 import { Input } from '#components/ui/Input.tsx'
 import { Button } from '#components/ui/Button.tsx'
 import { Download, Send } from 'lucide-react'
 import { cn, iconPrefixSize } from '#lib/utils.ts'
 import { UseActiveDialogue } from '#hooks/useActiveDialogue/useActiveDialogue.tsx'
+import { DialogTrigger } from '#components/ui/Dialog.tsx'
+import { CorpusQuery } from '#lib/corpus.types.ts'
 
 interface AskQuestionProps {
   sendQuestion: UseActiveDialogue['sendQuestion']
+  selectedCorpus: CorpusQuery['selectedCorpus']
+  loadingCorpus: boolean
   downloadDialogue: UseActiveDialogue['downloadDialogue']
   dialogueId: UseActiveDialogue['state']['dialogueId']
 }
@@ -40,12 +44,17 @@ export function AskQuestion(props: AskQuestionProps) {
           className='shrink-0'
           onClick={sendQuestion}
           size='icon'
-          disabled={input.length === 0}
+          disabled={input.length === 0 || props.loadingCorpus}
         >
           <Send className='h-4 w-4' />
         </Button>
       </div>
       <div className={'flex flex-row justify-between'}>
+        {!props.loadingCorpus && (
+          <DialogTrigger>
+            <Button>Corpus: {props.selectedCorpus.displayName}</Button>
+          </DialogTrigger>
+        )}
         <Button
           onClick={props.downloadDialogue}
           disabled={props.dialogueId === undefined}

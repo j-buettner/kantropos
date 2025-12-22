@@ -6,6 +6,9 @@ import { examples } from '#lib/questions.ts'
 import { useEffect, useRef } from 'react'
 import { UseActiveDialogue } from '#hooks/useActiveDialogue/useActiveDialogue.tsx'
 import { ActiveDialogueState } from '#hooks/useActiveDialogue/activeDialogueReducer.ts'
+import { Dialog, DialogContent } from '#components/ui/Dialog.tsx'
+import { RadioGroup } from '#components/ui/RadioGroup.tsx'
+import { CorpusQuery } from '#lib/corpus.types.ts'
 
 interface ActiveDialogueProps {
   sendQuestion: UseActiveDialogue['sendQuestion']
@@ -14,6 +17,7 @@ interface ActiveDialogueProps {
   newExchange: ActiveDialogueState['newExchange']
   dialogueId: ActiveDialogueState['dialogueId']
   selectedExchangeId?: ActiveDialogueState['exchanges'][number]['id']
+  corpusQuery: CorpusQuery
   downloadDialogue: UseActiveDialogue['downloadDialogue']
 }
 
@@ -51,11 +55,18 @@ export function ActiveDialogue(props: ActiveDialogueProps) {
           'flex justify-center',
         )}
       >
-        <AskQuestion
-          sendQuestion={props.sendQuestion}
-          downloadDialogue={props.downloadDialogue}
-          dialogueId={props.dialogueId}
-        />
+        <Dialog>
+          <AskQuestion
+            sendQuestion={props.sendQuestion}
+            selectedCorpus={props.corpusQuery.selectedCorpus}
+            loadingCorpus={props.corpusQuery.loading}
+            downloadDialogue={props.downloadDialogue}
+            dialogueId={props.dialogueId}
+          />
+          <DialogContent>
+            <RadioGroup {...props.corpusQuery} />
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   )

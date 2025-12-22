@@ -1,6 +1,11 @@
 package com.mpg.kantropos.controller.dtos;
 
+import java.util.Collection;
 import java.util.List;
 
 public record ExchangeResponse(
-    String dialogueId, Long exchangeId, String answer, List<ReferenceDTO> references) {}
+    String dialogueId,
+    Long exchangeId,
+    String answer,
+    Collection<String> corpora,
+    List<ReferenceDTO> references) {}

@@ -203,3 +203,5 @@ with open("config.yml", "r") as file:
     configs = yaml.safe_load(file)
 retrieval_configs = load_retrieval_configs(configs.get("retrieval", {}))
 llm_configs = load_llm_configs(configs.get("llm", {}))
+with open("corpora.yml", "r", encoding="utf-8") as file:
+    corpora_data = yaml.safe_load(file)

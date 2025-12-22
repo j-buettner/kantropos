@@ -22,7 +22,8 @@ export function Dialogue(props: DialogueProps) {
               highlight={highlight}
               entry={entry}
               onClick={() =>
-                !highlight && props.fetchReferencesForExchange(entry.id)
+                !highlight &&
+                props.fetchReferencesForExchange(entry.id, entry.corpora)
               }
             />
           )
