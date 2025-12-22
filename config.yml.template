@@ -30,9 +30,9 @@ retrieval:
 
 # Parameters used by the rag for initializing the chat engine
 llm:
-  model: "gpt-3.5-turbo"                            # mandatory (gpt-3.5-turbo | gpt-3.5-turbo | llama3.2:3b | llama3.2:3b)
-  base_url: "http://host.docker.internal:11435"     # mandatory if Ollama is used (http://host.docker.internal:11435 | - | http://172.20.240.80:11434 | http://148.251.184.244:11434)
-  temperature: 0.1                                  # (0.1 | 0.1 | 0.75 | 0.75)
+  model: "gpt-3.5-turbo"                            # mandatory (gpt-3.5-turbo | gpt-3.5-turbo | gpt-oss-120b | llama3.2:3b)
+  base_url: "http://host.docker.internal:11435"     # mandatory if Ollama is used (http://host.docker.internal:11435 | - | https://chat-ai.academiccloud.de/v1 | http://148.251.184.244:11434)
+  temperature: 0.1                                  # (0.1 | 0.1 |0.1 | 0.75)
   context_window: 60000                             # (60000 | 60000 | 32768 | 32768)
   request_timeout: 60.0                             # (60.0 | 60.0 | 60.0 | 60.0)
   context_template: >

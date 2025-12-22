@@ -14,7 +14,7 @@ For local development there are the following requirements for each project:
 
 - kantropos:
   - Docker (with Docker Compose)
-  - a `db.env`, `qdrant.env`, `rag.env`, `keycloak.env` and `config.yml` in the root directory (see templates)
+  - a `db.env`, `qdrant.env`, `rag.env`, `keycloak.env`, `academiccloud.env` and `config.yml` in the root directory (see templates)
   - a `corpora` directory containing a corpus. You can use the `Sample_corpus` in our [Google Drive](https://drive.google.com/drive/folders/1ioOBuir7jwsHuyc0jlKUCnXa1op8y3o9). Make sure to put the same name of the corpus you want to use into the `config.yml` under `retrieval` > `corpus`
 - api: 
   - OpenJDK 17 (or higher)

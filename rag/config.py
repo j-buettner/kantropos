@@ -1,9 +1,11 @@
+import os
 import re
 import importlib.util
 
 import yaml
 from llama_index.embeddings.ollama import OllamaEmbedding
 from llama_index.embeddings.openai import OpenAIEmbedding
+from llama_index.llms.openai_like import OpenAILike
 if importlib.util.find_spec("llama_index.embeddings.huggingface") is not None:
     from llama_index.embeddings.huggingface import HuggingFaceEmbedding
     HAS_HUGGINGFACE_EMBEDDING = True
@@ -91,7 +93,19 @@ class LlmConfig:
     ):
         self.model = model
         self.temperature = temperature
-        if model == "gpt-3.5-turbo":
+
+        if base_url == "https://chat-ai.academiccloud.de/v1":
+            self.llm = OpenAILike(
+                model=model,
+                api_base=base_url,
+                api_key=os.getenv("ACADEMIC_CLOUD_API_KEY"),
+                temperature=temperature,
+                is_chat_model=True,
+                max_tokens=8000,
+                context_window=context_window,
+                timeout=request_timeout,
+            )
+        elif model == "gpt-3.5-turbo":
             self.llm = OpenAI(model=model, temperature=temperature)
         else:
             self.llm = Ollama(
