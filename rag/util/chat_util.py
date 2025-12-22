@@ -1,7 +1,7 @@
 import json
 import re
 
-from config import llm_configs, retrieval_configs
+from config import corpora_data, llm_configs, retrieval_configs
 from llama_index.core import VectorStoreIndex, get_response_synthesizer
 from llama_index.core.base.llms.types import ChatMessage
 from llama_index.core.memory import ChatMemoryBuffer
@@ -42,12 +42,18 @@ def initialize_chat_engine(
 
     response_synthesizer = get_response_synthesizer(llm=llm_configs.llm)
 
+    context_template = (
+        corpora_data.get(corpus, {})
+        .get("prompts", {})
+        .get(llm_configs.model, llm_configs.context_template)
+    )
+
     chat_engine = CustomContextChatEngine.from_defaults(
         llm=llm_configs.llm,
         retriever=get_retriever(index),
         response_synthesizer=response_synthesizer,
         memory=memory,
-        context_template=llm_configs.context_template,
+        context_template=context_template,
         node_postprocessors=get_node_postprocessors(),
     )
 

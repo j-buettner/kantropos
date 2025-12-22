@@ -1,8 +1,8 @@
 import http
+import importlib.util
 import json
 import re
 import traceback
-import importlib.util
 
 from config import embed_configs
 from fastapi import FastAPI, Path, Query, Response
@@ -10,8 +10,10 @@ from llama_index.core import StorageContext, VectorStoreIndex
 from llama_index.core.node_parser import SentenceSplitter
 from llama_index.embeddings.ollama import OllamaEmbedding
 from llama_index.embeddings.openai import OpenAIEmbedding
+
 if importlib.util.find_spec("llama_index.embeddings.huggingface") is not None:
     from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+
     HAS_HUGGINGFACE_EMBEDDING = True
 else:
     HAS_HUGGINGFACE_EMBEDDING = False
@@ -81,7 +83,6 @@ async def embed(
         default=embed_configs.embedding_revision_sha,
         description="Embedding revision sha",
     ),
-
 ):
     print(f"Start embedding corpus {corpus} with embed model {model_name}")
     try:
@@ -97,10 +98,10 @@ async def embed(
             if embedding_revision_sha and embedding_revision_sha.strip():
                 model_kwargs["revision"] = embedding_revision_sha
             embed_model = HuggingFaceEmbedding(
-            model_name=model_name,
-            trust_remote_code=True,
-            embed_batch_size=embed_batch_size,
-            model_kwargs=model_kwargs,
+                model_name=model_name,
+                trust_remote_code=True,
+                embed_batch_size=embed_batch_size,
+                model_kwargs=model_kwargs,
             )
         else:
             embed_model = OllamaEmbedding(

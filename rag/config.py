@@ -1,14 +1,16 @@
 import importlib.util
-from typing import Literal
 import os
 import re
+from typing import Literal
 
 import yaml
 from llama_index.embeddings.ollama import OllamaEmbedding
 from llama_index.embeddings.openai import OpenAIEmbedding
 from llama_index.llms.openai_like import OpenAILike
+
 if importlib.util.find_spec("llama_index.embeddings.huggingface") is not None:
     from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+
     HAS_HUGGINGFACE_EMBEDDING = True
 else:
     HAS_HUGGINGFACE_EMBEDDING = False
@@ -52,7 +54,7 @@ class RetrievalConfig:
                 model_kwargs["revision"] = embedding_revision_sha
             self.embed_model = HuggingFaceEmbedding(
                 model_name=model_name,
-                trust_remote_code = True,
+                trust_remote_code=True,
                 model_kwargs=model_kwargs,
             )
         else:
