@@ -9,6 +9,7 @@ interface ActiveDialogue {
   selectedExchange: {
     exchangeId: Exchange['id']
     references: Reference[]
+    corpora: Exchange['corpora']
   }
   exchanges: Exchange[]
 }
@@ -33,6 +34,10 @@ export async function getDialogue(
     selectedExchange: {
       exchangeId: dialogueResponse.lastExchangeId,
       references: dialogueResponse.lastReferences,
+      corpora:
+        dialogueResponse.exchanges.find(
+          (exchange) => exchange.exchangeId === dialogueResponse.lastExchangeId,
+        )?.corpora ?? [],
     },
     exchanges: dialogueResponse.exchanges.map((entry) => ({
       id: entry.exchangeId,
@@ -41,6 +46,7 @@ export async function getDialogue(
         type: 'response',
         value: entry.answer,
       },
+      corpora: entry.corpora,
     })),
   }
 }

@@ -31,15 +31,16 @@ public class DialogueController {
   }
 
   @PostMapping("/dialogues")
-  public ResponseEntity<ExchangeResponse> startNewDialogue(@RequestBody String question) {
-    return ResponseEntity.ok().body(dialogueService.startNewDialogue(question));
+  public ResponseEntity<ExchangeResponse> startNewDialogue(
+      @RequestParam String corpus, @RequestBody String question) {
+    return ResponseEntity.ok().body(dialogueService.startNewDialogue(question, corpus));
   }
 
   @PostMapping("/dialogues/{dialogueId}/exchanges")
   @PreAuthorize("@dialogueAuthorizer.canAccess(authentication.getName(), #dialogueId)")
   public ResponseEntity<ExchangeResponse> continueDialogue(
-      @PathVariable String dialogueId, @RequestBody String question) {
-    return ResponseEntity.ok().body(dialogueService.continueDialogue(dialogueId, question));
+      @PathVariable String dialogueId, @RequestParam String corpus, @RequestBody String question) {
+    return ResponseEntity.ok().body(dialogueService.continueDialogue(dialogueId, question, corpus));
   }
 
   @GetMapping("/dialogues")

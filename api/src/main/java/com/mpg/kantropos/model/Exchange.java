@@ -1,6 +1,7 @@
 package com.mpg.kantropos.model;
 
 import jakarta.persistence.*;
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -23,6 +24,8 @@ public class Exchange {
   @Column(columnDefinition = "TEXT")
   private String answer;
 
+  @ElementCollection private Collection<String> corpora;
+
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   private List<SourceNode> sourceNodes;
 
@@ -32,9 +35,11 @@ public class Exchange {
 
   public Exchange() {}
 
-  public Exchange(String question, String answer, List<SourceNode> sourceNodes) {
+  public Exchange(
+      String question, String answer, Collection<String> corpora, List<SourceNode> sourceNodes) {
     this.question = question;
     this.answer = answer;
+    this.corpora = corpora;
     this.sourceNodes = sourceNodes;
   }
 
@@ -48,6 +53,10 @@ public class Exchange {
 
   public String getAnswer() {
     return answer;
+  }
+
+  public Collection<String> getCorpora() {
+    return corpora;
   }
 
   public List<SourceNode> getSourceNodes() {

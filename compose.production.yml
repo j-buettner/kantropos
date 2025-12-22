@@ -3,6 +3,7 @@ services:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/rag:production
     volumes:
       - /data/projects/kantropos/config.yml:/rag/config.yml
+      - /data/projects/kantropos/corpora.yml:/rag/corpora.yml
 
   corpus-updater:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/corpus-updater:production

@@ -1,0 +1,11 @@
+"data":
+    displayName: "Dev Corpus"
+    description: "Corpus used for testing locally"
+
+"sample-corpus":
+    displayName: "Sample Corpus"
+    description: "The MPI sample corpus with 222 pdfs about Anthropocene"
+
+"Anthropozän & Nachhaltiges Management":
+    displayName: "Anthropozän & Nachhaltiges Management"
+    description: "The UoL main corpus"
