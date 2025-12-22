@@ -11,10 +11,16 @@ from llama_index.core.retrievers import VectorIndexRetriever
 from llama_index.core.vector_stores.types import VectorStoreQueryMode
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 from llama_index.vector_stores.weaviate import WeaviateVectorStore
-if importlib.util.find_spec("llama_index.postprocessor") is not None and \
-        importlib.util.find_spec("llama_index.postprocessor.flag_embedding_reranker") is not None  and \
-        importlib.util.find_spec("FlagEmbedding") is not None:
-    from llama_index.postprocessor.flag_embedding_reranker import FlagEmbeddingReranker
+
+if (
+    importlib.util.find_spec("llama_index.postprocessor") is not None
+    and importlib.util.find_spec("llama_index.postprocessor.flag_embedding_reranker")
+    is not None
+    and importlib.util.find_spec("FlagEmbedding") is not None
+):
+    from llama_index.postprocessor.flag_embedding_reranker import \
+        FlagEmbeddingReranker
+
     HAS_FLAG_EMBEDDING_RERANKER = True
 else:
     HAS_FLAG_EMBEDDING_RERANKER = False
@@ -64,16 +70,11 @@ class ClientHelper(ABC):
             reranker = FlagEmbeddingReranker(
                 model="OpenSciLM/OpenScholar_Reranker",
                 top_n=retrieval_configs.similarity_top_k,
-                #use_fp16=True,
+                # use_fp16=True,
             )
-            return [
-                similarity,
-                reranker
-            ]
+            return [similarity, reranker]
         else:
-            return [
-                similarity
-            ]
+            return [similarity]
 
     def connect_db(self):
         return

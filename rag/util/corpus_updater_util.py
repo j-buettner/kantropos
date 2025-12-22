@@ -1,7 +1,7 @@
 import os
+from typing import Any
 
 import requests
-from typing import Any
 
 
 class CorpusUpdaterRedirector:
