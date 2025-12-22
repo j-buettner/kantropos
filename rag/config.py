@@ -1,6 +1,7 @@
+import importlib.util
+from typing import Literal
 import os
 import re
-import importlib.util
 
 import yaml
 from llama_index.embeddings.ollama import OllamaEmbedding
@@ -16,6 +17,7 @@ from llama_index.llms.openai import OpenAI
 
 
 class RetrievalConfig:
+    Postprocessor = Literal["similarity", "reranker"]
     model_name: str
     embed_model: OpenAIEmbedding | OllamaEmbedding
     if HAS_HUGGINGFACE_EMBEDDING:
@@ -24,6 +26,7 @@ class RetrievalConfig:
     collection_name: str
     similarity_cutoff: float | None
     similarity_top_k: int | None
+    postprocessor: Postprocessor | None
 
     def __init__(
         self,
@@ -33,6 +36,7 @@ class RetrievalConfig:
         embedding_revision_sha: str,
         similarity_cutoff: float,
         similarity_top_k: int,
+        postprocessor: Postprocessor,
     ):
         self.model_name = model_name
         if model_name == "OpenAIEmbedding":
@@ -44,7 +48,7 @@ class RetrievalConfig:
                     f"of '{model_name}' or make sure that llama-index-embeddings-huggingface is installed.'"
                 )
             model_kwargs = {}
-            if embedding_revision_sha and embedding_revision_sha.strip():
+            if embedding_revision_sha and embedding_revision_sha.strip() != "None":
                 model_kwargs["revision"] = embedding_revision_sha
             self.embed_model = HuggingFaceEmbedding(
                 model_name=model_name,
@@ -60,6 +64,10 @@ class RetrievalConfig:
         )
         self.similarity_cutoff = similarity_cutoff
         self.similarity_top_k = similarity_top_k
+        if postprocessor and postprocessor == "reranker":
+            self.postprocessor = postprocessor
+        else:
+            self.postprocessor = "similarity"
 
         print(
             {
@@ -71,6 +79,7 @@ class RetrievalConfig:
                 "collection_name": self.collection_name,
                 "similarity_cutoff": self.similarity_cutoff,
                 "similarity_top_k": self.similarity_top_k,
+                "postprocessor": self.postprocessor,
             }
         )
 
@@ -161,6 +170,7 @@ def load_retrieval_configs(retrieval_configurations: dict) -> RetrievalConfig:
         retrieval_configurations.get("embedding_revision_sha"),
         retrieval_configurations.get("similarity_cutoff"),
         retrieval_configurations.get("similarity_top_k"),
+        retrieval_configurations.get("postprocessor"),
     )
 
 

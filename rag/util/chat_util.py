@@ -75,6 +75,8 @@ def chat_result_to_json_string(chat_result):
             retrieval_config["similarity_cutoff"] = retrieval_configs.similarity_cutoff
         if retrieval_configs.similarity_top_k:
             retrieval_config["similarity_top_k"] = retrieval_configs.similarity_top_k
+        if retrieval_configs.postprocessor:
+            retrieval_config["postprocessor"] = retrieval_configs.postprocessor
         merged = (
             "{"
             + '"response":'

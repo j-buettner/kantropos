@@ -6,6 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface RetrievalConfigRepository extends JpaRepository<RetrievalConfig, Integer> {
 
-  Optional<RetrievalConfig> findByModelAndSimilarityCutoffAndSimilarityTopK(
-      String model, float similarityCutoff, int similarityTopK);
+  Optional<RetrievalConfig> findByModelAndSimilarityCutoffAndSimilarityTopKAndPostprocessor(
+      String model, float similarityCutoff, int similarityTopK, String postprocessor);
 }

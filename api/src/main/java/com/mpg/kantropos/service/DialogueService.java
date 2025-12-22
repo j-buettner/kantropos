@@ -124,7 +124,8 @@ public class DialogueService {
                               new RetrievalConfigDTO(
                                   config.getModel(),
                                   config.getSimilarityCutoff(),
-                                  config.getSimilarityTopK()))
+                                  config.getSimilarityTopK(),
+                                  config.getPostprocessor()))
                       .orElse(null);
               return new FullExchangeDTO(
                   exchange.getQuestion(),
@@ -212,18 +213,23 @@ public class DialogueService {
     if (config.has("similarity_top_k")) {
       retrievalConfig.setSimilarityTopK(config.get("similarity_top_k").asInt());
     }
+    if (config.has("postprocessor")) {
+        retrievalConfig.setPostprocessor(config.get("postprocessor").asText());
+    }
     if (retrievalConfigRepository
-        .findByModelAndSimilarityCutoffAndSimilarityTopK(
+        .findByModelAndSimilarityCutoffAndSimilarityTopKAndPostprocessor(
             retrievalConfig.getModel(),
             retrievalConfig.getSimilarityCutoff(),
-            retrievalConfig.getSimilarityTopK())
+            retrievalConfig.getSimilarityTopK(),
+            retrievalConfig.getPostprocessor())
         .isEmpty()) {
       retrievalConfigRepository.save(retrievalConfig);
     } else {
-      return retrievalConfigRepository.findByModelAndSimilarityCutoffAndSimilarityTopK(
+      return retrievalConfigRepository.findByModelAndSimilarityCutoffAndSimilarityTopKAndPostprocessor(
           retrievalConfig.getModel(),
           retrievalConfig.getSimilarityCutoff(),
-          retrievalConfig.getSimilarityTopK());
+          retrievalConfig.getSimilarityTopK(),
+          retrievalConfig.getPostprocessor());
     }
     return Optional.of(retrievalConfig);
   }
