@@ -23,6 +23,7 @@ services:
     env_file:
       - qdrant.env
       - rag.env
+      - academiccloud.env
     depends_on:
       - qdrant
       - corpus-updater

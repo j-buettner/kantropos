@@ -9,3 +9,4 @@ include:
         - $QDRANT_UOL_ENV_FILE: qdrant.env
         - $RAG_UOL_ENV_FILE: rag.env
         - $KEYCLOAK_UOL_ENV_FILE: keycloak.env
+        - $ACADEMICCLOUD_UOL_ENV_FILE: academiccloud.env
