@@ -66,6 +66,7 @@ public class ResponseCreator {
         metadata.getPublicationYear(),
         metadata.getPaperAbstract(),
         metadata.getAuthors(),
+        filename,
         sourceNodesPerReference);
   }
 }

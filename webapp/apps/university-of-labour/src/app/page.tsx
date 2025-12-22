@@ -67,6 +67,7 @@ export default function Home() {
           <References
             references={activeDialogue.selectedExchange?.references}
             corpora={selectedCorporaDisplayNames}
+            viewPDF={activeDialogueStore.viewReferencePDF}
           />
         )}
       </aside>

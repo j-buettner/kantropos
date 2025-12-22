@@ -41,6 +41,7 @@ services:
       KEYCLOAK_AUTH_SERVER_URL: http://localhost:9090/auth
     volumes:
       - ./api:/api
+      - ./corpora:/app/corpora:ro
 
   keycloak-db:
     container_name: kantropos-dev-keycloak-postgres

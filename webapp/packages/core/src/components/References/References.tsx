@@ -8,10 +8,12 @@ import { Fragment, useState } from 'react'
 import { ReferenceBox } from '#components/References/ReferenceBox.tsx'
 import { Spacer } from '#components/References/Spacer.tsx'
 import { Exchange, Reference } from '#lib/dialogue.types.ts'
+import { UseActiveDialogue } from '#hooks/useActiveDialogue/useActiveDialogue.tsx'
 
 interface ReferencesProps {
   references?: Reference[]
   corpora?: Exchange['corpora']
+  viewPDF: UseActiveDialogue['viewReferencePDF']
 }
 
 export function References(props: ReferencesProps) {
@@ -48,6 +50,7 @@ export function References(props: ReferencesProps) {
                 <ReferenceBox
                   reference={reference}
                   showReferenceDialog={setModalContent}
+                  viewPDF={props.viewPDF}
                 />
               </Fragment>
             ))

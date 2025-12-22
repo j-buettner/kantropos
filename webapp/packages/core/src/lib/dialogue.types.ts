@@ -37,10 +37,12 @@ export type ExchangeAnswer =
   | { type: 'pending' }
 
 export interface Reference {
+  corpus: string
   title?: string
   publicationYear?: number
   paperAbstract?: string
   authors?: string[]
+  filename: string
   sourceNodes: SourceNode[]
 }
 

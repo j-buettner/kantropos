@@ -9,4 +9,5 @@ public record ReferenceDTO(
     @JsonInclude(JsonInclude.Include.NON_NULL) Integer publicationYear,
     @JsonInclude(JsonInclude.Include.NON_NULL) String paperAbstract,
     @JsonInclude(JsonInclude.Include.NON_NULL) List<String> authors,
+    @JsonInclude(JsonInclude.Include.NON_NULL) String filename,
     List<SourceNodeDTO> sourceNodes) {}

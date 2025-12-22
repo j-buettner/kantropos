@@ -3,14 +3,17 @@ import { ShowMore } from '#components/References/ShowMore.tsx'
 import { ReferenceDialogContent } from '#components/References/ReferenceModal.tsx'
 import { Excerpt } from '#components/References/Excerpt.tsx'
 import { Reference } from '#lib/dialogue.types.ts'
+import { InlineButton } from '#components/References/InlineButton.tsx'
+import { UseActiveDialogue } from '#hooks/useActiveDialogue/useActiveDialogue.tsx'
 
 interface ReferenceProps {
   reference: Reference
   showReferenceDialog: (content: ReferenceDialogContent) => void
+  viewPDF: UseActiveDialogue['viewReferencePDF']
 }
 
 export function ReferenceBox(props: ReferenceProps) {
-  const { reference, showReferenceDialog } = props
+  const { reference, showReferenceDialog, viewPDF } = props
 
   const headline = getHeadline(reference.title, reference.publicationYear)
   const authors = reference.authors?.join('; ')
@@ -42,6 +45,11 @@ export function ReferenceBox(props: ReferenceProps) {
             }
           />
         )}
+        <InlineButton
+          title='Please note the copyright of the displayed data'
+          onClick={() => viewPDF(reference)}
+          label={'View PDF'}
+        />
       </div>
       <div className='flex flex-col gap-y-2'>
         {reference.sourceNodes.map((sourceNode) => (
