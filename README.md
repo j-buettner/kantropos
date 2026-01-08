@@ -185,6 +185,18 @@ This will run the script every day at 2am.
 > The command `crontab -e` edits the cron table of the current user.
 > On MPI and UoL production only the root user has writing permissions in the backup directories.
 > Use `sudo EDITOR=vim crontab -e` instead!
+
+
+## GPU Support
+
+To enable **NVIDIA GPU support**, make sure the
+[nvidia-container-toolkit](https://github.com/NVIDIA/nvidia-container-toolkit/blob/main/README.md)
+is installed and use the following command:
+
+```bash
+# replace compose.<other>.yml with the necessary compose files
+docker compose -f compose.yml -f compose.<other>.yml -f compose.gpu.yml up
+```
   
 ### Database migration
 Api uses Flyway as a database migration tool. 
