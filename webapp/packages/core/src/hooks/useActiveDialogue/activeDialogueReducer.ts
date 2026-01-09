@@ -9,12 +9,24 @@ export type ActiveDialogueActions =
         'exchanges' | 'selectedExchange'
       >
     }
-  | { type: 'sendQuestion'; question: Exchange['question'] }
+  | {
+      type: 'sendQuestion'
+      question: Exchange['question']
+      corpora: Exchange['corpora']
+    }
   | { type: 'receiveAnswer'; response: ExchangeResponse }
-  | { type: 'loadReferences'; exchangeId: Exchange['id'] }
+  | {
+      type: 'loadReferences'
+      exchangeId: Exchange['id']
+      corpora: Exchange['corpora']
+    }
   | {
       type: 'showReferences'
-      response: { exchangeId: Exchange['id']; references: Reference[] }
+      response: {
+        exchangeId: Exchange['id']
+        references: Reference[]
+        corpora: Exchange['corpora']
+      }
     }
   | { type: 'onError'; message: string }
   | { type: 'clear' }
@@ -25,6 +37,7 @@ export interface ActiveDialogueState {
   selectedExchange?: {
     exchangeId: Exchange['id']
     references: Reference[] | undefined
+    corpora: Array<string>
   }
   newExchange: Omit<Exchange, 'id'> | undefined
   loading: boolean
@@ -65,6 +78,7 @@ export function activeDialogueReducer(
         newExchange: {
           question: action.question,
           answer: { type: 'pending' },
+          corpora: action.corpora,
         },
       }
     case 'receiveAnswer': {
@@ -76,6 +90,7 @@ export function activeDialogueReducer(
       const selectedExchange = {
         exchangeId: action.response.exchangeId,
         references: action.response.references,
+        corpora: action.response.corpora,
       }
 
       if (firstExchange) {
@@ -100,6 +115,7 @@ export function activeDialogueReducer(
               type: 'response',
               value: action.response.answer,
             },
+            corpora: action.response.corpora,
           },
         ],
       }
@@ -110,6 +126,7 @@ export function activeDialogueReducer(
         selectedExchange: {
           exchangeId: action.exchangeId,
           references: undefined,
+          corpora: action.corpora,
         },
       }
     case 'showReferences':
@@ -118,6 +135,7 @@ export function activeDialogueReducer(
         selectedExchange: {
           exchangeId: action.response.exchangeId,
           references: action.response.references,
+          corpora: action.response.corpora,
         },
       }
     case 'onError': {

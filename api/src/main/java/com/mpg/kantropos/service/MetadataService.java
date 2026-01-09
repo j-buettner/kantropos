@@ -15,7 +15,10 @@ public class MetadataService {
   }
 
   public Metadata getMetadata(String key, String corpus) {
-    return metadataRepository.findByKeyAndCorpus(key, corpus).map(this::decodeMetadata).orElse(new Metadata());
+    return metadataRepository
+        .findByKeyAndCorpus(key, corpus)
+        .map(this::decodeMetadata)
+        .orElse(new Metadata());
   }
 
   private Metadata decodeMetadata(Metadata metadata) {

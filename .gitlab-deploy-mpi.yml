@@ -9,3 +9,4 @@ include:
         - $QDRANT_MPI_ENV_FILE: qdrant.env
         - $RAG_MPI_ENV_FILE: rag.env
         - $KEYCLOAK_MPI_ENV_FILE: keycloak.env
+        - $ACADEMICCLOUD_MPI_ENV_FILE: academiccloud.env

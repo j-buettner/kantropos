@@ -2,4 +2,6 @@
 *.iml
 *.env
 config.yml
+corpora.yml
 corpora
+huggingface_cache

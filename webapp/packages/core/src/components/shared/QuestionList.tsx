@@ -1,9 +1,10 @@
 import { H2, List } from '#components/ui/Typography.tsx'
+import { UseActiveDialogue } from '#hooks/useActiveDialogue/useActiveDialogue.tsx'
 
 interface QuestionListProps {
   title?: string
   questions?: string[]
-  sendQuestion: (question: string) => void
+  sendQuestion: UseActiveDialogue['sendQuestion']
 }
 
 export function QuestionList(props: QuestionListProps) {
@@ -20,7 +21,7 @@ export function QuestionList(props: QuestionListProps) {
           <li
             key={`question-${index}`}
             className='hover:underline cursor-pointer'
-            onClick={() => props.sendQuestion(question)}
+            onClick={() => void props.sendQuestion(question)}
           >
             {question}
           </li>

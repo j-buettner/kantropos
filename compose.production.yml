@@ -3,17 +3,21 @@ services:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/rag:production
     volumes:
       - /data/projects/kantropos/config.yml:/rag/config.yml
+      - /data/projects/kantropos/corpora.yml:/rag/corpora.yml
 
   corpus-updater:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/corpus-updater:production
     volumes:
       - /data/projects/kantropos/corpora:/corpus-updater/corpora
       - /data/projects/kantropos/config.yml:/corpus-updater/config.yml
+      - /data/projects/kantropos/huggingface_cache:/root/.cache/huggingface
 
   api:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/api:production
     environment:
       SPRING_PROFILES_ACTIVE: production
+    volumes:
+      - /data/projects/kantropos/corpora:/app/corpora:ro
 
   db-backupper:
     image: prodrigestivill/postgres-backup-local:17

@@ -3,6 +3,7 @@ export interface ExchangeResponse {
   exchangeId: number
   answer: string
   references: Reference[]
+  corpora: Array<string>
 }
 
 export interface DialogueResponse {
@@ -12,6 +13,7 @@ export interface DialogueResponse {
     exchangeId: ExchangeResponse['exchangeId']
     question: Exchange['question']
     answer: ExchangeResponse['answer']
+    corpora: Exchange['corpora']
   }>
 }
 
@@ -26,6 +28,7 @@ export interface Exchange {
   id: ExchangeResponse['exchangeId']
   question: string
   answer: ExchangeAnswer
+  corpora: ExchangeResponse['corpora']
 }
 
 export type ExchangeAnswer =
@@ -34,10 +37,12 @@ export type ExchangeAnswer =
   | { type: 'pending' }
 
 export interface Reference {
+  corpus: string
   title?: string
   publicationYear?: number
   paperAbstract?: string
   authors?: string[]
+  filename: string
   sourceNodes: SourceNode[]
 }
 

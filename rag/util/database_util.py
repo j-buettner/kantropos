@@ -1,3 +1,4 @@
+import importlib.util
 import os
 from abc import ABC, abstractmethod
 
@@ -10,6 +11,19 @@ from llama_index.core.retrievers import VectorIndexRetriever
 from llama_index.core.vector_stores.types import VectorStoreQueryMode
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 from llama_index.vector_stores.weaviate import WeaviateVectorStore
+
+if (
+    importlib.util.find_spec("llama_index.postprocessor") is not None
+    and importlib.util.find_spec("llama_index.postprocessor.flag_embedding_reranker")
+    is not None
+    and importlib.util.find_spec("FlagEmbedding") is not None
+):
+    from llama_index.postprocessor.flag_embedding_reranker import \
+        FlagEmbeddingReranker
+
+    HAS_FLAG_EMBEDDING_RERANKER = True
+else:
+    HAS_FLAG_EMBEDDING_RERANKER = False
 
 
 class ClientHelper(ABC):
@@ -38,12 +52,29 @@ class ClientHelper(ABC):
     def print_collection_details(self, collection_name: str):
         pass
 
+    @abstractmethod
+    async def get_collections(self):
+        pass
+
     def get_node_postprocessors(self):
-        return [
-            SimilarityPostprocessor(
-                similarity_cutoff=retrieval_configs.similarity_cutoff
+        similarity = SimilarityPostprocessor(
+            similarity_cutoff=retrieval_configs.similarity_cutoff
+        )
+        if retrieval_configs.postprocessor == "reranker":
+            if not HAS_FLAG_EMBEDDING_RERANKER:
+                raise ValueError(
+                    f"llama_index.postprocessor.flag_embedding_reranker and/or FlagEmbedding is not installed. "
+                    f"use similarity postprocessing instead or  "
+                    f"make sure that the required libraries are installed.'"
+                )
+            reranker = FlagEmbeddingReranker(
+                model="OpenSciLM/OpenScholar_Reranker",
+                top_n=retrieval_configs.similarity_top_k,
+                # use_fp16=True,
             )
-        ]
+            return [similarity, reranker]
+        else:
+            return [similarity]
 
     def connect_db(self):
         return
@@ -68,22 +99,18 @@ class QdrantHelper(ClientHelper):
         )
 
     def get_retriever(self, index: VectorStoreIndex) -> VectorIndexRetriever | None:
-        if self.retriever is None:
-            self.retriever = VectorIndexRetriever(
-                index=index,
-                similarity_top_k=retrieval_configs.similarity_top_k,
-                embed_model=retrieval_configs.embed_model,
-            )
-        return self.retriever
+        if retrieval_configs.postprocessor == "reranker":
+            top_k = retrieval_configs.similarity_top_k * 10
+        else:
+            top_k = retrieval_configs.similarity_top_k
+        return VectorIndexRetriever(
+            index=index,
+            similarity_top_k=top_k,
+            embed_model=retrieval_configs.embed_model,
+        )
 
     def get_vector_store(self, collection_name: str) -> QdrantVectorStore:
-        if not (self.vector_store is None):
-            return self.vector_store
-        else:
-            self.vector_store = QdrantVectorStore(
-                aclient=self.aclient, collection_name=collection_name
-            )
-        return self.vector_store
+        return QdrantVectorStore(aclient=self.aclient, collection_name=collection_name)
 
     def collection_exists(self, collection_name: str):
         return self.client.collection_exists(collection_name)
@@ -91,10 +118,15 @@ class QdrantHelper(ClientHelper):
     def print_collection_details(self, collection_name: str):
         if self.client and self.collection_exists(collection_name):
             collection = self.client.get_collection(collection_name)
+            print(f"collection name: {collection_name}")
             print(f"objects in collection: {collection.points_count}")
             print(f"collection configuration: {collection.config}")
         else:
             print(f"collection does not exist")
+
+    async def get_collections(self):
+        result = await self.aclient.get_collections()
+        return result
 
 
 class WeaviateHelper(ClientHelper):
@@ -162,6 +194,9 @@ class WeaviateHelper(ClientHelper):
         else:
             print(f"no existing database connection")
 
+    def get_collections(self):
+        pass
+
 
 helper = QdrantHelper()
 
@@ -174,16 +209,16 @@ def get_retriever(index: VectorStoreIndex) -> VectorIndexRetriever | None:
     return helper.get_retriever(index)
 
 
-def get_vector_store() -> WeaviateVectorStore | QdrantVectorStore:
-    return helper.get_vector_store(retrieval_configs.collection_name)
+def get_vector_store(collection_name: str) -> WeaviateVectorStore | QdrantVectorStore:
+    return helper.get_vector_store(collection_name)
 
 
-def collection_exists():
-    return helper.collection_exists(retrieval_configs.collection_name)
+def collection_exists(collection_name: str):
+    return helper.collection_exists(collection_name)
 
 
-def print_collection_details():
-    helper.print_collection_details(retrieval_configs.collection_name)
+def print_collection_details(collection_name: str):
+    helper.print_collection_details(collection_name)
 
 
 def get_node_postprocessors():
@@ -196,3 +231,8 @@ def connect_db():
 
 def disconnect_db():
     helper.disconnect_db()
+
+
+async def get_collections():
+    result = await helper.get_collections()
+    return result

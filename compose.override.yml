@@ -12,6 +12,10 @@ services:
     volumes:
       - ./rag:/rag
       - ./config.yml:/rag/config.yml
+      - ./corpora.yml:/rag/corpora.yml
+      - ./huggingface_cache:/root/.cache/huggingface
+    environment:
+      HF_HOME: /root/.cache/huggingface
 
   corpus-updater:
     build:
@@ -21,6 +25,9 @@ services:
       - ./corpus-updater:/corpus-updater
       - ./corpora:/corpus-updater/corpora
       - ./config.yml:/corpus-updater/config.yml
+      - ./huggingface_cache:/root/.cache/huggingface
+    environment:
+      HF_HOME: /root/.cache/huggingface
 
   api:
     build:
@@ -34,6 +41,7 @@ services:
       KEYCLOAK_AUTH_SERVER_URL: http://localhost:9090/auth
     volumes:
       - ./api:/api
+      - ./corpora:/app/corpora:ro
 
   keycloak-db:
     container_name: kantropos-dev-keycloak-postgres

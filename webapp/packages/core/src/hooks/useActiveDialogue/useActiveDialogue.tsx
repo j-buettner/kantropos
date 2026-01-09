@@ -9,26 +9,37 @@ import {
 } from './activeDialogueReducer.ts'
 import { getDialogue } from '#hooks/useActiveDialogue/getDialogue.ts'
 import { history, updateSearchParams, urlForDialogueId } from '#lib/utils.ts'
-import { Exchange } from '#lib/dialogue.types.ts'
+import { Exchange, Reference } from '#lib/dialogue.types.ts'
 import { getReferencesForExchange } from '#hooks/useActiveDialogue/getReferencesForExchange.ts'
 import { UseGetToken } from '#lib/auth.types.ts'
+import { CorpusQuery } from '#lib/corpus.types.ts'
+import { getDialogueAsPdf } from '#hooks/useActiveDialogue/getDialogueAsPdf.ts'
+import { getPDF } from '#hooks/useActiveDialogue/getPDF.ts'
 
 export interface UseActiveDialogue {
   sendQuestion: (question: string) => Promise<void>
   state: ActiveDialogueState
   startNewDialogue: () => void
   fetchDialogue: (dialogueId: string) => Promise<void>
-  fetchReferencesForExchange: (exchangeId: Exchange['id']) => Promise<void>
+  fetchReferencesForExchange: (
+    exchangeId: Exchange['id'],
+    corpora: Exchange['corpora'],
+  ) => Promise<void>
+  downloadDialogue: () => Promise<void>
+  viewReferencePDF: (reference: Reference) => Promise<void>
 }
 
-export function useActiveDialogue(auth: UseGetToken): UseActiveDialogue {
+export function useActiveDialogue(
+  auth: UseGetToken,
+  corpusQuery: CorpusQuery,
+): UseActiveDialogue {
   const dialogueId = useSearchParams().get('did')
   const [activeDialogue, dispatch] = useReducer(
     activeDialogueReducer,
     initialActiveDialogueState,
   )
 
-  const actions = useActions(dispatch, dialogueId, auth.getToken)
+  const actions = useActions(dispatch, dialogueId, auth.getToken, corpusQuery)
   useDialogueFromSearchParam(
     dispatch,
     actions.fetchDialogue,
@@ -61,23 +72,33 @@ function useActions(
   dispatch: Dispatch<ActiveDialogueActions>,
   dialogueId: string | null,
   getToken: UseGetToken['getToken'],
+  corpusQuery: CorpusQuery,
 ) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
+  const { onCorpusChange } = corpusQuery
 
   return {
     sendQuestion: useCallback(
       async (question: string) => {
-        if (question === '') {
+        if (question === '' || corpusQuery.loading) {
           return
         }
 
-        dispatch({ type: 'sendQuestion', question })
+        dispatch({
+          type: 'sendQuestion',
+          question,
+          corpora: [corpusQuery.selectedCorpus.corpus],
+        })
 
         try {
           const token = await getToken()
           const exchangeResponse = await postExchange(
-            { question, dialogueId },
+            {
+              question,
+              dialogueId,
+              corpusId: corpusQuery.selectedCorpus.corpus,
+            },
             token,
           )
 
@@ -100,7 +121,7 @@ function useActions(
           dispatch({ type: 'onError', message: errorMessage })
         }
       },
-      [dispatch, pathname, getToken, dialogueId, searchParams],
+      [dispatch, pathname, getToken, dialogueId, searchParams, corpusQuery],
     ),
 
     fetchDialogue: useCallback(
@@ -110,6 +131,12 @@ function useActions(
 
           const token = await getToken()
           const dialogueResponse = await getDialogue({ dialogueId }, token)
+
+          const selectedExchangeCorpus =
+            dialogueResponse.selectedExchange.corpora[0]
+          if (selectedExchangeCorpus) {
+            onCorpusChange(selectedExchangeCorpus)
+          }
 
           dispatch({
             type: 'receiveDialogue',
@@ -124,16 +151,16 @@ function useActions(
           dispatch({ type: 'onError', message: errorMessage })
         }
       },
-      [dispatch, getToken],
+      [dispatch, getToken, onCorpusChange],
     ),
 
     fetchReferencesForExchange: useCallback(
-      async (exchangeId: Exchange['id']) => {
+      async (exchangeId: Exchange['id'], corpora: Exchange['corpora']) => {
         if (dialogueId === null) {
           return
         }
 
-        dispatch({ type: 'loadReferences', exchangeId })
+        dispatch({ type: 'loadReferences', exchangeId, corpora })
 
         const token = await getToken()
         const referencesResponse = await getReferencesForExchange(
@@ -143,7 +170,7 @@ function useActions(
 
         dispatch({
           type: 'showReferences',
-          response: { exchangeId, references: referencesResponse },
+          response: { exchangeId, references: referencesResponse, corpora },
         })
       },
       [dispatch, dialogueId, getToken],
@@ -155,5 +182,27 @@ function useActions(
       })
       history.push(`${pathname}?${updatedSearchParams.toString()}`)
     }, [pathname, searchParams]),
+
+    downloadDialogue: useCallback(async () => {
+      try {
+        if (dialogueId === null) {
+          return
+        }
+
+        const token = await getToken()
+        await getDialogueAsPdf({ dialogueId }, token)
+      } catch (e: unknown) {
+        //todo
+      }
+    }, [getToken, dialogueId]),
+
+    viewReferencePDF: useCallback(
+      async ({ corpus, filename }: Reference) => {
+        const token = await getToken()
+        const pdf = await getPDF({ corpus, filename }, token)
+        window.open(URL.createObjectURL(pdf), '_blank')
+      },
+      [getToken],
+    ),
   }
 }

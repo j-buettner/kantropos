@@ -14,6 +14,7 @@ def create_markdown_directory(input_dir: str) -> str:
         print(f"Created markdown directory: {markdown_dir}")
     return markdown_dir
 
+
 def copy_txt_files_to_markdown_directory(input_dir: str, markdown_dir: str) -> None:
     txt_files = [file for file in os.listdir(input_dir) if file.endswith(".txt")]
     if txt_files:
@@ -23,6 +24,7 @@ def copy_txt_files_to_markdown_directory(input_dir: str, markdown_dir: str) -> N
             dst_path = os.path.join(markdown_dir, file)
             shutil.copy(src_path, dst_path)
         print(f"Successfully copied .txt file(s) to markdown directory")
+
 
 def create_markdown_file(file_info):
     input_dir, markdown_dir, file = file_info

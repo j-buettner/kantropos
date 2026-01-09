@@ -4,6 +4,7 @@ import { ExchangeResponse } from '#lib/dialogue.types.ts'
 interface PostExchangeParams {
   question: string
   dialogueId?: string | null
+  corpusId: string
 }
 
 export async function postExchange(
@@ -14,6 +15,7 @@ export async function postExchange(
   if (args.dialogueId) {
     url = `${url}/${args.dialogueId}/exchanges`
   }
+  url = `${url}?corpus=${encodeURIComponent(args.corpusId)}`
   const queryResponse = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
     method: 'POST',

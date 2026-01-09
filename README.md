@@ -14,7 +14,8 @@ For local development there are the following requirements for each project:
 
 - kantropos:
   - Docker (with Docker Compose)
-  - a `db.env`, `qdrant.env`, `rag.env`, `keycloak.env` and `config.yml` in the root directory (see templates)
+  - a `db.env`, `qdrant.env`, `rag.env`, `keycloak.env`, `academiccloud.env`, `corpora.yml` and `config.yml` in the root directory (see templates)
+  - a `corpora` directory containing a corpus. You can use the `Sample_corpus` in our [Google Drive](https://drive.google.com/drive/folders/1ioOBuir7jwsHuyc0jlKUCnXa1op8y3o9). Make sure to put the same name of the corpus you want to use into the `config.yml` under `retrieval` > `corpus`
 - api: 
   - OpenJDK 17 (or higher)
   - Install dependencies with gradle??? (IntelliJ offered this)
@@ -28,6 +29,23 @@ For local development there are the following requirements for each project:
   - NodeJS 20 (or higher), use a node manager such as [pnpm](https://pnpm.io/cli/env) or [nvm](https://github.com/nvm-sh/nvm?tab=readme-ov-file#usage) to easily switch between node versions
   - install dependencies from package.json, inside `<root>/webapp` run `npm install`
   - Check the README.md of the webapp for more details on the available run scripts.
+- ollama:
+  - To use ollama running on `gpu.mumie.net`, you need ssh access to that server
+  - When using docker desktop:
+    - Set all `base_url` values in the `config.yml` to:
+      ```bash
+      base_url: "http://host.docker.internal:11435"
+      ```
+    - Start ssh tunneling/port forwarding with:
+      ```bash
+      ssh -N -L 11435:127.0.0.1:11434 root@gpu.mumie.net
+      ```
+  - When using docker without docker desktop:
+    - Add your IP address to the whitelist on the gpu server (see [#2644](https://tree.taiga.io/project/integral-learning/us/2644))
+    - Set all `base_url` values in the `config.yml` to:
+      ```bash
+      base_url: "http://gpu.mumie.net:11434"
+      ```
 
 The root of the repository can be opened in IntelliJ Ultimate (or Community Edition), this way you can work on all projects from one editor. To achieve that one has to set up the modules correctly such that the correct SDKs are used for Java and Python (for Python setting up a virtual environment is also recommended).
 
@@ -46,7 +64,7 @@ find the credentials of the Kantropos *test* user there.
 ### Data indexed by the Corpus Updater
 
 If no collection exists on startup, RAG will trigger the Corpus Updater.
-The Corpus Updater will index the files that are located in the corpus directory configured in the `config.yml`.
+The Corpus Updater will index the files that are located in the `corpora` directory configured in the `config.yml`.
 If a pdf file has no metadata entry in the database, the data is extracted from the `metadata.bib` in the corpus directory (if present). 
 You can find the corpus used on staging (`sample-corpus`) and corresponding `metadata.bib` in our Google Drive.
 
@@ -167,6 +185,18 @@ This will run the script every day at 2am.
 > The command `crontab -e` edits the cron table of the current user.
 > On MPI and UoL production only the root user has writing permissions in the backup directories.
 > Use `sudo EDITOR=vim crontab -e` instead!
+
+
+## GPU Support
+
+To enable **NVIDIA GPU support**, make sure the
+[nvidia-container-toolkit](https://github.com/NVIDIA/nvidia-container-toolkit/blob/main/README.md)
+is installed and use the following command:
+
+```bash
+# replace compose.<other>.yml with the necessary compose files
+docker compose -f compose.yml -f compose.<other>.yml -f compose.gpu.yml up
+```
   
 ### Database migration
 Api uses Flyway as a database migration tool. 
