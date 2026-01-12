@@ -99,6 +99,14 @@ You can manually embed or update the indexed files:
   curl -X POST "http://localhost:8001/metadata/{corpus}"
   ```
 
+### Remote Debugging (api)
+In order to debug the kantropos-api running in the docker container *kantropos-dev-api*, you need to use remote debugging.  
+**IntelliJ:**
+* Open *edit Run/Debug configurations dialog*
+* Click on "Edit Configurations..."
+* Add a configuration (+)
+* Select *Remote JVM Debug*
+* Set the port to 8095.
 
 ### Live Reload
 

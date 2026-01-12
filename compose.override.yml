@@ -36,6 +36,7 @@ services:
     container_name: kantropos-dev-api
     ports:
       - "8080:8080"
+      - "8095:5005"
     environment:
       SPRING_PROFILES_ACTIVE: dev
       KEYCLOAK_AUTH_SERVER_URL: http://localhost:9090/auth

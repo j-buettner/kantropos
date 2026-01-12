@@ -33,8 +33,8 @@ public class RetrievalConfig {
   }
 
   public String getPostprocessor() {
-        return postprocessor;
-    }
+    return postprocessor;
+  }
 
   public float getSimilarityCutoff() {
     return similarityCutoff;
@@ -45,8 +45,8 @@ public class RetrievalConfig {
   }
 
   public void setPostprocessor(String postprocessor) {
-        this.postprocessor = postprocessor;
-    }
+    this.postprocessor = postprocessor;
+  }
 
   public void setSimilarityCutoff(float similarityCutoff) {
     this.similarityCutoff = similarityCutoff;

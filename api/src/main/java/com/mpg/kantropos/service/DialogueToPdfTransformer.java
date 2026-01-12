@@ -3,8 +3,10 @@ package com.mpg.kantropos.service;
 import com.mpg.kantropos.exception.CannotCreatePdfException;
 import com.mpg.kantropos.model.Exchange;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
+import com.vladsch.flexmark.ext.tables.TablesExtension;
 import com.vladsch.flexmark.html.HtmlRenderer;
 import com.vladsch.flexmark.parser.Parser;
+import com.vladsch.flexmark.util.data.MutableDataSet;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.Instant;
@@ -29,15 +31,18 @@ public class DialogueToPdfTransformer {
               .append(exchange.getQuestion())
               .append("\n\n")
               .append("### Answer\n\n")
-              .append(exchange.getAnswer())
+              .append(exchange.getAnswer().replace("<br>", "<br />"))
               .append("\n\n");
         });
     return stringBuilder.toString();
   }
 
   private String transformMarkdownToHtml(String markdown, Instant timestamp) {
-    var markdownToHtmlParser = Parser.builder().build();
-    var htmlRenderer = HtmlRenderer.builder().build();
+    var mutableDataSetOptions = new MutableDataSet();
+    mutableDataSetOptions.set(Parser.EXTENSIONS, List.of(TablesExtension.create()));
+
+    var markdownToHtmlParser = Parser.builder(mutableDataSetOptions).build();
+    var htmlRenderer = HtmlRenderer.builder(mutableDataSetOptions).build();
 
     var dialogueHtml = htmlRenderer.render(markdownToHtmlParser.parse(markdown));
     var formatter =
@@ -54,6 +59,42 @@ public class DialogueToPdfTransformer {
     body {
         font-family: Arial, sans-serif;
         line-height: 1.5;
+    }
+
+    /* Table styling */
+    table {
+        width: 100%%;
+        border-collapse: collapse;
+        margin: 12px 0;
+        font-size: 10pt;
+    }
+
+    th, td {
+        border: 1px solid #444;
+        padding: 6px 8px;
+        vertical-align: top;
+    }
+
+    th {
+        background-color: #f0f0f0;
+        font-weight: bold;
+    }
+
+    tbody tr:nth-child(even) {
+        background-color: #fafafa;
+    }
+
+    tr {
+        page-break-inside: avoid;
+    }
+
+    td p {
+        margin: 0.2em 0;
+    }
+
+    td ul {
+        margin: 0.3em 0 0.3em 1em;
+        padding: 0;
     }
 
     /* Title styling */
