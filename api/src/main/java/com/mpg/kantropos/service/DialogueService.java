@@ -222,7 +222,7 @@ public class DialogueService {
       retrievalConfig.setSimilarityTopK(config.get("similarity_top_k").asInt());
     }
     if (config.has("postprocessor")) {
-        retrievalConfig.setPostprocessor(config.get("postprocessor").asText());
+      retrievalConfig.setPostprocessor(config.get("postprocessor").asText());
     }
     if (retrievalConfigRepository
         .findByModelAndSimilarityCutoffAndSimilarityTopKAndPostprocessor(
@@ -233,11 +233,12 @@ public class DialogueService {
         .isEmpty()) {
       retrievalConfigRepository.save(retrievalConfig);
     } else {
-      return retrievalConfigRepository.findByModelAndSimilarityCutoffAndSimilarityTopKAndPostprocessor(
-          retrievalConfig.getModel(),
-          retrievalConfig.getSimilarityCutoff(),
-          retrievalConfig.getSimilarityTopK(),
-          retrievalConfig.getPostprocessor());
+      return retrievalConfigRepository
+          .findByModelAndSimilarityCutoffAndSimilarityTopKAndPostprocessor(
+              retrievalConfig.getModel(),
+              retrievalConfig.getSimilarityCutoff(),
+              retrievalConfig.getSimilarityTopK(),
+              retrievalConfig.getPostprocessor());
     }
     return Optional.of(retrievalConfig);
   }
