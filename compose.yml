@@ -13,6 +13,10 @@ services:
   qdrant:
     image: qdrant/qdrant:v1.12.1
     container_name: kantropos-qdrant
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     env_file:
       - qdrant.env
     volumes:
