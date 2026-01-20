@@ -145,6 +145,48 @@ class LlmConfig:
             }
         )
 
+class FollowUpConfig:
+    max_questions: int
+    model: str
+    base_url: str
+    temperature: float
+    max_tokens: int
+    prompt: str
+    llm: OpenAILike | OpenAI | Ollama
+    def __init__(
+            self,
+            max_questions: int,
+            model: str,
+            base_url: str,
+            temperature: float,
+            max_tokens: int,
+            prompt: str
+    ):
+        self.max_questions = max_questions
+        self.model = model
+        self.base_url = base_url
+        self.temperature = temperature
+        self.max_tokens = max_tokens
+        self.prompt = prompt
+        if base_url == "https://chat-ai.academiccloud.de/v1":
+            self.llm = OpenAILike(
+                model=model,
+                api_base=base_url,
+                api_key=os.getenv("ACADEMIC_CLOUD_API_KEY"),
+                temperature=temperature,
+                is_chat_model=True,
+                max_tokens=max_tokens
+            )
+        elif model == "gpt-3.5-turbo":
+            self.llm = OpenAI(model=model, temperature=temperature, max_tokens=max_tokens)
+        else:
+            self.llm = Ollama(
+                model=model,
+                base_url=base_url,
+                temperature=temperature,
+                max_tokens=max_tokens
+            )
+
 
 def load_retrieval_configs(retrieval_configurations: dict) -> RetrievalConfig:
     model_name_key = "model_name"
@@ -200,10 +242,37 @@ def load_llm_configs(llm_configurations: dict) -> LlmConfig:
         llm_configurations.get("context_template"),
     )
 
+def load_follow_up_configs(follow_up_configurations: dict) -> FollowUpConfig:
+    max_questions_key = "max_questions"
+    model_key = "model"
+    base_url_key = "base_url"
+    max_questions_value = follow_up_configurations.get(max_questions_key)
+    model_value = follow_up_configurations.get(model_key)
+    base_url_value = follow_up_configurations.get(base_url_key)
+
+    if model_value is None:
+        raise ValueError(
+            f"Missing mandatory follow-up configuration value: '{max_questions_key}' and '{model_key}' are required."
+        )
+    if not model_value == "gpt-3.5-turbo" and base_url_value is None:
+        raise ValueError(
+            f"Missing mandatory follow-up configuration value: '{base_url_key}' is required when using {model_value} as llm."
+        )
+
+    return FollowUpConfig(
+        max_questions_value,
+        model_value,
+        base_url_value,
+        follow_up_configurations.get("temperature"),
+        follow_up_configurations.get("max_tokens"),
+        follow_up_configurations.get("prompt")
+    )
+
 
 with open("config.yml", "r") as file:
     configs = yaml.safe_load(file)
 retrieval_configs = load_retrieval_configs(configs.get("retrieval", {}))
 llm_configs = load_llm_configs(configs.get("llm", {}))
+follow_up_configs = load_follow_up_configs(configs.get("follow_up", {}))
 with open("corpora.yml", "r", encoding="utf-8") as file:
     corpora_data = yaml.safe_load(file)

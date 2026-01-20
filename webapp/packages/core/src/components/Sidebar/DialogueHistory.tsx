@@ -6,6 +6,7 @@ import { Fragment } from 'react'
 
 interface DialogueHistoryProps {
   history: DialoguesResponse
+  disableInteraction: boolean
 }
 
 export function DialogueHistory(props: DialogueHistoryProps) {
@@ -31,15 +32,21 @@ export function DialogueHistory(props: DialogueHistoryProps) {
               <div className={cn(sharedClassnames, 'bg-white/50')}>{body}</div>
             ) : (
               <Link
-                className={cn(sharedClassnames, [
-                  'transition duration-300',
-                  'cursor-pointer hover:bg-accent',
-                ])}
+                className={cn(
+                  sharedClassnames,
+                  ['transition duration-300', 'cursor-pointer hover:bg-accent'],
+                  props.disableInteraction && 'text-muted cursor-not-allowed',
+                )}
                 href={urlForDialogueId(
                   pathname,
                   entry.dialogueId,
                   searchParams,
                 )}
+                onClick={(e) => {
+                  if (props.disableInteraction) {
+                    e.preventDefault()
+                  }
+                }}
                 prefetch={false}
               >
                 {body}

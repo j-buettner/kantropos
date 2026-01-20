@@ -15,6 +15,7 @@ import { UseGetToken } from '#lib/auth.types.ts'
 import { CorpusQuery } from '#lib/corpus.types.ts'
 import { getDialogueAsPdf } from '#hooks/useActiveDialogue/getDialogueAsPdf.ts'
 import { getPDF } from '#hooks/useActiveDialogue/getPDF.ts'
+import { getFollowUpQuestions } from '#hooks/useActiveDialogue/getFollowUpQuestions.ts'
 
 export interface UseActiveDialogue {
   sendQuestion: (question: string) => Promise<void>
@@ -27,6 +28,7 @@ export interface UseActiveDialogue {
   ) => Promise<void>
   downloadDialogue: () => Promise<void>
   viewReferencePDF: (reference: Reference) => Promise<void>
+  getFollowUpQuestions: (exchangeId?: number) => Promise<void>
 }
 
 export function useActiveDialogue(
@@ -203,6 +205,41 @@ function useActions(
         window.open(URL.createObjectURL(pdf), '_blank')
       },
       [getToken],
+    ),
+    getFollowUpQuestions: useCallback(
+      async (exchangeId?: number) => {
+        if (!dialogueId || !exchangeId || corpusQuery.loading) {
+          return
+        }
+
+        dispatch({
+          type: 'getFollowUpQuestions',
+        })
+
+        try {
+          const token = await getToken()
+          const deepSearchResponse = await getFollowUpQuestions(
+            {
+              dialogueId,
+              exchangeId,
+            },
+            token,
+          )
+
+          dispatch({
+            type: 'receiveFollowUpQuestions',
+            response: deepSearchResponse,
+          })
+        } catch (e: unknown) {
+          let errorMessage =
+            'There was an unknown error for the request. Is the LLM available?'
+          if (e instanceof Error) {
+            errorMessage = `There was an error processing your request: ${e.message}`
+          }
+          dispatch({ type: 'onFollowUpQuestionError', message: errorMessage })
+        }
+      },
+      [dispatch, getToken, corpusQuery, dialogueId],
     ),
   }
 }

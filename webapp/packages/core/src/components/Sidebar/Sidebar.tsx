@@ -15,6 +15,7 @@ interface SidebarProps {
   dialoguesHistory: DialoguesResponse
   sendQuestion: UseActiveDialogue['sendQuestion']
   startNewDialogue: UseActiveDialogue['startNewDialogue']
+  disableInteraction: boolean
 }
 
 export function Sidebar(props: SidebarProps) {
@@ -26,7 +27,11 @@ export function Sidebar(props: SidebarProps) {
       {props.Logo}
       <div className={cn('flex gap-x-3')}>
         <UserProfileDropdown name={props.name} logout={props.logout} />
-        <Button variant='secondary' onClick={props.startNewDialogue}>
+        <Button
+          disabled={props.disableInteraction}
+          variant='secondary'
+          onClick={props.startNewDialogue}
+        >
           <MessageSquarePlus className={iconPrefixSize('base')} />
           Start new dialogue
         </Button>
@@ -35,9 +40,13 @@ export function Sidebar(props: SidebarProps) {
         <TabsPanel
           sendQuestion={props.sendQuestion}
           dialoguesHistory={props.dialoguesHistory}
+          disableInteraction={props.disableInteraction}
         />
       ) : (
-        <HistoryBox dialoguesHistory={props.dialoguesHistory} />
+        <HistoryBox
+          dialoguesHistory={props.dialoguesHistory}
+          disableInteraction={props.disableInteraction}
+        />
       )}
     </div>
   )

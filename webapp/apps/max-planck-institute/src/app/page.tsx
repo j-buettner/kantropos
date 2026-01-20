@@ -46,6 +46,11 @@ export default function Home() {
           dialoguesHistory={dialogueHistory}
           sendQuestion={activeDialogueStore.sendQuestion}
           startNewDialogue={activeDialogueStore.startNewDialogue}
+          disableInteraction={
+            (activeDialogue.deepSearch &&
+              activeDialogue.deepSearch.status === 'pending') ??
+            false
+          }
         />
       </div>
       <main>
@@ -60,6 +65,8 @@ export default function Home() {
           selectedExchangeId={activeDialogue.selectedExchange?.exchangeId}
           corpusQuery={corpusQuery}
           downloadDialogue={activeDialogueStore.downloadDialogue}
+          deepSearch={activeDialogue.deepSearch}
+          getFollowUpQuestions={activeDialogueStore.getFollowUpQuestions}
         />
       </main>
       <aside className={cn('border-l')}>

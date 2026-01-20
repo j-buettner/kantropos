@@ -9,6 +9,9 @@ interface ExchangeProps {
   entry: Omit<ExchangeEntry, 'id'>
   onClick?: () => void
   highlight?: boolean
+  showDeepSearchButton?: boolean
+  enableDeepSearch?: boolean
+  onDeepSearchClick?: () => void
 }
 
 export function Exchange(props: ExchangeProps) {
@@ -38,7 +41,14 @@ export function Exchange(props: ExchangeProps) {
         ) : (
           <Brain className={sharedQAIconStyles} />
         )}
-        <Answer answer={answer} />
+        <Answer
+          answer={answer}
+          showDeepSearchButton={props.showDeepSearchButton}
+          enableDeepSearch={props.enableDeepSearch}
+          onDeepSearchClick={
+            props.enableDeepSearch ? props.onDeepSearchClick : undefined
+          }
+        />
       </div>
     </div>
   )

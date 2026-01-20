@@ -1,11 +1,14 @@
 import { cn } from '#lib/utils.ts'
 import { Fragment } from 'react'
-import { Copy, RotateCw, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { BookSearch, Copy } from 'lucide-react'
 import { ExchangeAnswer } from '#lib/dialogue.types.ts'
 import { Markdown } from '#components/shared/Markdown.tsx'
 
 interface AnswerProps {
   answer: ExchangeAnswer
+  showDeepSearchButton?: boolean
+  enableDeepSearch?: boolean
+  onDeepSearchClick?: () => void
 }
 
 export function Answer(props: AnswerProps) {
@@ -33,6 +36,9 @@ export function Answer(props: AnswerProps) {
           <Markdown content={props.answer.value} />
           <AnswerActions
             answer={props.answer.value}
+            showDeepSearchButton={props.showDeepSearchButton}
+            enableDeepSearch={props.enableDeepSearch}
+            onDeepSearchClick={props.onDeepSearchClick}
             className='col-start-2 flex gap-x-4'
           />
         </Fragment>
@@ -42,25 +48,38 @@ export function Answer(props: AnswerProps) {
 
 interface AnswerActionsProps {
   answer: string
+  showDeepSearchButton?: boolean
+  enableDeepSearch?: boolean
+  onDeepSearchClick?: () => void
   className?: string
 }
 
 function AnswerActions(props: AnswerActionsProps) {
-  const sharedActionIconStyles = cn('h-4 w-4 cursor-pointer')
+  const sharedActionIconStyles = cn('h-4 w-4')
 
   function copyToClipboard(value: string) {
     void navigator.clipboard.writeText(value)
   }
 
   return (
-    <div className={cn(props.className)}>
+    <div className={cn(props.className, 'h-6 items-center')}>
       <Copy
-        className={sharedActionIconStyles}
+        className={cn(sharedActionIconStyles, 'cursor-pointer')}
         onClick={() => copyToClipboard(props.answer)}
       />
-      <RotateCw className={cn(sharedActionIconStyles, 'cursor-no-drop')} />
-      <ThumbsUp className={cn(sharedActionIconStyles, 'cursor-no-drop')} />
-      <ThumbsDown className={cn(sharedActionIconStyles, 'cursor-no-drop')} />
+      {props.showDeepSearchButton && (
+        <button
+          onClick={props.onDeepSearchClick}
+          className={cn(
+            'h-6 flex flex-row gap-x-2 items-center px-2',
+            !props.enableDeepSearch && 'text-muted ',
+          )}
+          disabled={!props.enableDeepSearch}
+        >
+          <BookSearch className={sharedActionIconStyles} />
+          <div className={'text-xs'}>Deep Search</div>
+        </button>
+      )}
     </div>
   )
 }
