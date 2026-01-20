@@ -19,6 +19,8 @@ interface ActiveDialogueProps {
   selectedExchangeId?: ActiveDialogueState['exchanges'][number]['id']
   corpusQuery: CorpusQuery
   downloadDialogue: UseActiveDialogue['downloadDialogue']
+  deepSearch: ActiveDialogueState['deepSearch']
+  getFollowUpQuestions: UseActiveDialogue['getFollowUpQuestions']
 }
 
 export function ActiveDialogue(props: ActiveDialogueProps) {
@@ -40,6 +42,8 @@ export function ActiveDialogue(props: ActiveDialogueProps) {
             exchanges={props.exchanges}
             newExchange={props.newExchange}
             selectedExchangeId={props.selectedExchangeId}
+            deepSearch={props.deepSearch}
+            getFollowUpQuestions={props.getFollowUpQuestions}
           />
         ) : (
           <ExampleQuestions
@@ -62,6 +66,7 @@ export function ActiveDialogue(props: ActiveDialogueProps) {
             loadingCorpus={props.corpusQuery.loading}
             downloadDialogue={props.downloadDialogue}
             dialogueId={props.dialogueId}
+            disableInteraction={props.deepSearch?.status === 'pending'}
           />
           <DialogContent>
             <RadioGroup {...props.corpusQuery} />
@@ -80,7 +85,7 @@ function useScrollDown(props: ActiveDialogueProps) {
       return
     }
     containerRef.current.scrollTop = containerRef.current.scrollHeight
-  }, [props.exchanges, props.newExchange])
+  }, [props.exchanges, props.newExchange, props.deepSearch])
 
   return containerRef
 }

@@ -1,4 +1,5 @@
 import { Exchange, ExchangeResponse, Reference } from '#lib/dialogue.types.ts'
+import { DeepSearchResponse, FollowUpQuestion } from '#lib/deep-search.types.ts'
 
 export type ActiveDialogueActions =
   | { type: 'loadDialogue'; dialogueId: ExchangeResponse['dialogueId'] }
@@ -28,6 +29,14 @@ export type ActiveDialogueActions =
         corpora: Exchange['corpora']
       }
     }
+  | {
+      type: 'getFollowUpQuestions'
+    }
+  | {
+      type: 'receiveFollowUpQuestions'
+      response: { followUpQuestions: FollowUpQuestion[] }
+    }
+  | { type: 'onFollowUpQuestionError'; message: string }
   | { type: 'onError'; message: string }
   | { type: 'clear' }
 
@@ -42,6 +51,7 @@ export interface ActiveDialogueState {
   newExchange: Omit<Exchange, 'id'> | undefined
   loading: boolean
   refetchHistory?: number
+  deepSearch: DeepSearchResponse | undefined
 }
 
 export const initialActiveDialogueState: ActiveDialogueState = {
@@ -50,6 +60,7 @@ export const initialActiveDialogueState: ActiveDialogueState = {
   selectedExchange: undefined,
   newExchange: undefined,
   loading: false,
+  deepSearch: undefined,
 }
 
 export function activeDialogueReducer(
@@ -60,6 +71,7 @@ export function activeDialogueReducer(
     case 'loadDialogue':
       return {
         ...state,
+        deepSearch: undefined,
         dialogueId: action.dialogueId,
         loading: true,
       }
@@ -75,6 +87,7 @@ export function activeDialogueReducer(
       return {
         ...state,
         selectedExchange: undefined,
+        deepSearch: undefined,
         newExchange: {
           question: action.question,
           answer: { type: 'pending' },
@@ -136,6 +149,30 @@ export function activeDialogueReducer(
           exchangeId: action.response.exchangeId,
           references: action.response.references,
           corpora: action.response.corpora,
+        },
+      }
+    case 'getFollowUpQuestions':
+      return {
+        ...state,
+        deepSearch: {
+          status: 'pending',
+          payload: 'generating follow-up questions...',
+        },
+      }
+    case 'receiveFollowUpQuestions':
+      return {
+        ...state,
+        deepSearch: {
+          status: 'success',
+          payload: action.response.followUpQuestions,
+        },
+      }
+    case 'onFollowUpQuestionError':
+      return {
+        ...state,
+        deepSearch: {
+          status: 'error',
+          payload: action.message,
         },
       }
     case 'onError': {

@@ -141,7 +141,7 @@ public class DialogueService {
         .toList();
   }
 
-  private Dialogue getDialogue(String dialogueId) {
+  public Dialogue getDialogue(String dialogueId) {
     return dialogueRepository
         .findById(dialogueId)
         .orElseThrow(() -> new DialogueNotFoundException(dialogueId));

@@ -1,10 +1,12 @@
 import { H2, List } from '#components/ui/Typography.tsx'
 import { UseActiveDialogue } from '#hooks/useActiveDialogue/useActiveDialogue.tsx'
+import { cn } from '#lib/utils.ts'
 
 interface QuestionListProps {
   title?: string
   questions?: string[]
   sendQuestion: UseActiveDialogue['sendQuestion']
+  disableInteraction: boolean
 }
 
 export function QuestionList(props: QuestionListProps) {
@@ -20,8 +22,15 @@ export function QuestionList(props: QuestionListProps) {
         {questions.map((question, index) => (
           <li
             key={`question-${index}`}
-            className='hover:underline cursor-pointer'
-            onClick={() => void props.sendQuestion(question)}
+            className={cn(
+              'hover:underline cursor-pointer',
+              props.disableInteraction && 'text-muted cursor-not-allowed',
+            )}
+            onClick={() => {
+              if (!props.disableInteraction) {
+                void props.sendQuestion(question)
+              }
+            }}
           >
             {question}
           </li>

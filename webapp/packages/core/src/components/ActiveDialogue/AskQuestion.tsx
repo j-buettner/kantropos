@@ -1,4 +1,4 @@
-import { KeyboardEvent, useEffect, useState } from 'react'
+import { KeyboardEvent, useState } from 'react'
 import { Input } from '#components/ui/Input.tsx'
 import { Button } from '#components/ui/Button.tsx'
 import { Download, Send } from 'lucide-react'
@@ -13,6 +13,7 @@ interface AskQuestionProps {
   loadingCorpus: boolean
   downloadDialogue: UseActiveDialogue['downloadDialogue']
   dialogueId: UseActiveDialogue['state']['dialogueId']
+  disableInteraction: boolean
 }
 
 export function AskQuestion(props: AskQuestionProps) {
@@ -39,25 +40,32 @@ export function AskQuestion(props: AskQuestionProps) {
           value={input}
           placeholder='Ask your question...'
           onKeyDown={sendOnEnter}
+          disabled={props.loadingCorpus || props.disableInteraction}
         />
         <Button
           className='shrink-0'
           onClick={sendQuestion}
           size='icon'
-          disabled={input.length === 0 || props.loadingCorpus}
+          disabled={
+            input.length === 0 ||
+            props.loadingCorpus ||
+            props.disableInteraction
+          }
         >
           <Send className='h-4 w-4' />
         </Button>
       </div>
       <div className={'flex flex-row justify-between'}>
         {!props.loadingCorpus && (
-          <DialogTrigger>
-            <Button>Corpus: {props.selectedCorpus.displayName}</Button>
+          <DialogTrigger asChild>
+            <Button disabled={props.disableInteraction}>
+              Corpus: {props.selectedCorpus.displayName}
+            </Button>
           </DialogTrigger>
         )}
         <Button
           onClick={props.downloadDialogue}
-          disabled={props.dialogueId === undefined}
+          disabled={props.dialogueId === undefined || props.disableInteraction}
         >
           <Download className={iconPrefixSize('base')} />
           Export as PDF
