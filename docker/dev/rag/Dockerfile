@@ -10,7 +10,7 @@ WORKDIR /rag
 COPY rag/requirements.txt .
 
 # Install all needed packages specified in requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+RUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt
 
 # Copy current directory contents into container at /rag
 COPY ./rag .
