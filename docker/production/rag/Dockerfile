@@ -10,8 +10,8 @@ WORKDIR /rag
 COPY rag/requirements.txt .
 COPY rag/requirements_extended.txt .
 
-# Install all needed packages specified in requirements.txt
-RUN pip install --no-cache-dir -r requirements_extended.txt
+# Install all needed packages specified in requirements_extended.txt
+RUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements_extended.txt
 
 # Copy current directory contents into container at /rag
 COPY ./rag .
