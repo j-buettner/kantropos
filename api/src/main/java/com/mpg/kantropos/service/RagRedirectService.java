@@ -22,7 +22,8 @@ public class RagRedirectService {
     this.restTemplate = new RestTemplate();
   }
 
-  public String retrieveResponse(String question, String corpus, List<ExchangeDTO> context) {
+  public String retrieveResponse(
+      String question, String corpus, List<DialogueContext.Exchange> context) {
     var requestBody = new RagRequestBody(question, corpus, context);
     var headers = new HttpHeaders();
     headers.setContentType(MediaType.APPLICATION_JSON);
@@ -48,6 +49,23 @@ public class RagRedirectService {
             HttpMethod.POST,
             entity,
             new ParameterizedTypeReference<List<FollowUpQuestion>>() {})
+        .getBody();
+  }
+
+  public SynthesizedAnswerResponse synthesizeAnswer(
+      String question, String answer, String followUpContext) {
+    var requestBody = new SynthesizedAnswerRequestBody(question, answer, followUpContext);
+    var headers = new HttpHeaders();
+    headers.setContentType(MediaType.APPLICATION_JSON);
+    headers.setAccept(List.of(MediaType.APPLICATION_JSON));
+    headers.setAcceptCharset(Collections.singletonList(StandardCharsets.UTF_8));
+    var entity = new HttpEntity<>(requestBody, headers);
+    return restTemplate
+        .exchange(
+            RAG_URL + "synthesize-final-answer",
+            HttpMethod.POST,
+            entity,
+            SynthesizedAnswerResponse.class)
         .getBody();
   }
 }

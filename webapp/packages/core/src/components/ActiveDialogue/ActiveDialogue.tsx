@@ -21,12 +21,16 @@ interface ActiveDialogueProps {
   downloadDialogue: UseActiveDialogue['downloadDialogue']
   deepSearch: ActiveDialogueState['deepSearch']
   getFollowUpQuestions: UseActiveDialogue['getFollowUpQuestions']
+  sendFollowUpQuestions: UseActiveDialogue['sendFollowUpQuestions']
 }
 
 export function ActiveDialogue(props: ActiveDialogueProps) {
   const sharedPadding = 'px-5 xl:px-8'
   const scrollDownContainerRef = useScrollDown(props)
   const showDialogue = props.dialogueId !== undefined || props.newExchange
+  const disableInteractions = props.newExchange !== undefined ||
+    props.deepSearch?.followUpQuestionsState?.status === 'pending' ||
+    props.deepSearch?.deepSearchProcessState?.status === 'pending'
 
   return (
     <div
@@ -44,6 +48,7 @@ export function ActiveDialogue(props: ActiveDialogueProps) {
             selectedExchangeId={props.selectedExchangeId}
             deepSearch={props.deepSearch}
             getFollowUpQuestions={props.getFollowUpQuestions}
+            sendFollowUpQuestions={props.sendFollowUpQuestions}
           />
         ) : (
           <ExampleQuestions
@@ -66,7 +71,7 @@ export function ActiveDialogue(props: ActiveDialogueProps) {
             loadingCorpus={props.corpusQuery.loading}
             downloadDialogue={props.downloadDialogue}
             dialogueId={props.dialogueId}
-            disableInteraction={props.deepSearch?.status === 'pending'}
+            disableInteraction={disableInteractions}
           />
           <DialogContent>
             <RadioGroup {...props.corpusQuery} />

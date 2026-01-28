@@ -12,6 +12,7 @@ interface ExchangeProps {
   showDeepSearchButton?: boolean
   enableDeepSearch?: boolean
   onDeepSearchClick?: () => void
+  followUpCount?: string
 }
 
 export function Exchange(props: ExchangeProps) {
@@ -23,6 +24,9 @@ export function Exchange(props: ExchangeProps) {
 
   return (
     <div className={cn('grid grid-cols-1')}>
+      {props.followUpCount && (
+        <div className={'pl-4 mb-2'}>{'Follow-up Question ' + props.followUpCount}</div>
+      )}
       <div
         className={cn(
           sharedCardStyles,

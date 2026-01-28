@@ -1,7 +1,6 @@
 package com.mpg.kantropos.service;
 
 import com.mpg.kantropos.controller.dtos.FollowUpQuestion;
-import com.mpg.kantropos.exception.MismatchedExchangeException;
 import com.mpg.kantropos.model.SourceNode;
 import java.util.Comparator;
 import java.util.List;
@@ -30,13 +29,10 @@ public class FollowUpQuestionGenerator {
   @Transactional
   public List<FollowUpQuestion> getFollowUpQuestions(String dialogueId, Long exchangeId) {
     var dialogue = dialogueService.getDialogue(dialogueId);
-    var lastExchange = dialogue.getLastExchange();
-    if (!lastExchange.getId().equals(exchangeId)) {
-      throw new MismatchedExchangeException(exchangeId);
-    }
-    var contextSummary = getContextSummary(lastExchange.getSourceNodes());
+    var exchange = dialogueService.getIfLatestExchange(dialogue, exchangeId);
+    var contextSummary = getContextSummary(exchange.getSourceNodes());
     return ragRedirectService.getFollowUpQuestions(
-        lastExchange.getQuestion(), lastExchange.getAnswer(), contextSummary);
+        exchange.getQuestion(), exchange.getAnswer(), contextSummary);
   }
 
   private String getContextSummary(List<SourceNode> sourceNodes) {

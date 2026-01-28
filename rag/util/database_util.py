@@ -1,6 +1,6 @@
-import importlib.util
 import os
 from abc import ABC, abstractmethod
+from typing import TYPE_CHECKING, Union
 
 import qdrant_client
 from config import retrieval_configs
@@ -9,17 +9,13 @@ from llama_index.core.postprocessor import SimilarityPostprocessor
 from llama_index.core.retrievers import VectorIndexRetriever
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 
-if (
-    importlib.util.find_spec("llama_index.postprocessor") is not None
-    and importlib.util.find_spec("llama_index.postprocessor.flag_embedding_reranker")
-    is not None
-    and importlib.util.find_spec("FlagEmbedding") is not None
-):
-    from llama_index.postprocessor.flag_embedding_reranker import \
-        FlagEmbeddingReranker
+if TYPE_CHECKING:
+    from llama_index.postprocessor.flag_embedding_reranker import FlagEmbeddingReranker
 
+try:
+    from llama_index.postprocessor.flag_embedding_reranker import FlagEmbeddingReranker
     HAS_FLAG_EMBEDDING_RERANKER = True
-else:
+except ModuleNotFoundError:
     HAS_FLAG_EMBEDDING_RERANKER = False
 
 
@@ -53,7 +49,9 @@ class ClientHelper(ABC):
     async def get_collections(self):
         pass
 
-    def get_node_postprocessors(self):
+    Postprocessor = Union[SimilarityPostprocessor, "FlagEmbeddingReranker"]
+
+    def get_node_postprocessors(self) -> list[Postprocessor]:
         similarity = SimilarityPostprocessor(
             similarity_cutoff=retrieval_configs.similarity_cutoff
         )
