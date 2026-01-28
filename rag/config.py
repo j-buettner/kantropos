@@ -117,7 +117,7 @@ class LlmConfig:
                 timeout=request_timeout,
             )
         elif model == "gpt-3.5-turbo":
-            self.llm = OpenAI(model=model, temperature=temperature)
+            self.llm = OpenAI(model=model, temperature=temperature, timeout=request_timeout)
         else:
             self.llm = Ollama(
                 model=model,
@@ -151,7 +151,9 @@ class FollowUpConfig:
     base_url: str
     temperature: float
     max_tokens: int
-    prompt: str
+    request_timeout: float
+    generate_questions_prompt: str
+    synthesis_prompt: str
     llm: OpenAILike | OpenAI | Ollama
     def __init__(
             self,
@@ -160,14 +162,18 @@ class FollowUpConfig:
             base_url: str,
             temperature: float,
             max_tokens: int,
-            prompt: str
+            request_timeout: float,
+            generate_questions_prompt: str,
+            synthesis_prompt: str
     ):
         self.max_questions = max_questions
         self.model = model
         self.base_url = base_url
         self.temperature = temperature
         self.max_tokens = max_tokens
-        self.prompt = prompt
+        self.request_timeout = request_timeout
+        self.generate_questions_prompt = generate_questions_prompt
+        self.synthesis_prompt = synthesis_prompt
         if base_url == "https://chat-ai.academiccloud.de/v1":
             self.llm = OpenAILike(
                 model=model,
@@ -175,16 +181,18 @@ class FollowUpConfig:
                 api_key=os.getenv("ACADEMIC_CLOUD_API_KEY"),
                 temperature=temperature,
                 is_chat_model=True,
-                max_tokens=max_tokens
+                max_tokens=max_tokens,
+                timeout=request_timeout
             )
         elif model == "gpt-3.5-turbo":
-            self.llm = OpenAI(model=model, temperature=temperature, max_tokens=max_tokens)
+            self.llm = OpenAI(model=model, temperature=temperature, max_tokens=max_tokens, timeout=request_timeout)
         else:
             self.llm = Ollama(
                 model=model,
                 base_url=base_url,
                 temperature=temperature,
-                max_tokens=max_tokens
+                max_tokens=max_tokens,
+                request_timeout=request_timeout
             )
 
 
@@ -265,7 +273,9 @@ def load_follow_up_configs(follow_up_configurations: dict) -> FollowUpConfig:
         base_url_value,
         follow_up_configurations.get("temperature"),
         follow_up_configurations.get("max_tokens"),
-        follow_up_configurations.get("prompt")
+        follow_up_configurations.get("request_timeout"),
+        follow_up_configurations.get("generate_questions_prompt"),
+        follow_up_configurations.get("synthesis_prompt")
     )
 
 

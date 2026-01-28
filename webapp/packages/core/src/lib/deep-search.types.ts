@@ -3,8 +3,17 @@ export interface FollowUpQuestion {
   justification: string
 }
 
-export interface DeepSearchResponse {
+export interface FollowUpQuestionsState {
   status: 'pending' | 'error' | 'success'
   payload: string | FollowUpQuestion[]
+  exchangeId: number
 }
 
+export type DeepSearchProcessState =
+  | { status: 'pending'; process: 'followUps' | 'synthesizedAnswer' }
+  | { status: 'error' }
+
+export interface DeepSearchState {
+  followUpQuestionsState?: FollowUpQuestionsState
+  deepSearchProcessState?: DeepSearchProcessState
+}

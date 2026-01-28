@@ -30,6 +30,14 @@ export default function Home() {
       )
       .map((corpusData) => corpusData.displayName)
   }, [activeDialogue.selectedExchange, corpusQuery.availableCorpora])
+  const disableInteractions =
+    (activeDialogue.newExchange !== undefined ||
+      (activeDialogue.deepSearch?.followUpQuestionsState &&
+        activeDialogue.deepSearch.followUpQuestionsState.status ===
+          'pending') ||
+      activeDialogue.deepSearch?.deepSearchProcessState?.status ===
+        'pending') ??
+    false
 
   return (
     <div
@@ -46,11 +54,7 @@ export default function Home() {
           dialoguesHistory={dialogueHistory}
           sendQuestion={activeDialogueStore.sendQuestion}
           startNewDialogue={activeDialogueStore.startNewDialogue}
-          disableInteraction={
-            (activeDialogue.deepSearch &&
-              activeDialogue.deepSearch.status === 'pending') ??
-            false
-          }
+          disableInteraction={disableInteractions}
         />
       </div>
       <main>
@@ -67,6 +71,7 @@ export default function Home() {
           downloadDialogue={activeDialogueStore.downloadDialogue}
           deepSearch={activeDialogue.deepSearch}
           getFollowUpQuestions={activeDialogueStore.getFollowUpQuestions}
+          sendFollowUpQuestions={activeDialogueStore.sendFollowUpQuestions}
         />
       </main>
       <aside className={cn('border-l')}>

@@ -147,9 +147,9 @@ async def generate_follow_up_questions(request_body: dict):
     question = request_body.get("question", "")
     answer = request_body.get("answer", "")
     context_summary = request_body.get("context_summary", "")
-    query = follow_up_configs.prompt.format(initial_query=question, initial_answer=answer, context_text=context_summary, max_questions=follow_up_configs.max_questions)
+    query = follow_up_configs.generate_questions_prompt.format(initial_query=question, initial_answer=answer, context_text=context_summary, max_questions=follow_up_configs.max_questions)
 
-    result = await llm_configs.llm.acomplete(query)
+    result = await follow_up_configs.llm.acomplete(query)
     return result
 
 def parse_follow_up_questions(response: str) -> list[dict[str, str]]:
@@ -196,3 +196,12 @@ def remove_think_block(response: str) -> str:
         print("Removed <think> tags from response")
         return response[:think_start] + response[think_end + 8:]
     return response
+
+async def synthesize_final_answer(request_body: dict):
+    question = request_body.get("question", "")
+    answer = request_body.get("answer", "")
+    follow_up = request_body.get("followUp", "")
+    query = follow_up_configs.synthesis_prompt.format(original_query=question, original_answer=answer, follow_up_section=follow_up)
+
+    result = await follow_up_configs.llm.acomplete(query)
+    return result

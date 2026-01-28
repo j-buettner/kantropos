@@ -52,7 +52,8 @@ follow_up:
   base_url: "http://host.docker.internal:11435"     # mandatory if Ollama is used (http://host.docker.internal:11435 | - | https://chat-ai.academiccloud.de/v1 | http://148.251.184.244:11434)
   temperature: 0.1                                  # (0.1 | 0.1 |0.1 | 0.75)
   max_tokens: 4000                                  # (4000 | 4000 | 4000 | 4000)
-  prompt: >
+  request_timeout: 120.0
+  generate_questions_prompt: >
     You are an expert research assistant analyzing a RAG system's response.
 
     Original Query: {initial_query}
@@ -78,10 +79,29 @@ follow_up:
 
     If you can't find any follow-up questions, respond with an empty array: []
 
-    CRITICAL: Respond ONLY with valid JSON. Do NOT use <think> tags or any other formatting. Start your response directly with {{ and end with }}. Use this exact format:
+    CRITICAL: Respond ONLY with valid JSON. Do NOT use <think> tags or any other formatting. Start your response directly with [ and end with ]. Use this exact format:
     [
       {{
         "question": "Specific follow-up question text",
         "justification": "Brief explanation of how this question would improve the answer"
       }}
     ]
+  synthesis_prompt: >
+    You are an expert research assistant tasked with creating a comprehensive, exhaustive answer by synthesizing multiple sources of information.
+
+    Original Question: {original_query}
+
+    Initial Answer: {original_answer}
+
+    Follow-up Questions and Answers:
+    {follow_up_section}
+
+    Your task is to create a NEW, comprehensive answer to the original question that:
+    1. Integrates ALL information from the initial answer and follow-up answers
+    2. Organizes the information logically and coherently
+    3. Provides more depth and detail than the initial answer alone
+    4. Maintains proper academic citations (LastName et al. YEAR) where appropriate
+    5. Presents a complete, well-structured response
+
+    Write a comprehensive answer that fully addresses the original question, incorporating all the additional insights gained from the follow-up questions.
+    Do not simply concatenate the answers - synthesize them into a cohesive, well-organized response.

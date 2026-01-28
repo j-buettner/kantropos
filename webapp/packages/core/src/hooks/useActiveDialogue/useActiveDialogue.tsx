@@ -16,6 +16,7 @@ import { CorpusQuery } from '#lib/corpus.types.ts'
 import { getDialogueAsPdf } from '#hooks/useActiveDialogue/getDialogueAsPdf.ts'
 import { getPDF } from '#hooks/useActiveDialogue/getPDF.ts'
 import { getFollowUpQuestions } from '#hooks/useActiveDialogue/getFollowUpQuestions.ts'
+import { processDeepSearch } from '#hooks/useActiveDialogue/processDeepSearch.ts'
 
 export interface UseActiveDialogue {
   sendQuestion: (question: string) => Promise<void>
@@ -29,6 +30,10 @@ export interface UseActiveDialogue {
   downloadDialogue: () => Promise<void>
   viewReferencePDF: (reference: Reference) => Promise<void>
   getFollowUpQuestions: (exchangeId?: number) => Promise<void>
+  sendFollowUpQuestions: (
+    questions: string[],
+    exchangeId: number,
+  ) => Promise<void>
 }
 
 export function useActiveDialogue(
@@ -214,6 +219,7 @@ function useActions(
 
         dispatch({
           type: 'getFollowUpQuestions',
+          exchangeId,
         })
 
         try {
@@ -229,6 +235,7 @@ function useActions(
           dispatch({
             type: 'receiveFollowUpQuestions',
             response: deepSearchResponse,
+            exchangeId
           })
         } catch (e: unknown) {
           let errorMessage =
@@ -236,10 +243,43 @@ function useActions(
           if (e instanceof Error) {
             errorMessage = `There was an error processing your request: ${e.message}`
           }
-          dispatch({ type: 'onFollowUpQuestionError', message: errorMessage })
+          dispatch({ type: 'onFollowUpQuestionError', message: errorMessage, exchangeId })
         }
       },
       [dispatch, getToken, corpusQuery, dialogueId],
+    ),
+    sendFollowUpQuestions: useCallback(
+      async (questions: string[], exchangeId: number) => {
+        if (!dialogueId || questions.length === 0 || corpusQuery.loading) {
+          return
+        }
+        dispatch({
+          type: 'sendFollowUpQuestions',
+          totalCountOfFollowUpQuestions: questions.length,
+        })
+
+        try {
+          const token = await getToken()
+          await processDeepSearch(
+            {
+              dialogueId,
+              corpus: corpusQuery.selectedCorpus.corpus,
+              exchangeId,
+              questions,
+              dispatch,
+            },
+            token,
+          )
+        } catch (e: unknown) {
+          let errorMessage =
+            'There was an unknown error for the request. Is the LLM available?'
+          if (e instanceof Error) {
+            errorMessage = `There was an error processing your request: ${e.message}`
+          }
+          dispatch({ type: 'onError', message: errorMessage })
+        }
+      },
+      [dispatch, getToken, dialogueId, corpusQuery],
     ),
   }
 }

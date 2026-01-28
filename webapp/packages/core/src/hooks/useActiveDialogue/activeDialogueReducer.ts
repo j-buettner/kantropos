@@ -1,5 +1,12 @@
-import { Exchange, ExchangeResponse, Reference } from '#lib/dialogue.types.ts'
-import { DeepSearchResponse, FollowUpQuestion } from '#lib/deep-search.types.ts'
+import {
+  Exchange,
+  ExchangeResponse,
+  FollowUpExchange,
+  ExtendedFollowUpExchangeResponse,
+  Reference,
+  SynthesizedAnswerResponse,
+} from '#lib/dialogue.types.ts'
+import { DeepSearchState, FollowUpQuestion } from '#lib/deep-search.types.ts'
 
 export type ActiveDialogueActions =
   | { type: 'loadDialogue'; dialogueId: ExchangeResponse['dialogueId'] }
@@ -31,12 +38,23 @@ export type ActiveDialogueActions =
     }
   | {
       type: 'getFollowUpQuestions'
+      exchangeId: Exchange['id']
     }
   | {
       type: 'receiveFollowUpQuestions'
+      exchangeId: Exchange['id']
       response: { followUpQuestions: FollowUpQuestion[] }
     }
-  | { type: 'onFollowUpQuestionError'; message: string }
+  | {
+      type: 'onFollowUpQuestionError'
+      message: string
+      exchangeId: Exchange['id']
+    }
+  | { type: 'sendFollowUpQuestions'; totalCountOfFollowUpQuestions: number }
+  | { type: 'receiveFollowUpAnswer'; response: ExtendedFollowUpExchangeResponse }
+  | { type: 'receiveSynthesizedAnswer'; response: SynthesizedAnswerResponse }
+  | { type: 'clearDeepSearchState' }
+  | { type: 'onDeepSearchError' }
   | { type: 'onError'; message: string }
   | { type: 'clear' }
 
@@ -51,7 +69,8 @@ export interface ActiveDialogueState {
   newExchange: Omit<Exchange, 'id'> | undefined
   loading: boolean
   refetchHistory?: number
-  deepSearch: DeepSearchResponse | undefined
+  deepSearch: DeepSearchState | undefined
+  totalNumberOfFollowUpQuestions?: number
 }
 
 export const initialActiveDialogueState: ActiveDialogueState = {
@@ -155,24 +174,150 @@ export function activeDialogueReducer(
       return {
         ...state,
         deepSearch: {
-          status: 'pending',
-          payload: 'generating follow-up questions...',
+          followUpQuestionsState: {
+            status: 'pending',
+            payload: 'generating follow-up questions...',
+            exchangeId: action.exchangeId,
+          },
         },
       }
     case 'receiveFollowUpQuestions':
       return {
         ...state,
         deepSearch: {
-          status: 'success',
-          payload: action.response.followUpQuestions,
+          followUpQuestionsState: {
+            status: 'success',
+            payload: action.response.followUpQuestions,
+            exchangeId: action.exchangeId,
+          },
+        },
+      }
+    case 'sendFollowUpQuestions':
+      return {
+        ...state,
+        totalNumberOfFollowUpQuestions: action.totalCountOfFollowUpQuestions,
+        deepSearch: {
+          deepSearchProcessState: {
+            status: 'pending',
+            process: 'followUps',
+          },
+        },
+      }
+    case 'receiveFollowUpAnswer': {
+      const currentExchange = state.exchanges.find(
+        (exchange) => exchange.id === action.response.relatedExchangeId,
+      )
+      if (
+        !currentExchange ||
+        !state.totalNumberOfFollowUpQuestions ||
+        state.totalNumberOfFollowUpQuestions === 0
+      ) {
+        return { ...state }
+      }
+
+      const restExchanges = state.exchanges.filter(
+        (exchange) => exchange.id !== currentExchange.id,
+      )
+
+      const selectedExchange = {
+        exchangeId: action.response.exchangeId,
+        references: action.response.references,
+        corpora: action.response.corpora,
+      }
+
+      const followUpExchange: FollowUpExchange = {
+        id: action.response.exchangeId,
+        question: action.response.question,
+        answer: {
+          type: 'response',
+          value: action.response.answer,
+        },
+        corpora: action.response.corpora,
+      }
+
+      const followUpExchanges = Array.from(currentExchange.deepSearch?.followUps ?? [])
+      followUpExchanges.push(followUpExchange)
+
+      return {
+        ...state,
+        selectedExchange,
+        ...(followUpExchanges.length >=
+          state.totalNumberOfFollowUpQuestions && {
+          deepSearch: {
+            deepSearchProcessState: {
+              status: 'pending',
+              process: 'synthesizedAnswer',
+            },
+          },
+        }),
+        exchanges: [
+          ...restExchanges,
+          {
+            ...currentExchange,
+            deepSearch: {
+              totalNumberOfFollowUps: state.totalNumberOfFollowUpQuestions,
+              followUps: followUpExchanges,
+            },
+          },
+        ],
+      }
+    }
+    case 'receiveSynthesizedAnswer': {
+      const currentExchange = state.exchanges.find(
+        (exchange) => exchange.id === action.response.relatedExchangeId,
+      )
+      if (
+        !currentExchange ||
+        !state.totalNumberOfFollowUpQuestions ||
+        state.totalNumberOfFollowUpQuestions === 0 ||
+        !currentExchange.deepSearch
+      ) {
+        return { ...state }
+      }
+
+      const restExchanges = state.exchanges.filter(
+        (exchange) => exchange.id !== currentExchange.id,
+      )
+      return {
+        ...state,
+        selectedExchange: undefined,
+        exchanges: [
+          ...restExchanges,
+          {
+            ...currentExchange,
+            deepSearch: {
+              totalNumberOfFollowUps: state.totalNumberOfFollowUpQuestions,
+              followUps: currentExchange.deepSearch.followUps,
+              synthesizedAnswer: action.response.answer,
+            },
+          },
+        ],
+      }
+    }
+    case 'clearDeepSearchState':
+      return {
+        ...state,
+        totalNumberOfFollowUpQuestions: undefined,
+        deepSearch: undefined,
+      }
+    case 'onDeepSearchError':
+      return {
+        ...state,
+        deepSearch: {
+          deepSearchProcessState: {
+            status: 'error',
+          },
         },
       }
     case 'onFollowUpQuestionError':
       return {
         ...state,
         deepSearch: {
-          status: 'error',
-          payload: action.message,
+          followUpQuestionsState: {
+            status: 'error',
+            payload: action.message,
+            exchangeId: action.exchangeId,
+          },
         },
       }
     case 'onError': {

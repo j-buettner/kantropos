@@ -14,6 +14,7 @@ export interface DialogueResponse {
     question: Exchange['question']
     answer: ExchangeResponse['answer']
     corpora: Exchange['corpora']
+    deepSearch: DeepSearchResponse
   }>
 }
 
@@ -29,6 +30,7 @@ export interface Exchange {
   question: string
   answer: ExchangeAnswer
   corpora: ExchangeResponse['corpora']
+  deepSearch?: DeepSearch
 }
 
 export type ExchangeAnswer =
@@ -49,4 +51,29 @@ export interface Reference {
 interface SourceNode {
   excerpt: string
   score: number
+}
+export type FollowUpExchange = Omit<Exchange, 'deepSearch'>
+
+interface DeepSearch {
+  totalNumberOfFollowUps: number
+  followUps: FollowUpExchange[]
+  synthesizedAnswer?: string
+}
+
+export interface ExtendedFollowUpExchangeResponse extends FollowUpExchangeResponse {
+  relatedExchangeId: number
+}
+
+export type SynthesizedAnswerResponse = {
+  answer: string
+  relatedExchangeId: number
+}
+
+interface FollowUpExchangeResponse extends ExchangeResponse {
+  question: string
+}
+
+interface DeepSearchResponse {
+  followUps: FollowUpExchangeResponse[]
+  synthesizedAnswer?: string
 }

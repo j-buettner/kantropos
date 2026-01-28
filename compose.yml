@@ -28,6 +28,8 @@ services:
       - qdrant.env
       - rag.env
       - academiccloud.env
+    volumes:
+      - ./huggingface_cache:/root/.cache/huggingface
     depends_on:
       - qdrant
       - corpus-updater
@@ -38,6 +40,8 @@ services:
       - qdrant.env
       - db.env
       - rag.env
+    volumes:
+      - ./huggingface_cache:/root/.cache/huggingface
     depends_on:
       - qdrant
       - api

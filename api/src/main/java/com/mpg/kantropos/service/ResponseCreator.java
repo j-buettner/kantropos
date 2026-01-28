@@ -1,9 +1,11 @@
 package com.mpg.kantropos.service;
 
 import com.mpg.kantropos.controller.dtos.ExchangeResponse;
+import com.mpg.kantropos.controller.dtos.FollowUpExchangeResponse;
 import com.mpg.kantropos.controller.dtos.ReferenceDTO;
 import com.mpg.kantropos.controller.dtos.SourceNodeDTO;
 import com.mpg.kantropos.model.Dialogue;
+import com.mpg.kantropos.model.Exchange;
 import com.mpg.kantropos.model.SourceNode;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,13 +21,26 @@ public class ResponseCreator {
 
   public ExchangeResponse createExchangeResponse(Dialogue dialogue) {
     var lastExchange = dialogue.getLastExchange();
-    var sourceNodes = lastExchange.getSourceNodes();
+    return createExchangeResponse(dialogue.getDialogueId(), lastExchange);
+  }
+
+  public ExchangeResponse createExchangeResponse(String dialogueId, Exchange exchange) {
+    var sourceNodes = exchange.getSourceNodes();
     var referenceDTOs = getReferenceDTOs(sourceNodes);
     return new ExchangeResponse(
-        dialogue.getDialogueId(),
-        lastExchange.getId(),
-        lastExchange.getAnswer(),
-        lastExchange.getCorpora(),
+        dialogueId, exchange.getId(), exchange.getAnswer(), exchange.getCorpora(), referenceDTOs);
+  }
+
+  public FollowUpExchangeResponse createFollowUpExchangeResponse(
+      String dialogueId, Exchange exchange) {
+    var sourceNodes = exchange.getSourceNodes();
+    var referenceDTOs = getReferenceDTOs(sourceNodes);
+    return new FollowUpExchangeResponse(
+        dialogueId,
+        exchange.getId(),
+        exchange.getQuestion(),
+        exchange.getAnswer(),
+        exchange.getCorpora(),
         referenceDTOs);
   }
 
