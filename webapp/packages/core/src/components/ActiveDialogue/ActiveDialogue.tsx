@@ -22,6 +22,7 @@ interface ActiveDialogueProps {
   deepSearch: ActiveDialogueState['deepSearch']
   getFollowUpQuestions: UseActiveDialogue['getFollowUpQuestions']
   sendFollowUpQuestions: UseActiveDialogue['sendFollowUpQuestions']
+  error?: ActiveDialogueState['error']
 }
 
 export function ActiveDialogue(props: ActiveDialogueProps) {
@@ -49,6 +50,7 @@ export function ActiveDialogue(props: ActiveDialogueProps) {
             deepSearch={props.deepSearch}
             getFollowUpQuestions={props.getFollowUpQuestions}
             sendFollowUpQuestions={props.sendFollowUpQuestions}
+            error={props.error}
           />
         ) : (
           <ExampleQuestions
@@ -90,7 +92,7 @@ function useScrollDown(props: ActiveDialogueProps) {
       return
     }
     containerRef.current.scrollTop = containerRef.current.scrollHeight
-  }, [props.exchanges, props.newExchange, props.deepSearch])
+  }, [props.exchanges, props.newExchange, props.deepSearch, props.error])
 
   return containerRef
 }

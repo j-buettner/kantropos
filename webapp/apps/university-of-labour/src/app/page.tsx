@@ -72,6 +72,7 @@ export default function Home() {
           deepSearch={activeDialogue.deepSearch}
           getFollowUpQuestions={activeDialogueStore.getFollowUpQuestions}
           sendFollowUpQuestions={activeDialogueStore.sendFollowUpQuestions}
+          error={activeDialogue.error}
         />
       </main>
       <aside className={cn('border-l')}>
