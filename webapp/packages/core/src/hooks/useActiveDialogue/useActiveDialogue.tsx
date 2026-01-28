@@ -125,7 +125,7 @@ function useActions(
           if (e instanceof Error) {
             errorMessage = `There was an error processing your request: ${e.message}`
           }
-          dispatch({ type: 'onError', message: errorMessage })
+          dispatch({ type: 'onQuestionError', message: errorMessage })
         }
       },
       [dispatch, pathname, getToken, dialogueId, searchParams, corpusQuery],
@@ -155,7 +155,7 @@ function useActions(
           if (e instanceof Error) {
             errorMessage = `There was an error fetching the dialogue: ${e.message}`
           }
-          dispatch({ type: 'onError', message: errorMessage })
+          dispatch({ type: 'onQuestionError', message: errorMessage })
         }
       },
       [dispatch, getToken, onCorpusChange],
@@ -199,9 +199,12 @@ function useActions(
         const token = await getToken()
         await getDialogueAsPdf({ dialogueId }, token)
       } catch (e: unknown) {
-        //todo
+        dispatch({
+          type: 'onError',
+          message: 'There was an error creating the chat export file.',
+        })
       }
-    }, [getToken, dialogueId]),
+    }, [getToken, dialogueId, dispatch]),
 
     viewReferencePDF: useCallback(
       async ({ corpus, filename }: Reference) => {

@@ -55,6 +55,7 @@ export type ActiveDialogueActions =
   | { type: 'receiveSynthesizedAnswer'; response: SynthesizedAnswerResponse }
   | { type: 'clearDeepSearchState' }
   | { type: 'onDeepSearchError' }
+  | { type: 'onQuestionError'; message: string }
   | { type: 'onError'; message: string }
   | { type: 'clear' }
 
@@ -71,6 +72,7 @@ export interface ActiveDialogueState {
   refetchHistory?: number
   deepSearch: DeepSearchState | undefined
   totalNumberOfFollowUpQuestions?: number
+  error?: string
 }
 
 export const initialActiveDialogueState: ActiveDialogueState = {
@@ -86,17 +88,18 @@ export function activeDialogueReducer(
   state: ActiveDialogueState,
   action: ActiveDialogueActions,
 ): ActiveDialogueState {
+  const updatedState = { ...state, error: undefined }
   switch (action.type) {
     case 'loadDialogue':
       return {
-        ...state,
+        ...updatedState,
         deepSearch: undefined,
         dialogueId: action.dialogueId,
         loading: true,
       }
     case 'receiveDialogue':
       return {
-        ...state,
+        ...updatedState,
         newExchange: undefined,
         selectedExchange: action.activeDialogue.selectedExchange,
         exchanges: action.activeDialogue.exchanges,
@@ -104,7 +107,7 @@ export function activeDialogueReducer(
       }
     case 'sendQuestion':
       return {
-        ...state,
+        ...updatedState,
         selectedExchange: undefined,
         deepSearch: undefined,
         newExchange: {
@@ -115,7 +118,7 @@ export function activeDialogueReducer(
       }
     case 'receiveAnswer': {
       if (state.newExchange === undefined) {
-        return state
+        return updatedState
       }
 
       const firstExchange = state.exchanges.length === 0
@@ -127,7 +130,7 @@ export function activeDialogueReducer(
 
       if (firstExchange) {
         return {
-          ...state,
+          ...updatedState,
           selectedExchange,
           loading: true,
           refetchHistory: Date.now(),
@@ -135,7 +138,7 @@ export function activeDialogueReducer(
       }
 
       return {
-        ...state,
+        ...updatedState,
         newExchange: undefined,
         selectedExchange,
         exchanges: [
@@ -154,7 +157,7 @@ export function activeDialogueReducer(
     }
     case 'loadReferences':
       return {
-        ...state,
+        ...updatedState,
         selectedExchange: {
           exchangeId: action.exchangeId,
           references: undefined,
@@ -163,7 +166,7 @@ export function activeDialogueReducer(
       }
     case 'showReferences':
       return {
-        ...state,
+        ...updatedState,
         selectedExchange: {
           exchangeId: action.response.exchangeId,
           references: action.response.references,
@@ -172,7 +175,7 @@ export function activeDialogueReducer(
       }
     case 'getFollowUpQuestions':
       return {
-        ...state,
+        ...updatedState,
         deepSearch: {
           followUpQuestionsState: {
             status: 'pending',
@@ -183,7 +186,7 @@ export function activeDialogueReducer(
       }
     case 'receiveFollowUpQuestions':
       return {
-        ...state,
+        ...updatedState,
         deepSearch: {
           followUpQuestionsState: {
             status: 'success',
@@ -194,7 +197,7 @@ export function activeDialogueReducer(
       }
     case 'sendFollowUpQuestions':
       return {
-        ...state,
+        ...updatedState,
         totalNumberOfFollowUpQuestions: action.totalCountOfFollowUpQuestions,
         deepSearch: {
           deepSearchProcessState: {
@@ -212,7 +215,7 @@ export function activeDialogueReducer(
         !state.totalNumberOfFollowUpQuestions ||
         state.totalNumberOfFollowUpQuestions === 0
       ) {
-        return { ...state }
+        return { ...updatedState }
       }
 
       const restExchanges = state.exchanges.filter(
@@ -239,7 +242,7 @@ export function activeDialogueReducer(
       followUpExchanges.push(followUpExchange)
 
       return {
-        ...state,
+        ...updatedState,
         selectedExchange,
         ...(followUpExchanges.length >=
           state.totalNumberOfFollowUpQuestions && {
@@ -272,14 +275,14 @@ export function activeDialogueReducer(
         state.totalNumberOfFollowUpQuestions === 0 ||
         !currentExchange.deepSearch
       ) {
-        return { ...state }
+        return { ...updatedState }
       }
 
       const restExchanges = state.exchanges.filter(
         (exchange) => exchange.id !== currentExchange.id,
       )
       return {
-        ...state,
+        ...updatedState,
         selectedExchange: undefined,
         exchanges: [
           ...restExchanges,
@@ -296,13 +299,13 @@ export function activeDialogueReducer(
     }
     case 'clearDeepSearchState':
       return {
-        ...state,
+        ...updatedState,
         totalNumberOfFollowUpQuestions: undefined,
         deepSearch: undefined,
       }
     case 'onDeepSearchError':
       return {
-        ...state,
+        ...updatedState,
         deepSearch: {
           deepSearchProcessState: {
             status: 'error',
@@ -311,7 +314,7 @@ export function activeDialogueReducer(
       }
     case 'onFollowUpQuestionError':
       return {
-        ...state,
+        ...updatedState,
         deepSearch: {
           followUpQuestionsState: {
             status: 'error',
@@ -320,21 +323,27 @@ export function activeDialogueReducer(
           },
         },
       }
-    case 'onError': {
+    case 'onQuestionError': {
       if (state.newExchange === undefined) {
-        return state
+        return updatedState
       }
       return {
-        ...state,
+        ...updatedState,
         newExchange: {
           ...state.newExchange,
           answer: { type: 'error', value: action.message },
         },
       }
     }
+    case 'onError': {
+      return {
+        ...updatedState,
+        error: action.message,
+      }
+    }
     case 'clear':
       return initialActiveDialogueState
     default:
-      return state
+      return updatedState
   }
 }

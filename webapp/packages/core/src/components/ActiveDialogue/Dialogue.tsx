@@ -6,6 +6,7 @@ import { Fragment } from 'react'
 import { FollowUpQuestions } from '#components/ActiveDialogue/FollowUpQuestions.tsx'
 import { SynthesizedAnswer } from '#components/ActiveDialogue/SynthesizedAnswer.tsx'
 import { DeepSearchStatus } from '#components/ActiveDialogue/DeepSearchStatus.tsx'
+import { ErrorAlert } from '#components/ui/ErrorAlert.tsx'
 
 interface DialogueProps {
   fetchReferencesForExchange: UseActiveDialogue['fetchReferencesForExchange']
@@ -15,6 +16,7 @@ interface DialogueProps {
   deepSearch: ActiveDialogueState['deepSearch']
   getFollowUpQuestions: UseActiveDialogue['getFollowUpQuestions']
   sendFollowUpQuestions: UseActiveDialogue['sendFollowUpQuestions']
+  error?: ActiveDialogueState['error']
 }
 
 export function Dialogue(props: DialogueProps) {
@@ -85,6 +87,7 @@ export function Dialogue(props: DialogueProps) {
             sendFollowUpQuestions={props.sendFollowUpQuestions}
           />
         )}
+        {props.error && <ErrorAlert message={props.error} />}
       </div>
     </div>
   )
