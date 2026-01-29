@@ -7,3 +7,4 @@ llama_index.postprocessor.flag_embedding_reranker==0.4.1
 # huggingface embedding
 llama-index-embeddings-huggingface==0.6.1
 einops==0.8.1
+transformers==4.57.6
