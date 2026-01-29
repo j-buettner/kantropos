@@ -35,10 +35,11 @@ class RetrievalConfig:
         model_name: str,
         base_url: str,
         corpus: str,
-        embedding_revision_sha: str,
         similarity_cutoff: float,
         similarity_top_k: int,
         postprocessor: Postprocessor,
+        embedding_revision_sha: str = None,
+        torch_dtype: str = None,
     ):
         self.model_name = model_name
         if model_name == "OpenAIEmbedding":
@@ -50,8 +51,10 @@ class RetrievalConfig:
                     f"of '{model_name}' or make sure that llama-index-embeddings-huggingface is installed.'"
                 )
             model_kwargs = {}
-            if embedding_revision_sha and embedding_revision_sha.strip() != "None":
-                model_kwargs["revision"] = embedding_revision_sha
+            if embedding_revision_sha and embedding_revision_sha.strip():
+                model_kwargs["revision"] = embedding_revision_sha.strip()
+            if torch_dtype and torch_dtype.strip():
+                model_kwargs["torch_dtype"] = torch_dtype.strip()
             self.embed_model = HuggingFaceEmbedding(
                 model_name=model_name,
                 trust_remote_code=True,
@@ -76,6 +79,7 @@ class RetrievalConfig:
                 "model_name": model_name,
                 "base_url": base_url,
                 "embedding_revision_sha": embedding_revision_sha,
+                "torch_dtype": torch_dtype,
                 "embed_model.config": self.embed_model.model_config,
                 "corpus": self.corpus,
                 "collection_name": self.collection_name,
@@ -219,10 +223,11 @@ def load_retrieval_configs(retrieval_configurations: dict) -> RetrievalConfig:
         model_name_value,
         base_url_value,
         corpus_value,
-        retrieval_configurations.get("embedding_revision_sha"),
         retrieval_configurations.get("similarity_cutoff"),
         retrieval_configurations.get("similarity_top_k"),
         retrieval_configurations.get("postprocessor"),
+        retrieval_configurations.get("embedding_revision_sha"),
+        retrieval_configurations.get("torch_dtype"),
     )
 
 

@@ -83,6 +83,10 @@ async def embed(
         default=embed_configs.embedding_revision_sha,
         description="Embedding revision sha",
     ),
+    torch_dtype: str = Query(
+        default=embed_configs.torch_dtype,
+        description="Embedding torch dtype",
+    ),
 ):
     print(f"Start embedding corpus {corpus} with embed model {model_name}")
     try:
@@ -96,7 +100,9 @@ async def embed(
                 )
             model_kwargs = {}
             if embedding_revision_sha and embedding_revision_sha.strip():
-                model_kwargs["revision"] = embedding_revision_sha
+                model_kwargs["revision"] = embedding_revision_sha.strip()
+            if torch_dtype and torch_dtype.strip():
+                model_kwargs["torch_dtype"] = torch_dtype.strip()
             embed_model = HuggingFaceEmbedding(
                 model_name=model_name,
                 trust_remote_code=True,
