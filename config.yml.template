@@ -23,7 +23,8 @@ retrieval:
   model_name: "OpenAIEmbedding"                     # mandatory (OpenAIEmbedding | OpenAIEmbedding | jinaai/jina-embeddings-v3 | jina/jina-embeddings-v2-base-de)
                                                     # jinaai/jina-embeddings* is pulled from huggingface.co
   base_url: "http://host.docker.internal:11435"     # mandatory if Ollama is used (http://host.docker.internal:11435 | - | http://172.20.240.80:11434 | http://148.251.184.244:11434)
-  corpus: "data"                                    # mandatory (data | sample-corpus | corpus_110k | Anthropozän & Nachhaltiges Management)
+  default_corpus: "data"                            # mandatory (data | sample-corpus | corpus_110k | Anthropozän & Nachhaltiges Management)
+  allowed_corpora: ["data", "sample-corpus"]        # uses default corpus if not configured
   similarity_cutoff: 0.8                            # (0.8 | 0.8 | 0.5 | 0.5)
   similarity_top_k: 4                               # (4 | 4 | 4 | 4)
   embedding_revision_sha:                           # optional, only relevant for embeddings from huggingface.co ( - | - |"f1944de8402dcd5f2b03f822a4bc22a7f2de2eb9"| - )

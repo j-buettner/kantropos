@@ -1,8 +1,6 @@
 import json
 import re
 
-from llama_index.core.chat_engine import SimpleChatEngine
-
 from config import corpora_data, llm_configs, retrieval_configs, follow_up_configs
 from llama_index.core import VectorStoreIndex, get_response_synthesizer
 from llama_index.core.base.llms.types import ChatMessage
@@ -21,7 +19,7 @@ def initialize_default_collection() -> None:
     connect_db()
 
     if not collection_exists(retrieval_configs.collection_name):
-        create_collection(retrieval_configs.corpus, retrieval_configs.model_name)
+        create_collection(retrieval_configs.default_corpus, retrieval_configs.model_name)
 
     print(
         f"loading vector store index from vector store, collection: {retrieval_configs.collection_name}"
@@ -126,7 +124,7 @@ def chat_result_to_json_string(chat_result, corpus):
 
 async def process_chat(request_body: dict):
     question = request_body.get("question", "")
-    corpus = request_body.get("corpus", retrieval_configs.corpus)
+    corpus = request_body.get("corpus", retrieval_configs.default_corpus)
     context = request_body.get("context", [])
     chat_history = []
     for exchange in context:

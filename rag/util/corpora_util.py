@@ -11,10 +11,11 @@ class CorpusService:
     )
 
     async def get_available_corpora(self):
-        available_corpora = await self._get_corpora_for_embed_model()
+        existing_corpora = await self._get_corpora_for_embed_model()
+        available_corpora = [corpus for corpus in existing_corpora if corpus in retrieval_configs.allowed_corpora]
         return {
             "availableCorpora": self._get_data_for_available_corpora(available_corpora),
-            "defaultCorpus": self._get_corpus_data(retrieval_configs.corpus),
+            "defaultCorpus": self._get_corpus_data(retrieval_configs.default_corpus),
         }
 
     async def _get_corpora_for_embed_model(self) -> list[str]:
