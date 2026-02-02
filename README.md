@@ -201,10 +201,18 @@ To enable **NVIDIA GPU support**, make sure the
 [nvidia-container-toolkit](https://github.com/NVIDIA/nvidia-container-toolkit/blob/main/README.md)
 is installed and use the following command:
 
+GPU support is configured per service in docker-compose.yml.
+Add the following section to each container that should use the GPU:
 ```bash
-# replace compose.<other>.yml with the necessary compose files
-docker compose -f compose.yml -f compose.<other>.yml -f compose.gpu.yml up
+deploy:
+  resources:
+    reservations:
+      devices:
+        - driver: nvidia
+          device_ids: ["0"]
+          capabilities: [gpu]
 ```
+Depending on the GPU architecture, the required configuration may differ; this setup has been tested with an NVIDIA A16.
   
 ### Database migration
 Api uses Flyway as a database migration tool. 
