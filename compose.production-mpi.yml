@@ -15,3 +15,21 @@ services:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/webapp-mpi:production
     labels:
       caddy: :80
+
+  rag:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: [ "3" ]
+              capabilities: [ gpu ]
+
+  corpus-updater:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: [ "2" ]
+              capabilities: [ gpu ]
