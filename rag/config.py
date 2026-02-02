@@ -24,7 +24,8 @@ class RetrievalConfig:
     embed_model: OpenAIEmbedding | OllamaEmbedding
     if HAS_HUGGINGFACE_EMBEDDING:
         embed_model: OpenAIEmbedding | OllamaEmbedding | HuggingFaceEmbedding
-    corpus: str
+    default_corpus: str
+    allowed_corpora: list[str]
     collection_name: str
     similarity_cutoff: float | None
     similarity_top_k: int | None
@@ -34,7 +35,8 @@ class RetrievalConfig:
         self,
         model_name: str,
         base_url: str,
-        corpus: str,
+        default_corpus: str,
+        allowed_corpora: list[str],
         similarity_cutoff: float,
         similarity_top_k: int,
         postprocessor: Postprocessor,
@@ -63,10 +65,14 @@ class RetrievalConfig:
         else:
             self.embed_model = OllamaEmbedding(model_name=model_name, base_url=base_url)
 
-        self.corpus = corpus
+        self.default_corpus = default_corpus
         self.collection_name = (
-            f"Collection_{corpus}_embedding_{re.sub(r'[/:]', '-', model_name)}"
+            f"Collection_{default_corpus}_embedding_{re.sub(r'[/:]', '-', model_name)}"
         )
+        if not allowed_corpora:
+            self.allowed_corpora = [default_corpus]
+        else:
+            self.allowed_corpora = allowed_corpora
         self.similarity_cutoff = similarity_cutoff
         self.similarity_top_k = similarity_top_k
         if postprocessor and postprocessor == "reranker":
@@ -81,7 +87,8 @@ class RetrievalConfig:
                 "embedding_revision_sha": embedding_revision_sha,
                 "torch_dtype": torch_dtype,
                 "embed_model.config": self.embed_model.model_config,
-                "corpus": self.corpus,
+                "default_corpus": self.default_corpus,
+                "allowed_corpora": self.allowed_corpora,
                 "collection_name": self.collection_name,
                 "similarity_cutoff": self.similarity_cutoff,
                 "similarity_top_k": self.similarity_top_k,
@@ -203,16 +210,16 @@ class FollowUpConfig:
 def load_retrieval_configs(retrieval_configurations: dict) -> RetrievalConfig:
     model_name_key = "model_name"
     base_url_key = "base_url"
-    corpus_key = "corpus"
+    default_corpus_key = "default_corpus"
     model_name_value = retrieval_configurations.get(model_name_key)
     base_url_value = retrieval_configurations.get(base_url_key)
-    corpus_value = retrieval_configurations.get(corpus_key)
-    if model_name_value is None or corpus_value is None:
+    default_corpus_value = retrieval_configurations.get(default_corpus_key)
+    if model_name_value is None or default_corpus_value is None:
         print(
-            f"debug: {model_name_key}: {model_name_value}, {corpus_key}: {corpus_value}"
+            f"debug: {model_name_key}: {model_name_value}, {default_corpus_key}: {default_corpus_value}"
         )
         raise ValueError(
-            f"The retrieval configurations '{corpus_key}' and '{model_name_key}' are mandatory"
+            f"The retrieval configurations '{default_corpus_key}' and '{model_name_key}' are mandatory"
         )
     if not model_name_value == "OpenAIEmbedding" and base_url_value is None:
         raise ValueError(
@@ -222,7 +229,8 @@ def load_retrieval_configs(retrieval_configurations: dict) -> RetrievalConfig:
     return RetrievalConfig(
         model_name_value,
         base_url_value,
-        corpus_value,
+        default_corpus_value,
+        retrieval_configurations.get("allowed_corpora", []),
         retrieval_configurations.get("similarity_cutoff"),
         retrieval_configurations.get("similarity_top_k"),
         retrieval_configurations.get("postprocessor"),
