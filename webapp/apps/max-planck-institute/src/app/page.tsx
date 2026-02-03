@@ -3,9 +3,9 @@
 import { cn } from '@kantropos/core/utils'
 import { ActiveDialogue, References, Sidebar } from '@kantropos/core/components'
 import {
+  useActiveCorpus,
   useActiveDialogue,
   useDialoguesHistory,
-  useCorpus,
 } from '@kantropos/core/hooks'
 import { useGetToken, useUserContext } from '@kantropos/core/auth'
 import { MpiLogo } from '#app/MpiLogo.tsx'
@@ -13,7 +13,7 @@ import { useMemo } from 'react'
 
 export default function Home() {
   const getToken = useGetToken()
-  const corpusQuery = useCorpus({ getToken })
+  const corpusQuery = useActiveCorpus({ getToken })
   const activeDialogueStore = useActiveDialogue({ getToken }, corpusQuery)
   const dialogueHistory = useDialoguesHistory(
     { getToken },
@@ -22,13 +22,13 @@ export default function Home() {
   const user = useUserContext()
   const activeDialogue = activeDialogueStore.state
   const selectedCorporaDisplayNames = useMemo(() => {
-    if (!activeDialogue.selectedExchange?.corpora) return []
-
-    return corpusQuery.availableCorpora
+    if (!activeDialogue.selectedExchange?.corpora) return undefined
+    const displayNames = corpusQuery.availableCorpora
       .filter((corpusData) =>
         activeDialogue.selectedExchange!.corpora.includes(corpusData.corpus),
       )
       .map((corpusData) => corpusData.displayName)
+    return displayNames.length > 0 ? displayNames : undefined
   }, [activeDialogue.selectedExchange, corpusQuery.availableCorpora])
   const disableInteractions =
     (activeDialogue.newExchange !== undefined ||
@@ -72,7 +72,8 @@ export default function Home() {
           deepSearch={activeDialogue.deepSearch}
           getFollowUpQuestions={activeDialogueStore.getFollowUpQuestions}
           sendFollowUpQuestions={activeDialogueStore.sendFollowUpQuestions}
-          error={activeDialogue.error}
+          dialogueError={activeDialogue.error}
+          corpusError={corpusQuery.error}
         />
       </main>
       <aside className={cn('border-l')}>

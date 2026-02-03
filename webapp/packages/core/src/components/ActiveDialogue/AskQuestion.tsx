@@ -10,10 +10,10 @@ import { CorpusQuery } from '#lib/corpus.types.ts'
 interface AskQuestionProps {
   sendQuestion: UseActiveDialogue['sendQuestion']
   selectedCorpus: CorpusQuery['selectedCorpus']
-  loadingCorpus: boolean
   downloadDialogue: UseActiveDialogue['downloadDialogue']
   dialogueId: UseActiveDialogue['state']['dialogueId']
   disableInteraction: boolean
+  onOpenCorpusSelector: CorpusQuery['fetchAvailableCorpora']
 }
 
 export function AskQuestion(props: AskQuestionProps) {
@@ -40,7 +40,7 @@ export function AskQuestion(props: AskQuestionProps) {
           value={input}
           placeholder='Ask your question...'
           onKeyDown={sendOnEnter}
-          disabled={props.loadingCorpus || props.disableInteraction}
+          disabled={props.disableInteraction ||!props.selectedCorpus}
         />
         <Button
           className='shrink-0'
@@ -48,7 +48,6 @@ export function AskQuestion(props: AskQuestionProps) {
           size='icon'
           disabled={
             input.length === 0 ||
-            props.loadingCorpus ||
             props.disableInteraction
           }
         >
@@ -56,13 +55,14 @@ export function AskQuestion(props: AskQuestionProps) {
         </Button>
       </div>
       <div className={'flex flex-row justify-between'}>
-        {!props.loadingCorpus && (
           <DialogTrigger asChild>
-            <Button disabled={props.disableInteraction}>
-              Corpus: {props.selectedCorpus.displayName}
+            <Button
+              disabled={props.disableInteraction}
+              onClick={props.onOpenCorpusSelector}
+            >
+              Corpus: {props.selectedCorpus?.displayName ?? "???"}
             </Button>
           </DialogTrigger>
-        )}
         <Button
           onClick={props.downloadDialogue}
           disabled={props.dialogueId === undefined || props.disableInteraction}

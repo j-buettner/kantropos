@@ -3,33 +3,29 @@ import { cn } from '#lib/utils.ts'
 import { ReactNode } from 'react'
 import { CorpusQuery } from '#lib/corpus.types.ts'
 
-export function RadioGroup(props: CorpusQuery) {
-  return (
+export function CorpusSelectorRadioGroup(props: CorpusQuery) {
+  return props.availableCorpora.length > 0 &&
+    props.selectedCorpus !== undefined ? (
     <RadioGroupPrimitive.Root defaultValue={props.selectedCorpus.corpus}>
-      <h2>Choose a corpus</h2>
-      {props.availableCorpora.length > 0 ? (
-        <div className={cn('py-8 flex flex-col gap-2')}>
-          {props.availableCorpora.map((option) => {
-            return (
-              <RadioGroupItem
-                key={option.corpus}
-                value={option.corpus}
-                onClick={() => props.onCorpusChange(option.corpus)}
-              >
-                <h2 className='text-sm font-medium text-gray-900'>
-                  {option.displayName}
-                </h2>
-                <div className='text-sm text-gray-500'>
-                  {option.description}
-                </div>
-              </RadioGroupItem>
-            )
-          })}
-        </div>
-      ) : (
-        <div>No corpus available..</div>
-      )}
+      <div className={cn('py-8 flex flex-col gap-2')}>
+        {props.availableCorpora.map((option) => {
+          return (
+            <RadioGroupItem
+              key={option.corpus}
+              value={option.corpus}
+              onClick={() => props.onCorpusChange(option.corpus)}
+            >
+              <h2 className='text-sm font-medium text-gray-900'>
+                {option.displayName}
+              </h2>
+              <div className='text-sm text-gray-500'>{option.description}</div>
+            </RadioGroupItem>
+          )
+        })}
+      </div>
     </RadioGroupPrimitive.Root>
+  ) : (
+    <div className={'py-4'}>No corpus available..</div>
   )
 }
 
