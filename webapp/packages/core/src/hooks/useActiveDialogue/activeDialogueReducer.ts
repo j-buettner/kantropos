@@ -51,7 +51,10 @@ export type ActiveDialogueActions =
       exchangeId: Exchange['id']
     }
   | { type: 'sendFollowUpQuestions'; totalCountOfFollowUpQuestions: number }
-  | { type: 'receiveFollowUpAnswer'; response: ExtendedFollowUpExchangeResponse }
+  | {
+      type: 'receiveFollowUpAnswer'
+      response: ExtendedFollowUpExchangeResponse
+    }
   | { type: 'receiveSynthesizedAnswer'; response: SynthesizedAnswerResponse }
   | { type: 'clearDeepSearchState' }
   | { type: 'onDeepSearchError' }
@@ -203,6 +206,10 @@ export function activeDialogueReducer(
           deepSearchProcessState: {
             status: 'pending',
             process: 'followUps',
+            progress: {
+              counter: 1,
+              total: action.totalCountOfFollowUpQuestions,
+            },
           },
         },
       }
@@ -238,21 +245,35 @@ export function activeDialogueReducer(
         corpora: action.response.corpora,
       }
 
-      const followUpExchanges = Array.from(currentExchange.deepSearch?.followUps ?? [])
+      const followUpExchanges = Array.from(
+        currentExchange.deepSearch?.followUps ?? [],
+      )
       followUpExchanges.push(followUpExchange)
 
       return {
         ...updatedState,
         selectedExchange,
-        ...(followUpExchanges.length >=
-          state.totalNumberOfFollowUpQuestions && {
-          deepSearch: {
-            deepSearchProcessState: {
-              status: 'pending',
-              process: 'synthesizedAnswer',
-            },
-          },
-        }),
+        ...(followUpExchanges.length >= state.totalNumberOfFollowUpQuestions
+          ? {
+              deepSearch: {
+                deepSearchProcessState: {
+                  status: 'pending',
+                  process: 'synthesizedAnswer',
+                },
+              },
+            }
+          : {
+              deepSearch: {
+                deepSearchProcessState: {
+                  status: 'pending',
+                  process: 'followUps',
+                  progress: {
+                    counter: followUpExchanges.length + 1,
+                    total: state.totalNumberOfFollowUpQuestions,
+                  },
+                },
+              },
+            }),
         exchanges: [
           ...restExchanges,
           {

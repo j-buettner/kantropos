@@ -10,7 +10,12 @@ export interface FollowUpQuestionsState {
 }
 
 export type DeepSearchProcessState =
-  | { status: 'pending'; process: 'followUps' | 'synthesizedAnswer' }
+  | {
+      status: 'pending'
+      process: 'followUps'
+      progress: { counter: number; total: number }
+    }
+  | { status: 'pending'; process: 'synthesizedAnswer' }
   | { status: 'error' }
 
 export interface DeepSearchState {
