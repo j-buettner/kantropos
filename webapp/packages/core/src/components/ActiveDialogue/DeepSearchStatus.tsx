@@ -13,7 +13,7 @@ export function DeepSearchStatus(props: DeepSearchProcessState) {
           <LoadingSpinner />
           <span>
             {props.process === 'followUps'
-              ? 'processing follow-up question...'
+              ? `processing follow-up question ${props.progress.counter} of ${props.progress.total}...`
               : 'synthesizing comprehensive answer...'}
           </span>
         </div>
