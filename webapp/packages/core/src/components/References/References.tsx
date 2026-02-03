@@ -33,9 +33,11 @@ export function References(props: ReferencesProps) {
           <H2 className='flex items-center py-2 px-4 rounded bg-card border text-base font-bold'>
             <Info className='w-6 h-6 mr-2' />
             References
-            <div className='ml-2 text-sm font-normal italic'>
-              ({props.corpora})
-            </div>
+            {props.corpora &&
+              <div className='ml-2 text-sm font-normal italic'>
+                ({props.corpora.join(', ')})
+              </div>
+            }
           </H2>
           {props.references.length === 0 ? (
             <div className='text-sm py-2 px-4'>

@@ -88,7 +88,11 @@ function useActions(
   return {
     sendQuestion: useCallback(
       async (question: string) => {
-        if (question === '' || corpusQuery.loading) {
+        if (
+          question === '' ||
+          corpusQuery.loading ||
+          !corpusQuery.selectedCorpus
+        ) {
           return
         }
 
@@ -208,11 +212,18 @@ function useActions(
 
     viewReferencePDF: useCallback(
       async ({ corpus, filename }: Reference) => {
-        const token = await getToken()
-        const pdf = await getPDF({ corpus, filename }, token)
-        window.open(URL.createObjectURL(pdf), '_blank')
+        try {
+          const token = await getToken()
+          const pdf = await getPDF({ corpus, filename }, token)
+          window.open(URL.createObjectURL(pdf), '_blank')
+        } catch (e: unknown) {
+          dispatch({
+            type: 'onError',
+            message: 'There was an error loading the PDF file.',
+          })
+        }
       },
-      [getToken],
+      [dispatch, getToken],
     ),
     getFollowUpQuestions: useCallback(
       async (exchangeId?: number) => {
@@ -238,7 +249,7 @@ function useActions(
           dispatch({
             type: 'receiveFollowUpQuestions',
             response: deepSearchResponse,
-            exchangeId
+            exchangeId,
           })
         } catch (e: unknown) {
           let errorMessage =
@@ -246,14 +257,23 @@ function useActions(
           if (e instanceof Error) {
             errorMessage = `There was an error processing your request: ${e.message}`
           }
-          dispatch({ type: 'onFollowUpQuestionError', message: errorMessage, exchangeId })
+          dispatch({
+            type: 'onFollowUpQuestionError',
+            message: errorMessage,
+            exchangeId,
+          })
         }
       },
       [dispatch, getToken, corpusQuery, dialogueId],
     ),
     sendFollowUpQuestions: useCallback(
       async (questions: string[], exchangeId: number) => {
-        if (!dialogueId || questions.length === 0 || corpusQuery.loading) {
+        if (
+          !dialogueId ||
+          questions.length === 0 ||
+          corpusQuery.loading ||
+          !corpusQuery.selectedCorpus
+        ) {
           return
         }
         dispatch({
