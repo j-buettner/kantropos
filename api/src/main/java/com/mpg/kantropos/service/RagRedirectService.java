@@ -22,8 +22,7 @@ public class RagRedirectService {
     this.restTemplate = new RestTemplate();
   }
 
-  public String retrieveResponse(
-      String question, String corpus, List<DialogueContext.Exchange> context) {
+  public String retrieveResponse(String question, String corpus, List<ExchangeDTO> context) {
     var requestBody = new RagRequestBody(question, corpus, context);
     var headers = new HttpHeaders();
     headers.setContentType(MediaType.APPLICATION_JSON);

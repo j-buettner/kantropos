@@ -60,8 +60,8 @@ public class DialogueService {
   @Transactional
   public ExchangeResponse continueDialogue(String dialogueId, String question, String corpus) {
     var dialogue = getDialogue(dialogueId);
-    var newExchange =
-        createNewExchange(question, corpus, new DialogueContext(dialogue.getExchanges()));
+    var context = dialogue.getExchanges().stream().map(ExchangeDTO::new).toList();
+    var newExchange = createNewExchange(question, corpus, context);
     return responseCreator.createExchangeResponse(updateDialogue(dialogue, newExchange));
   }
 
@@ -154,8 +154,7 @@ public class DialogueService {
     return lastExchange;
   }
 
-  public Exchange createNewExchange(
-      String question, String corpus, List<DialogueContext.Exchange> context) {
+  public Exchange createNewExchange(String question, String corpus, List<ExchangeDTO> context) {
     var response = ragRedirectService.retrieveResponse(question, corpus, context);
     return createExchange(question, response);
   }

@@ -1,7 +1,7 @@
 package com.mpg.kantropos.service;
 
 import com.mpg.kantropos.controller.dtos.DeepSearchRequest;
-import com.mpg.kantropos.model.Dialogue;
+import com.mpg.kantropos.controller.dtos.ExchangeDTO;
 import com.mpg.kantropos.model.Exchange;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -37,8 +37,9 @@ public class DeepSearchRunner {
     var dialogue = dialogueService.getDialogue(dialogueId);
     var exchange = dialogueService.getIfLatestExchange(dialogue, exchangeId);
     deepSearchRecorder.initializeDeepSearch(exchangeId);
+    var context = dialogue.getExchanges().stream().map(ExchangeDTO::new).toList();
     var followUps =
-        answerFollowUpQuestions(exchangeId, deepSearchRequest, deepSearchListener, dialogue);
+        answerFollowUpQuestions(exchangeId, deepSearchRequest, deepSearchListener, context);
     createSynthesizedAnswer(deepSearchListener, exchange, followUps);
     return CompletableFuture.completedFuture(null);
   }
@@ -56,15 +57,12 @@ public class DeepSearchRunner {
       Long exchangeId,
       DeepSearchRequest deepSearchRequest,
       DeepSearchListener deepSearchListener,
-      Dialogue dialogue) {
+      List<ExchangeDTO> context) {
     return deepSearchRequest.questions().stream()
         .map(
             question -> {
               var followUp =
-                  dialogueService.createNewExchange(
-                      question,
-                      deepSearchRequest.corpus(),
-                      new DialogueContext(dialogue.getExchanges()));
+                  dialogueService.createNewExchange(question, deepSearchRequest.corpus(), context);
               var savedFollowUp = deepSearchRecorder.saveFollowUp(exchangeId, followUp);
               deepSearchListener.onFollowUpAnswerReady().accept(savedFollowUp);
               return savedFollowUp;
