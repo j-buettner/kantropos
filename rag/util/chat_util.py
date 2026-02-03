@@ -133,6 +133,35 @@ async def process_chat(request_body: dict):
             ChatMessage(role="assistant", content=exchange.get("answer"))
         )
 
+        deep_search = exchange.get("deepSearch", {})
+        follow_ups = deep_search.get("followUps", [])
+
+        for follow_up in follow_ups:
+            chat_history.append(
+                ChatMessage(
+                    role="user",
+                    content=f"[DEEPSEARCH_FOLLOWUP_QUESTION]\n{follow_up.get('question')}",
+                )
+            )
+            chat_history.append(
+                ChatMessage(
+                    role="assistant",
+                    content=f"[DEEPSEARCH_FOLLOWUP_ANSWER]\n{follow_up.get('answer')}",
+                )
+            )
+
+        synthesized_answer = deep_search.get("synthesizedAnswer")
+        if synthesized_answer:
+            chat_history.append(
+                ChatMessage(role="user", content="[SYNTHESIZE_DEEPSEARCH]")
+            )
+            chat_history.append(
+                ChatMessage(
+                    role="assistant",
+                    content=f"[DEEPSEARCH_SYNTHESIZED_ANSWER]\n{synthesized_answer}",
+                )
+            )
+
     chat_engine = initialize_chat_engine(corpus, chat_history)
 
     connect_db()
