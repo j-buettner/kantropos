@@ -47,18 +47,21 @@ public class DialogueToPdfTransformer {
                           .append("#### Follow-Up Question ")
                           .append(counter)
                           .append("\n\n")
-                          .append(exchange.getQuestion())
+                          .append(followUpExchange.getQuestion())
                           .append("\n\n")
                           .append("#### Follow-Up Answer ")
                           .append(counter)
                           .append("\n\n")
-                          .append(exchange.getAnswer())
+                          .append(followUpExchange.getAnswer())
                           .append("\n\n");
               });
-              stringBuilder
-                  .append("#### Deep Search Final Answer\n\n")
-                  .append(deepSearch.getSynthesizedAnswer())
-                  .append("\n\n");
+              var synthesizedAnswer = deepSearch.getSynthesizedAnswer();
+              if (synthesizedAnswer != null && !synthesizedAnswer.isEmpty()) {
+                stringBuilder
+                    .append("#### Deep Search Final Answer\n\n")
+                    .append(synthesizedAnswer)
+                    .append("\n\n");
+              }
            }
         });
     return stringBuilder.toString().replaceAll("<br>", "<br />");
@@ -91,6 +94,7 @@ public class DialogueToPdfTransformer {
     /* Table styling */
     table {
         width: 100%%;
+        table-layout: fixed;
         border-collapse: collapse;
         margin: 12px 0;
         font-size: 10pt;
@@ -100,6 +104,9 @@ public class DialogueToPdfTransformer {
         border: 1px solid #444;
         padding: 6px 8px;
         vertical-align: top;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        word-break: break-all;
     }
 
     th {
