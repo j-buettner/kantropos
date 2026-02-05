@@ -75,7 +75,7 @@ function FollowUpQuestionsBox(props: {
   return (
     <div
       className={
-        'grid grid-rows-[min-content,_1fr] bg-primary/25 rounded p-4 pb-8 w-full gap-y-5 justify-items-start'
+        'grid grid-rows-[min-content,_1fr] bg-primary/25 rounded p-4 pb-8 w-full gap-y-5 justify-items-start relative'
       }
     >
       <div className={'grid grid-cols-[min-content,_1fr] gap-x-2 items-center'}>
