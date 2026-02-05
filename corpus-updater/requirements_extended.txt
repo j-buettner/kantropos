@@ -1,3 +1,4 @@
 -r requirements.txt
 llama-index-embeddings-huggingface==0.6.1
 einops==0.8.1
+transformers==4.57.6

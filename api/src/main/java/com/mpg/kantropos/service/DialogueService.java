@@ -7,6 +7,7 @@ import com.mpg.kantropos.controller.dtos.*;
 import com.mpg.kantropos.exception.DialogueNotFoundException;
 import com.mpg.kantropos.exception.ExchangeNotFoundException;
 import com.mpg.kantropos.exception.JsonNotCreatableException;
+import com.mpg.kantropos.exception.MismatchedExchangeException;
 import com.mpg.kantropos.model.*;
 import com.mpg.kantropos.repository.DialogueRepository;
 import com.mpg.kantropos.repository.LlmConfigRepository;
@@ -16,6 +17,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,7 +60,8 @@ public class DialogueService {
   @Transactional
   public ExchangeResponse continueDialogue(String dialogueId, String question, String corpus) {
     var dialogue = getDialogue(dialogueId);
-    var newExchange = createNewExchange(question, corpus, getContext(dialogue.getExchanges()));
+    var context = dialogue.getExchanges().stream().map(ExchangeDTO::new).toList();
+    var newExchange = createNewExchange(question, corpus, context);
     return responseCreator.createExchangeResponse(updateDialogue(dialogue, newExchange));
   }
 
@@ -75,16 +79,7 @@ public class DialogueService {
   @Transactional(readOnly = true)
   public ActiveDialogueDTO getActiveDialogue(String dialogueId) {
     var dialogue = getDialogue(dialogueId);
-    var exchanges =
-        dialogue.getExchanges().stream()
-            .map(
-                exchange ->
-                    new ExchangeDTO(
-                        exchange.getId(),
-                        exchange.getQuestion(),
-                        exchange.getAnswer(),
-                        exchange.getCorpora()))
-            .toList();
+    var exchanges = dialogue.getExchanges().stream().map(ExchangeDTO::new).toList();
     var lastExchange = dialogue.getLastExchange();
     return new ActiveDialogueDTO(
         exchanges,
@@ -96,7 +91,11 @@ public class DialogueService {
   public List<ReferenceDTO> getReferences(String dialogueId, Long exchangeId) {
     var dialogue = getDialogue(dialogueId);
     var activeExchange =
-        dialogue.getExchanges().stream()
+        Stream.concat(
+                dialogue.getExchanges().stream(),
+                dialogue.getExchanges().stream()
+                    .filter(e -> e.getDeepSearch() != null)
+                    .flatMap(e -> e.getDeepSearch().getFollowUps().stream()))
             .filter(exchange -> exchange.getId().equals(exchangeId))
             .findFirst()
             .orElseThrow(() -> new ExchangeNotFoundException(dialogueId, exchangeId));
@@ -141,36 +140,33 @@ public class DialogueService {
         .toList();
   }
 
-  private Dialogue getDialogue(String dialogueId) {
+  public Dialogue getDialogue(String dialogueId) {
     return dialogueRepository
         .findById(dialogueId)
         .orElseThrow(() -> new DialogueNotFoundException(dialogueId));
   }
 
-  private Exchange createNewExchange(String question, String corpus, List<ExchangeDTO> context) {
+  public Exchange getIfLatestExchange(Dialogue dialogue, Long exchangeId) {
+    var lastExchange = dialogue.getLastExchange();
+    if (!lastExchange.getId().equals(exchangeId)) {
+      throw new MismatchedExchangeException(exchangeId);
+    }
+    return lastExchange;
+  }
+
+  public Exchange createNewExchange(String question, String corpus, List<ExchangeDTO> context) {
     var response = ragRedirectService.retrieveResponse(question, corpus, context);
     return createExchange(question, response);
   }
 
   private Dialogue createDialogue(Exchange newExchange) {
-    return dialogueRepository.save(new Dialogue(newExchange.getQuestion(), List.of(newExchange)));
+    return dialogueRepository.save(
+        new Dialogue(newExchange.getQuestion(), new ArrayList<>(List.of(newExchange))));
   }
 
   private Dialogue updateDialogue(Dialogue dialogue, Exchange newExchange) {
     dialogue.getExchanges().add(newExchange);
     return dialogueRepository.save(dialogue);
-  }
-
-  private List<ExchangeDTO> getContext(List<Exchange> exchanges) {
-    return exchanges.stream()
-        .map(
-            exchange ->
-                new ExchangeDTO(
-                    exchange.getId(),
-                    exchange.getQuestion(),
-                    exchange.getAnswer(),
-                    exchange.getCorpora()))
-        .toList();
   }
 
   private Exchange createExchange(String question, String response) {
@@ -181,7 +177,7 @@ public class DialogueService {
       var sourceNodes = extractSourceNodes(jsonNodeRoot.get("source_nodes"), corpus);
       var llmConfig = getLlmConfig(jsonNodeRoot.get("llm_config"));
       var retrievalConfig = getRetrievalConfig(jsonNodeRoot.get("retrieval_config"));
-      var exchange = new Exchange(question, answer, List.of(corpus), sourceNodes);
+      var exchange = new Exchange(question, answer, new ArrayList<>(List.of(corpus)), sourceNodes);
       llmConfig.ifPresent(exchange::setLlmConfig);
       retrievalConfig.ifPresent(exchange::setRetrievalConfig);
       return exchange;
@@ -249,7 +245,7 @@ public class DialogueService {
     }
     return StreamSupport.stream(sourceNodes.spliterator(), false)
         .map(sourceNode -> createSourceNode(sourceNode, corpus))
-        .toList();
+        .collect(Collectors.toCollection(ArrayList::new));
   }
 
   private SourceNode createSourceNode(JsonNode sourceNode, String corpus) {

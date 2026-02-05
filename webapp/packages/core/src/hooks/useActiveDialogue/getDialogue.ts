@@ -47,6 +47,20 @@ export async function getDialogue(
         value: entry.answer,
       },
       corpora: entry.corpora,
+      ...(entry.deepSearch && {
+        deepSearch: {
+          ...entry.deepSearch,
+          followUps: entry.deepSearch.followUps.map((followUp) => ({
+            id: followUp.exchangeId,
+            question: followUp.question,
+            answer: {
+              type: 'response',
+              value: followUp.answer},
+            corpora: followUp.corpora,
+          })),
+          totalNumberOfFollowUps: entry.deepSearch.followUps.length,
+        },
+      }),
     })),
   }
 }

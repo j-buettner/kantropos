@@ -3,8 +3,8 @@
 import { cn } from '@kantropos/core/utils'
 import { ActiveDialogue, References, Sidebar } from '@kantropos/core/components'
 import {
+  useActiveCorpus,
   useActiveDialogue,
-  useCorpus,
   useDialoguesHistory,
 } from '@kantropos/core/hooks'
 import { useGetToken, useUserContext } from '@kantropos/core/auth'
@@ -13,7 +13,7 @@ import { useMemo } from 'react'
 
 export default function Home() {
   const getToken = useGetToken()
-  const corpusQuery = useCorpus({ getToken })
+  const corpusQuery = useActiveCorpus({ getToken })
   const activeDialogueStore = useActiveDialogue({ getToken }, corpusQuery)
   const dialogueHistory = useDialoguesHistory(
     { getToken },
@@ -22,14 +22,22 @@ export default function Home() {
   const user = useUserContext()
   const activeDialogue = activeDialogueStore.state
   const selectedCorporaDisplayNames = useMemo(() => {
-    if (!activeDialogue.selectedExchange?.corpora) return []
-
-    return corpusQuery.availableCorpora
+    if (!activeDialogue.selectedExchange?.corpora) return undefined
+    const displayNames = corpusQuery.availableCorpora
       .filter((corpusData) =>
         activeDialogue.selectedExchange!.corpora.includes(corpusData.corpus),
       )
       .map((corpusData) => corpusData.displayName)
+    return displayNames.length > 0 ? displayNames : undefined
   }, [activeDialogue.selectedExchange, corpusQuery.availableCorpora])
+  const disableInteractions =
+    (activeDialogue.newExchange !== undefined ||
+      (activeDialogue.deepSearch?.followUpQuestionsState &&
+        activeDialogue.deepSearch.followUpQuestionsState.status ===
+          'pending') ||
+      activeDialogue.deepSearch?.deepSearchProcessState?.status ===
+        'pending') ??
+    false
 
   return (
     <div
@@ -46,6 +54,7 @@ export default function Home() {
           dialoguesHistory={dialogueHistory}
           sendQuestion={activeDialogueStore.sendQuestion}
           startNewDialogue={activeDialogueStore.startNewDialogue}
+          disableInteraction={disableInteractions}
         />
       </div>
       <main>
@@ -60,6 +69,11 @@ export default function Home() {
           selectedExchangeId={activeDialogue.selectedExchange?.exchangeId}
           corpusQuery={corpusQuery}
           downloadDialogue={activeDialogueStore.downloadDialogue}
+          deepSearch={activeDialogue.deepSearch}
+          getFollowUpQuestions={activeDialogueStore.getFollowUpQuestions}
+          sendFollowUpQuestions={activeDialogueStore.sendFollowUpQuestions}
+          dialogueError={activeDialogue.error}
+          corpusError={corpusQuery.error}
         />
       </main>
       <aside className={cn('border-l')}>

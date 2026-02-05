@@ -4,7 +4,8 @@ import traceback
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
-from util.chat_util import initialize_default_collection, process_chat
+from util.chat_util import (generate_follow_up_questions, initialize_default_collection, parse_follow_up_questions,
+                            process_chat, remove_think_block, synthesize_final_answer)
 from util.corpora_util import CorpusService
 
 
@@ -42,6 +43,32 @@ async def get_corpora(response: Response):
         corpus_service = CorpusService()
         result = await corpus_service.get_available_corpora()
         return result
+    except Exception as e:
+        response.status_code = http.HTTPStatus.INTERNAL_SERVER_ERROR
+        error_trace = traceback.format_exc()
+        print(error_trace)
+        error_json = json.dumps({"error": str(e), "traceback": error_trace})
+        return error_json
+
+@app.post("/follow-up", status_code=http.HTTPStatus.OK)
+async def get_follow_up_questions(request: Request, response: Response):
+    try:
+        request_body = await request.json()
+        result = await generate_follow_up_questions(request_body)
+        return parse_follow_up_questions(result.text)
+    except Exception as e:
+        response.status_code = http.HTTPStatus.INTERNAL_SERVER_ERROR
+        error_trace = traceback.format_exc()
+        print(error_trace)
+        error_json = json.dumps({"error": str(e), "traceback": error_trace})
+        return error_json
+
+@app.post("/synthesize-final-answer", status_code=http.HTTPStatus.OK)
+async def get_synthesized_final_answer(request: Request, response: Response):
+    try:
+        request_body = await request.json()
+        result = await synthesize_final_answer(request_body)
+        return {"answer": remove_think_block(result.text)}
     except Exception as e:
         response.status_code = http.HTTPStatus.INTERNAL_SERVER_ERROR
         error_trace = traceback.format_exc()

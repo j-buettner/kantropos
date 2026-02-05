@@ -1,6 +1,7 @@
 package com.mpg.kantropos.service;
 
 import com.mpg.kantropos.exception.CannotCreatePdfException;
+import com.mpg.kantropos.model.DeepSearch;
 import com.mpg.kantropos.model.Exchange;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import com.vladsch.flexmark.ext.tables.TablesExtension;
@@ -12,6 +13,7 @@ import java.io.IOException;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -31,10 +33,38 @@ public class DialogueToPdfTransformer {
               .append(exchange.getQuestion())
               .append("\n\n")
               .append("### Answer\n\n")
-              .append(exchange.getAnswer().replace("<br>", "<br />"))
+              .append(exchange.getAnswer())
               .append("\n\n");
+            DeepSearch deepSearch = exchange.getDeepSearch();
+            if( deepSearch != null){
+              stringBuilder
+                  .append("### Deep Search\n\n");
+              AtomicInteger followUpCounter = new AtomicInteger(1);
+              deepSearch.getFollowUps().forEach(
+                followUpExchange -> {
+                      int counter = followUpCounter.getAndIncrement();
+                      stringBuilder
+                          .append("#### Follow-Up Question ")
+                          .append(counter)
+                          .append("\n\n")
+                          .append(followUpExchange.getQuestion())
+                          .append("\n\n")
+                          .append("#### Follow-Up Answer ")
+                          .append(counter)
+                          .append("\n\n")
+                          .append(followUpExchange.getAnswer())
+                          .append("\n\n");
+              });
+              var synthesizedAnswer = deepSearch.getSynthesizedAnswer();
+              if (synthesizedAnswer != null && !synthesizedAnswer.isEmpty()) {
+                stringBuilder
+                    .append("#### Deep Search Final Answer\n\n")
+                    .append(synthesizedAnswer)
+                    .append("\n\n");
+              }
+           }
         });
-    return stringBuilder.toString();
+    return stringBuilder.toString().replaceAll("<br>", "<br />");
   }
 
   private String transformMarkdownToHtml(String markdown, Instant timestamp) {
@@ -64,6 +94,7 @@ public class DialogueToPdfTransformer {
     /* Table styling */
     table {
         width: 100%%;
+        table-layout: fixed;
         border-collapse: collapse;
         margin: 12px 0;
         font-size: 10pt;
@@ -73,6 +104,9 @@ public class DialogueToPdfTransformer {
         border: 1px solid #444;
         padding: 6px 8px;
         vertical-align: top;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        word-break: break-all;
     }
 
     th {

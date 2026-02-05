@@ -1,7 +1,7 @@
 import json
 import re
 
-from config import corpora_data, llm_configs, retrieval_configs
+from config import corpora_data, llm_configs, retrieval_configs, follow_up_configs
 from llama_index.core import VectorStoreIndex, get_response_synthesizer
 from llama_index.core.base.llms.types import ChatMessage
 from llama_index.core.memory import ChatMemoryBuffer
@@ -19,7 +19,7 @@ def initialize_default_collection() -> None:
     connect_db()
 
     if not collection_exists(retrieval_configs.collection_name):
-        create_collection(retrieval_configs.corpus, retrieval_configs.model_name)
+        create_collection(retrieval_configs.default_corpus, retrieval_configs.model_name)
 
     print(
         f"loading vector store index from vector store, collection: {retrieval_configs.collection_name}"
@@ -124,7 +124,7 @@ def chat_result_to_json_string(chat_result, corpus):
 
 async def process_chat(request_body: dict):
     question = request_body.get("question", "")
-    corpus = request_body.get("corpus", retrieval_configs.corpus)
+    corpus = request_body.get("corpus", retrieval_configs.default_corpus)
     context = request_body.get("context", [])
     chat_history = []
     for exchange in context:
@@ -133,6 +133,35 @@ async def process_chat(request_body: dict):
             ChatMessage(role="assistant", content=exchange.get("answer"))
         )
 
+        deep_search = exchange.get("deepSearch", {})
+        follow_ups = deep_search.get("followUps", [])
+
+        for follow_up in follow_ups:
+            chat_history.append(
+                ChatMessage(
+                    role="user",
+                    content=f"[DEEPSEARCH_FOLLOWUP_QUESTION]\n{follow_up.get('question')}",
+                )
+            )
+            chat_history.append(
+                ChatMessage(
+                    role="assistant",
+                    content=f"[DEEPSEARCH_FOLLOWUP_ANSWER]\n{follow_up.get('answer')}",
+                )
+            )
+
+        synthesized_answer = deep_search.get("synthesizedAnswer")
+        if synthesized_answer:
+            chat_history.append(
+                ChatMessage(role="user", content="[SYNTHESIZE_DEEPSEARCH]")
+            )
+            chat_history.append(
+                ChatMessage(
+                    role="assistant",
+                    content=f"[DEEPSEARCH_SYNTHESIZED_ANSWER]\n{synthesized_answer}",
+                )
+            )
+
     chat_engine = initialize_chat_engine(corpus, chat_history)
 
     connect_db()
@@ -140,3 +169,66 @@ async def process_chat(request_body: dict):
     disconnect_db()
 
     return chat_result_to_json_string(result, corpus)
+
+async def generate_follow_up_questions(request_body: dict):
+    question = request_body.get("question", "")
+    answer = request_body.get("answer", "")
+    context_summary = request_body.get("context_summary", "")
+    query = follow_up_configs.generate_questions_prompt.format(initial_query=question, initial_answer=answer, context_text=context_summary, max_questions=follow_up_configs.max_questions)
+
+    result = await follow_up_configs.llm.acomplete(query)
+    return result
+
+def parse_follow_up_questions(response: str) -> list[dict[str, str]]:
+    cleaned_text = remove_think_block(response)
+    json_start = cleaned_text.find('[')
+    json_end = cleaned_text.rfind(']') + 1
+
+    if 0 <= json_start < json_end:
+        json_text = cleaned_text[json_start:json_end]
+        try:
+            result = json.loads(json_text)
+            print(f"Type: {type(result)}")
+        except json.JSONDecodeError as e:
+            print(f"Failed to parse JSON from agent response: {response}")
+            return []
+    else:
+        print(f"No valid JSON found in response: {response}")
+        return []
+
+    return extract_follow_up_questions(response, result)
+
+def extract_follow_up_questions(response: str, potential_questions: list[dict[str, str]]) -> list[dict[str, str]]:
+    if not isinstance(potential_questions, list):
+        print(f"Questions field is not a list: {response}")
+        return []
+
+    valid_questions = []
+    for question in potential_questions[:follow_up_configs.max_questions]:
+        print(
+            f"Debug - question object: {question}, isinstance(question, dict): {isinstance(question, dict)}, 'question' in question: {'question' in question if isinstance(question, dict) else 'N/A'}, 'justification' in question: {'justification' in question if isinstance(question, dict) else 'N/A'}")
+        if isinstance(question, dict) and 'question' in question and 'justification' in question:
+                valid_questions.append({
+                    'question': str(question['question']),
+                    'justification': str(question['justification'])
+                })
+
+    print(f"Generated {len(valid_questions)} valid follow-up questions")
+    return valid_questions
+
+def remove_think_block(response: str) -> str:
+    think_start = response.find('<think>')
+    think_end = response.find('</think>')
+    if 0 <= think_start < think_end:
+        print("Removed <think> tags from response")
+        return response[:think_start] + response[think_end + 8:]
+    return response
+
+async def synthesize_final_answer(request_body: dict):
+    question = request_body.get("question", "")
+    answer = request_body.get("answer", "")
+    follow_up = request_body.get("followUp", "")
+    query = follow_up_configs.synthesis_prompt.format(original_query=question, original_answer=answer, follow_up_section=follow_up)
+
+    result = await follow_up_configs.llm.acomplete(query)
+    return result

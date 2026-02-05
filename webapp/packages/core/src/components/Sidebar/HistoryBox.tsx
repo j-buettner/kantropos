@@ -5,6 +5,7 @@ import { FolderClock } from 'lucide-react'
 
 interface HistoryBoxProps {
   dialoguesHistory: DialoguesResponse
+  disableInteraction: boolean
 }
 
 export function HistoryBox(props: HistoryBoxProps) {
@@ -18,7 +19,7 @@ export function HistoryBox(props: HistoryBoxProps) {
         <FolderClock className={iconPrefixSize('small')} />
         History
       </div>
-      <DialogueHistory history={props.dialoguesHistory} />
+      <DialogueHistory history={props.dialoguesHistory} disableInteraction={props.disableInteraction} />
     </div>
   )
 }

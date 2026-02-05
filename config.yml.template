@@ -14,7 +14,8 @@ embedding:
   chunk_overlap: 20                                 # (20 | 20 | 50 | 50)
   fill_db_from_scratch: False                       # (False | False | False | False)
   update_existing_metadata: False                   # (False | False | False | False)
-  embedding_revision_sha: None                      # optional, only relevant for embeddings from huggingface.co (None|None|"f1944de8402dcd5f2b03f822a4bc22a7f2de2eb9"|None)
+  embedding_revision_sha:                           # optional, only relevant for embeddings from huggingface.co ( - | - |"f1944de8402dcd5f2b03f822a4bc22a7f2de2eb9"| - )
+  torch_dtype:                                      # optional, only relevant for embeddings from huggingface.co using GPU ( - | - |"float16"| - )
 
 
 # Parameters used by rag for retrieval
@@ -22,10 +23,12 @@ retrieval:
   model_name: "OpenAIEmbedding"                     # mandatory (OpenAIEmbedding | OpenAIEmbedding | jinaai/jina-embeddings-v3 | jina/jina-embeddings-v2-base-de)
                                                     # jinaai/jina-embeddings* is pulled from huggingface.co
   base_url: "http://host.docker.internal:11435"     # mandatory if Ollama is used (http://host.docker.internal:11435 | - | http://172.20.240.80:11434 | http://148.251.184.244:11434)
-  corpus: "data"                                    # mandatory (data | sample-corpus | corpus_110k | Anthropozän & Nachhaltiges Management)
+  default_corpus: "data"                            # mandatory (data | sample-corpus | corpus_110k | Anthropozän & Nachhaltiges Management)
+  allowed_corpora: ["data", "sample-corpus"]        # uses default corpus if not configured
   similarity_cutoff: 0.8                            # (0.8 | 0.8 | 0.5 | 0.5)
   similarity_top_k: 4                               # (4 | 4 | 4 | 4)
-  embedding_revision_sha: None                      # optional, only relevant for embeddings from huggingface.co (None|None|"f1944de8402dcd5f2b03f822a4bc22a7f2de2eb9"|None)
+  embedding_revision_sha:                           # optional, only relevant for embeddings from huggingface.co ( - | - |"f1944de8402dcd5f2b03f822a4bc22a7f2de2eb9"| - )
+  torch_dtype:                                      # optional, only relevant for embeddings from huggingface.co using GPU ( - | - |"float16"| - )
   postprocessor: similarity                         # optional value [similarity|reranker], default: similarity, OpenSciLM/OpenScholar_Reranker is used as reranker
 
 
@@ -44,3 +47,64 @@ llm:
       {context_str}
       Instruction: Based on the above documents, provide a detailed answer for the user question below.
       Answer "I don't know the answer." if not present in the provided documents.
+
+# Parameters used by rag for generating follow-up questions
+follow_up:
+  max_questions: 6
+  model: "gpt-3.5-turbo"                            # mandatory (gpt-3.5-turbo | gpt-3.5-turbo | gpt-oss-120b | llama3.2:3b)
+  base_url: "http://host.docker.internal:11435"     # mandatory if Ollama is used (http://host.docker.internal:11435 | - | https://chat-ai.academiccloud.de/v1 | http://148.251.184.244:11434)
+  temperature: 0.1                                  # (0.1 | 0.1 |0.1 | 0.75)
+  max_tokens: 4000                                  # (4000 | 4000 | 4000 | 4000)
+  request_timeout: 120.0
+  generate_questions_prompt: >
+    You are an expert research assistant analyzing a RAG system's response.
+
+    Original Query: {initial_query}
+
+    Initial Answer: {initial_answer}
+
+    Retrieved Context Chunks:
+    {context_text}
+
+    Based on this information, identify follow-up questions that would help refine and deepen the initial answer. These questions should:
+    - Address gaps or ambiguities in the current answer
+    - Explore related aspects not fully covered
+    - Seek additional context that could strengthen the response
+
+    IMPORTANT: Format questions as clean, direct queries suitable for search. Do NOT include:
+    - Bracketed references to sources (e.g., "(referenced in Duncan et al.)" or "(context chunk 5)")
+    - Meta-comments about the context or documents
+    - Citations or references to specific authors/papers in the question text itself
+
+    Instead, phrase questions naturally and directly, focusing on the concepts and information needed.
+
+    Generate between 0 and {max_questions} follow-up questions.
+
+    If you can't find any follow-up questions, respond with an empty array: []
+
+    CRITICAL: Respond ONLY with valid JSON. Do NOT use <think> tags or any other formatting. Start your response directly with [ and end with ]. Use this exact format:
+    [
+      {{
+        "question": "Specific follow-up question text",
+        "justification": "Brief explanation of how this question would improve the answer"
+      }}
+    ]
+  synthesis_prompt: >
+    You are an expert research assistant tasked with creating a comprehensive, exhaustive answer by synthesizing multiple sources of information.
+
+    Original Question: {original_query}
+
+    Initial Answer: {original_answer}
+
+    Follow-up Questions and Answers:
+    {follow_up_section}
+
+    Your task is to create a NEW, comprehensive answer to the original question that:
+    1. Integrates ALL information from the initial answer and follow-up answers
+    2. Organizes the information logically and coherently
+    3. Provides more depth and detail than the initial answer alone
+    4. Maintains proper academic citations (LastName et al. YEAR) where appropriate
+    5. Presents a complete, well-structured response
+
+    Write a comprehensive answer that fully addresses the original question, incorporating all the additional insights gained from the follow-up questions.
+    Do not simply concatenate the answers - synthesize them into a cohesive, well-organized response.

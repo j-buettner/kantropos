@@ -6,9 +6,10 @@ import { examples } from '#lib/questions.ts'
 import { useEffect, useRef } from 'react'
 import { UseActiveDialogue } from '#hooks/useActiveDialogue/useActiveDialogue.tsx'
 import { ActiveDialogueState } from '#hooks/useActiveDialogue/activeDialogueReducer.ts'
-import { Dialog, DialogContent } from '#components/ui/Dialog.tsx'
-import { RadioGroup } from '#components/ui/RadioGroup.tsx'
+import { Dialog } from '#components/ui/Dialog.tsx'
 import { CorpusQuery } from '#lib/corpus.types.ts'
+import { CorpusSelector } from '#components/CorpusSelector/CorpusSelectorModal.tsx'
+import { ErrorAlert } from '#components/ui/ErrorAlert.tsx'
 
 interface ActiveDialogueProps {
   sendQuestion: UseActiveDialogue['sendQuestion']
@@ -19,12 +20,22 @@ interface ActiveDialogueProps {
   selectedExchangeId?: ActiveDialogueState['exchanges'][number]['id']
   corpusQuery: CorpusQuery
   downloadDialogue: UseActiveDialogue['downloadDialogue']
+  deepSearch: ActiveDialogueState['deepSearch']
+  getFollowUpQuestions: UseActiveDialogue['getFollowUpQuestions']
+  sendFollowUpQuestions: UseActiveDialogue['sendFollowUpQuestions']
+  dialogueError?: ActiveDialogueState['error']
+  corpusError?: CorpusQuery['error']
 }
 
 export function ActiveDialogue(props: ActiveDialogueProps) {
   const sharedPadding = 'px-5 xl:px-8'
   const scrollDownContainerRef = useScrollDown(props)
   const showDialogue = props.dialogueId !== undefined || props.newExchange
+  const disableInteractions =
+    props.newExchange !== undefined ||
+    props.deepSearch?.followUpQuestionsState?.status === 'pending' ||
+    props.deepSearch?.deepSearchProcessState?.status === 'pending' ||
+    props.corpusQuery.loading
 
   return (
     <div
@@ -32,7 +43,11 @@ export function ActiveDialogue(props: ActiveDialogueProps) {
     >
       <div
         ref={scrollDownContainerRef}
-        className={cn('overflow-y-auto pt-8', sharedPadding)}
+        className={cn(
+          'overflow-y-auto pt-8',
+          sharedPadding,
+          props.corpusError && 'flex flex-col items-center gap-y-4',
+        )}
       >
         {showDialogue ? (
           <Dialogue
@@ -40,12 +55,19 @@ export function ActiveDialogue(props: ActiveDialogueProps) {
             exchanges={props.exchanges}
             newExchange={props.newExchange}
             selectedExchangeId={props.selectedExchangeId}
+            deepSearch={props.deepSearch}
+            getFollowUpQuestions={props.getFollowUpQuestions}
+            sendFollowUpQuestions={props.sendFollowUpQuestions}
+            error={props.dialogueError}
           />
         ) : (
           <ExampleQuestions
             questions={examples}
             sendQuestion={props.sendQuestion}
           />
+        )}
+        {props.corpusError && (
+          <ErrorAlert classNames={'w-full max-w-2xl'} message={props.corpusError} />
         )}
       </div>
       <div
@@ -59,13 +81,12 @@ export function ActiveDialogue(props: ActiveDialogueProps) {
           <AskQuestion
             sendQuestion={props.sendQuestion}
             selectedCorpus={props.corpusQuery.selectedCorpus}
-            loadingCorpus={props.corpusQuery.loading}
             downloadDialogue={props.downloadDialogue}
             dialogueId={props.dialogueId}
+            disableInteraction={disableInteractions}
+            onOpenCorpusSelector={props.corpusQuery.fetchAvailableCorpora}
           />
-          <DialogContent>
-            <RadioGroup {...props.corpusQuery} />
-          </DialogContent>
+          <CorpusSelector {...props.corpusQuery} />
         </Dialog>
       </div>
     </div>
@@ -80,7 +101,13 @@ function useScrollDown(props: ActiveDialogueProps) {
       return
     }
     containerRef.current.scrollTop = containerRef.current.scrollHeight
-  }, [props.exchanges, props.newExchange])
+  }, [
+    props.exchanges,
+    props.newExchange,
+    props.deepSearch,
+    props.dialogueError,
+    props.corpusError,
+  ])
 
   return containerRef
 }

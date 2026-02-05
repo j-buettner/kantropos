@@ -26,6 +26,7 @@ import { UseActiveDialogue } from '#hooks/useActiveDialogue/useActiveDialogue.ts
 interface TabsPanelProps {
   sendQuestion: UseActiveDialogue['sendQuestion']
   dialoguesHistory: DialoguesResponse
+  disableInteraction: boolean
 }
 export function TabsPanel(props: TabsPanelProps) {
   const { defaultTab, onTabChange } = useTabSearchParam()
@@ -59,7 +60,10 @@ export function TabsPanel(props: TabsPanelProps) {
         </TabsTrigger>
       </TabsList>
       <TabsContent value='history'>
-        <DialogueHistory history={props.dialoguesHistory} />
+        <DialogueHistory
+          history={props.dialoguesHistory}
+          disableInteraction={props.disableInteraction}
+        />
       </TabsContent>
       <TabsContent value='example'>
         {questionGroup && (
@@ -82,6 +86,7 @@ export function TabsPanel(props: TabsPanelProps) {
             <QuestionList
               questions={testing[questionGroup]}
               sendQuestion={props.sendQuestion}
+              disableInteraction={props.disableInteraction}
             />
           </>
         )}

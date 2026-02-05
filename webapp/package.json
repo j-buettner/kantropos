@@ -15,5 +15,8 @@
   "devDependencies": {
     "@types/node": "^20",
     "prettier": "3.2.5"
+  },
+  "dependencies": {
+    "@microsoft/fetch-event-source": "^2.0.1"
   }
 }

@@ -13,6 +13,10 @@ services:
   qdrant:
     image: qdrant/qdrant:v1.12.1
     container_name: kantropos-qdrant
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     env_file:
       - qdrant.env
     volumes:
@@ -24,6 +28,8 @@ services:
       - qdrant.env
       - rag.env
       - academiccloud.env
+    volumes:
+      - ./huggingface_cache:/root/.cache/huggingface
     depends_on:
       - qdrant
       - corpus-updater
@@ -34,6 +40,8 @@ services:
       - qdrant.env
       - db.env
       - rag.env
+    volumes:
+      - ./huggingface_cache:/root/.cache/huggingface
     depends_on:
       - qdrant
       - api

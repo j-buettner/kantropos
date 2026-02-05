@@ -21,7 +21,8 @@ public class Dialogue {
   @CreatedDate private Date createdDate;
 
   @LastModifiedDate private Date lastModifiedDate;
-
+  
+  @Column(columnDefinition = "TEXT")
   private String title;
 
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)

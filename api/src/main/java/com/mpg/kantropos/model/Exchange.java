@@ -1,10 +1,7 @@
 package com.mpg.kantropos.model;
 
 import jakarta.persistence.*;
-import java.util.Collection;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -24,14 +21,17 @@ public class Exchange {
   @Column(columnDefinition = "TEXT")
   private String answer;
 
-  @ElementCollection private Collection<String> corpora;
+  @ElementCollection private Collection<String> corpora = new ArrayList<>();
 
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-  private List<SourceNode> sourceNodes;
+  private List<SourceNode> sourceNodes = new ArrayList<>();
 
   @ManyToOne private LlmConfig llmConfig;
 
   @ManyToOne private RetrievalConfig retrievalConfig;
+
+  @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+  private DeepSearch deepSearch;
 
   public Exchange() {}
 
@@ -77,5 +77,13 @@ public class Exchange {
 
   public void setRetrievalConfig(RetrievalConfig retrievalConfig) {
     this.retrievalConfig = retrievalConfig;
+  }
+
+  public DeepSearch getDeepSearch() {
+    return deepSearch;
+  }
+
+  public void setDeepSearch(DeepSearch deepSearch) {
+    this.deepSearch = deepSearch;
   }
 }
