@@ -18,6 +18,7 @@ export async function processDeepSearch(
   const { corpus, questions, dispatch } = args
   const url = `${baseApiUrl}/dialogues/${args.dialogueId}/exchanges/${args.exchangeId}/deep-search`
   await fetchEventSource(url, {
+    openWhenHidden: true,
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
