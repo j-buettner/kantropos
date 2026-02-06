@@ -64,7 +64,7 @@ public class DialogueToPdfTransformer {
               }
            }
         });
-    return stringBuilder.toString().replaceAll("<br>", "<br />");
+    return stringBuilder.toString().replaceAll("<br>", "<br />").replaceAll("\u2011", "-");
   }
 
   private String transformMarkdownToHtml(String markdown, Instant timestamp) {
