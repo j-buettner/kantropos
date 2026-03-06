@@ -11,16 +11,20 @@ class CorpusService:
     )
 
     async def get_available_corpora(self):
-        existing_corpora = await self._get_corpora_for_embed_model()
-        available_corpora = [corpus for corpus in existing_corpora if corpus in retrieval_configs.allowed_corpora]
+        existing_corpora = await self.get_corpora_for_embed_model()
+        available_corpora = [
+            corpus
+            for corpus in existing_corpora
+            if corpus in retrieval_configs.allowed_corpora
+        ]
         return {
             "availableCorpora": self._get_data_for_available_corpora(available_corpora),
             "defaultCorpus": self._get_corpus_data(retrieval_configs.default_corpus),
         }
 
-    async def _get_corpora_for_embed_model(self) -> list[str]:
+    async def get_corpora_for_embed_model(self) -> list[str]:
         collections = await get_collections()
-        available_corpora = []
+        existing_corpora = []
         for collection in collections.collections:
             collection_name = collection.name
             if collection_name.endswith(self.COLLECTION_NAME_SUFFIX):
@@ -31,8 +35,8 @@ class CorpusService:
                 corpus = collection_name[
                     len(self.COLLECTION_NAME_PREFIX) : -len(self.COLLECTION_NAME_SUFFIX)
                 ]
-                available_corpora.append(corpus)
-        return available_corpora
+                existing_corpora.append(corpus)
+        return existing_corpora
 
     def _get_data_for_available_corpora(
         self, available_corpora: list[str]

@@ -4,8 +4,16 @@ import traceback
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
-from util.chat_util import (generate_follow_up_questions, initialize_default_collection, parse_follow_up_questions,
-                            process_chat, remove_think_block, synthesize_final_answer)
+
+from config import retrieval_configs
+from util.chat_util import (
+    generate_follow_up_questions,
+    initialize_default_collection,
+    parse_follow_up_questions,
+    process_chat,
+    remove_think_block,
+    synthesize_final_answer,
+)
 from util.corpora_util import CorpusService
 
 
@@ -13,6 +21,13 @@ from util.corpora_util import CorpusService
 async def lifespan(app: FastAPI):
     # Startup event
     initialize_default_collection()
+
+    corpus_service = CorpusService()
+    existing_corpora = await corpus_service.get_corpora_for_embed_model()
+    print(
+        f"For embed model '{retrieval_configs.model_name}' the following corpora exist: {existing_corpora}"
+    )
+
     print("Application startup")
     yield
     # Shutdown event
@@ -50,6 +65,7 @@ async def get_corpora(response: Response):
         error_json = json.dumps({"error": str(e), "traceback": error_trace})
         return error_json
 
+
 @app.post("/follow-up", status_code=http.HTTPStatus.OK)
 async def get_follow_up_questions(request: Request, response: Response):
     try:
@@ -62,6 +78,7 @@ async def get_follow_up_questions(request: Request, response: Response):
         print(error_trace)
         error_json = json.dumps({"error": str(e), "traceback": error_trace})
         return error_json
+
 
 @app.post("/synthesize-final-answer", status_code=http.HTTPStatus.OK)
 async def get_synthesized_final_answer(request: Request, response: Response):

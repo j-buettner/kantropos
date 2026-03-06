@@ -12,10 +12,9 @@ embedding:
   embed_batch_size: 100                             # (100 | 100 | 10 | 10)
   chunk_size: 1024                                  # (1024 | 1024 | 500 | 500)
   chunk_overlap: 20                                 # (20 | 20 | 50 | 50)
-  fill_db_from_scratch: False                       # (False | False | False | False)
-  update_existing_metadata: False                   # (False | False | False | False)
   embedding_revision_sha:                           # optional, only relevant for embeddings from huggingface.co ( - | - |"f1944de8402dcd5f2b03f822a4bc22a7f2de2eb9"| - )
   torch_dtype:                                      # optional, only relevant for embeddings from huggingface.co using GPU ( - | - |"float16"| - )
+  sync_mode: "UPSERT"                               # ["INSERT", "UPSERT", "REPLACE"] (UPSERT | INSERT | INSERT | INSERT)
 
 
 # Parameters used by rag for retrieval

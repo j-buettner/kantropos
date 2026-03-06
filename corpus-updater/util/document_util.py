@@ -61,7 +61,8 @@ def get_documents_from_directory(corpus: str) -> List[Document]:
                 metadata=doc["metadata"],
                 doc_id=doc_filename,
                 excluded_embed_metadata_keys=list(doc["metadata"].keys()),
-                excluded_llm_metadata_keys=list(doc["metadata"].keys()),
+                excluded_llm_metadata_keys=["filename"],
+                text_template="<metadata>\n{metadata_str}\n<content>\n{content}",
             )
         )
     return documents
