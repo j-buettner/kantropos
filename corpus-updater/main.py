@@ -4,7 +4,7 @@ import json
 import re
 import traceback
 
-from config import embed_configs
+from config import SyncMode, embed_configs
 from fastapi import FastAPI, Path, Query, Response
 from llama_index.core import StorageContext, VectorStoreIndex
 from llama_index.core.node_parser import SentenceSplitter
@@ -17,9 +17,16 @@ if importlib.util.find_spec("llama_index.embeddings.huggingface") is not None:
     HAS_HUGGINGFACE_EMBEDDING = True
 else:
     HAS_HUGGINGFACE_EMBEDDING = False
-from util.database_util import (collection_exists, connect_db, create_client,
-                                delete_collection_by_name, disconnect_db,
-                                get_vector_store, print_collection_details)
+from util.database_util import (
+    collection_exists,
+    connect_db,
+    create_client,
+    delete_collection_by_name,
+    disconnect_db,
+    get_existing_doc_ids,
+    get_vector_store,
+    print_collection_details,
+)
 from util.document_util import get_documents_from_directory
 from util.markdown_util import create_markdown_files
 from util.metadata_util import MetadataUpdater
@@ -71,14 +78,6 @@ async def embed(
         default=embed_configs.chunk_overlap,
         description="Number of characters that should overlap between two adjacent chunks",
     ),
-    fill_db_from_scratch: bool = Query(
-        default=embed_configs.fill_db_from_scratch,
-        description="Removes the collection and embeds the files from scratch",
-    ),
-    update_existing_metadata: bool = Query(
-        default=embed_configs.update_existing_metadata,
-        description="Overwrites existing metadata",
-    ),
     embedding_revision_sha: str = Query(
         default=embed_configs.embedding_revision_sha,
         description="Embedding revision sha",
@@ -86,6 +85,10 @@ async def embed(
     torch_dtype: str = Query(
         default=embed_configs.torch_dtype,
         description="Embedding torch dtype",
+    ),
+    sync_mode: SyncMode = Query(
+        default=embed_configs.sync_mode,
+        description="Mode used to reconcile the corpus with existing stored data",
     ),
 ):
     print(f"Start embedding corpus {corpus} with embed model {model_name}")
@@ -126,13 +129,15 @@ async def embed(
         connect_db()
         vector_store = get_vector_store(collection_name)
 
-        if collection_exists(collection_name) and fill_db_from_scratch:
+        if sync_mode == SyncMode.REPLACE and collection_exists(collection_name):
             vector_store = delete_collection_by_name(collection_name)
 
         documents = get_documents_from_directory(corpus)
         transformations = [
             SentenceSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
         ]
+        metadata_updater = MetadataUpdater(corpus)
+        metadata_updater.connect_to_db()
         if not collection_exists(collection_name):
             print(f"creating collection: {collection_name}")
             storage_context = StorageContext.from_defaults(vector_store=vector_store)
@@ -143,33 +148,40 @@ async def embed(
                 show_progress=True,
                 transformations=transformations,
             )
-            print(f"adding metadata")
+            print(f"upserting metadata")
             pdf_keys = [document.id_ for document in documents]
-            metadata_updater = MetadataUpdater(corpus)
-            metadata_updater.insert_metadata(pdf_keys, update_existing_metadata)
-            print("finished adding metadata")
+            metadata_updater.insert_metadata(pdf_keys)
+            print("finished creating")
         else:
-            print(f"updating collection: {collection_name}")
             index = VectorStoreIndex.from_vector_store(
-                vector_store=vector_store, embed_model=embed_model
+                vector_store=vector_store,
+                embed_model=embed_model,
+                show_progress=True,
+                transformations=transformations,
             )
-            metadata_updater = MetadataUpdater(corpus)
-            if metadata_updater.metadata_exists() and update_existing_metadata:
-                print("updating metadata")
-                metadata_updater.connect_to_db()
+            if sync_mode == SyncMode.UPSERT:
+                print(
+                    f"upserting metadata and embeddings in collection: {collection_name}"
+                )
                 for doc in documents:
-                    index.update_ref_doc(
-                        doc, show_progress=True, transformations=transformations
-                    )
-                    metadata_updater.update_metadata_entry(doc.get_doc_id())
+                    index.update_ref_doc(doc)
+                    metadata_updater.update_metadata_entry(doc.id_)
                     metadata_updater.commit_db_changes()
-                metadata_updater.disconnect_from_db()
-                print("finished updating metadata")
+                print("finished upserting")
             else:
-                for doc in documents:
-                    index.update_ref_doc(
-                        doc, show_progress=True, transformations=transformations
-                    )
+                print(
+                    f"upserting metadata and embeddings for new documents in collection: {collection_name}"
+                )
+                existing_doc_ids = get_existing_doc_ids(collection_name)
+                new_documents = [
+                    doc for doc in documents if doc.id_ not in existing_doc_ids
+                ]
+                for doc in new_documents:
+                    index.insert(doc)
+                    metadata_updater.update_metadata_entry(doc.id_)
+                    metadata_updater.commit_db_changes()
+                print(f"finished upserting new documents")
+        metadata_updater.disconnect_from_db()
         print_collection_details(collection_name)
         disconnect_db()
         print(f"finished embedding")
@@ -180,6 +192,7 @@ async def embed(
     except Exception as e:
         response.status_code = http.HTTPStatus.INTERNAL_SERVER_ERROR
         error_trace = traceback.format_exc()
+        print(error_trace)
         error_json = json.dumps({"error": str(e), "traceback": error_trace})
         return error_json
 

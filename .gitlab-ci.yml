@@ -5,7 +5,7 @@ include:
 
 default:
   tags:
-    - saas-linux-medium-amd64
+    - saas-linux-large-amd64
   interruptible: true
 
 stages:

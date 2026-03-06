@@ -1,5 +1,5 @@
 import os
-from typing import Any, List, Optional, Tuple
+from typing import Any, List, Tuple
 
 import bibtexparser
 import psycopg2
@@ -18,13 +18,9 @@ class MetadataUpdater:
         if os.path.exists(metadata_filepath):
             self.__metadata = bibtexparser.parse_file(metadata_filepath).entries_dict
         else:
-            self.__metadata = None
-
-    def metadata_exists(self) -> bool:
-        if not self.__metadata:
-            print(f"No metadata to update: 'metadata.bib' not found.")
-            return False
-        return True
+            raise FileNotFoundError(
+                f"No 'metadata.bib' file found for corpus '{corpus}'"
+            )
 
     def connect_to_db(self) -> None:
         db_params = {
@@ -102,7 +98,7 @@ class MetadataUpdater:
         title: str,
         paper_abstract: str,
         publication_year: int,
-        update: bool,
+        update: bool = True,
     ) -> int | None:
         if update:
             on_conflict_query = """DO UPDATE
@@ -140,32 +136,27 @@ class MetadataUpdater:
         for order, author in enumerate(authors):
             self.__cursor.execute(insert_author_query, (metadata_id, author, order))
 
-    def update_metadata_entry(
-        self, key: str, update_existing_metadata: Optional[bool] = True
-    ) -> None:
+    def update_metadata_entry(self, key: str) -> None:
         metadata = self.__extract_metadata(key)
         if metadata:
             metadata_id = self.__update_metadata(
-                key, metadata[0], metadata[1], metadata[2], update_existing_metadata
+                key, metadata[0], metadata[1], metadata[2]
             )
             if metadata_id:
                 self.__insert_authors(metadata_id, metadata[3])
 
-    def insert_metadata(self, keys: List[str], update_existing_metadata: bool) -> None:
-        if not self.metadata_exists():
-            return
-        self.connect_to_db()
-
+    def insert_metadata(self, keys: List[str]) -> None:
         for key in keys:
-            self.update_metadata_entry(key, update_existing_metadata)
+            self.update_metadata_entry(key)
 
         self.commit_db_changes()
-        self.disconnect_from_db()
 
     def update_metadata(self):
         input_dir = os.path.join("corpora", self.__corpus)
         keys = [file for file in os.listdir(input_dir) if file.endswith(".pdf")]
 
-        self.insert_metadata(keys, True)
+        self.connect_to_db()
+        self.insert_metadata(keys)
+        self.disconnect_from_db()
 
         print(f"finished updating metadata")

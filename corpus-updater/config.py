@@ -1,4 +1,12 @@
+from enum import Enum
+
 import yaml
+
+
+class SyncMode(str, Enum):
+    INSERT = "INSERT"
+    UPSERT = "UPSERT"
+    REPLACE = "REPLACE"
 
 
 class EmbedConfig:
@@ -7,10 +15,9 @@ class EmbedConfig:
     embed_batch_size: int | None
     chunk_size: int | None
     chunk_overlap: int | None
-    fill_db_from_scratch: bool | None
-    update_existing_metadata: bool | None
     embedding_revision_sha: str | None
     torch_dtype: str | None
+    sync_mode: SyncMode
 
     def __init__(
         self,
@@ -19,20 +26,18 @@ class EmbedConfig:
         embed_batch_size: int = None,
         chunk_size: int = None,
         chunk_overlap: int = None,
-        fill_db_from_scratch: bool = None,
-        update_existing_metadata: bool = None,
         embedding_revision_sha: str = None,
         torch_dtype: str = None,
+        sync_mode: str = None,
     ) -> None:
         self.model_name = model_name
         self.base_url = base_url
         self.embed_batch_size = embed_batch_size
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
-        self.fill_db_from_scratch = fill_db_from_scratch
-        self.update_existing_metadata = update_existing_metadata
         self.embedding_revision_sha = embedding_revision_sha
         self.torch_dtype = torch_dtype
+        self.sync_mode = SyncMode(sync_mode)
         print(
             {
                 "model_name": {model_name},
@@ -40,10 +45,9 @@ class EmbedConfig:
                 "embed_batch_size": embed_batch_size,
                 "chunk_size": chunk_size,
                 "chunk_overlap": chunk_overlap,
-                "fill_db_from_scratch": fill_db_from_scratch,
-                "update_existing_metadata": update_existing_metadata,
                 "embedding_revision_sha": embedding_revision_sha,
                 "torch_dtype": torch_dtype,
+                "sync_mode": sync_mode,
             }
         )
 
@@ -68,10 +72,9 @@ def load_embed_configs(embed_configurations: dict) -> EmbedConfig:
         embed_configurations.get("embed_batch_size"),
         embed_configurations.get("chunk_size"),
         embed_configurations.get("chunk_overlap"),
-        embed_configurations.get("fill_db_from_scratch"),
-        embed_configurations.get("update_existing_metadata"),
         embed_configurations.get("embedding_revision_sha"),
         embed_configurations.get("torch_dtype"),
+        embed_configurations.get("sync_mode"),
     )
 
 

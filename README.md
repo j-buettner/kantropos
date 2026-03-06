@@ -15,7 +15,7 @@ For local development there are the following requirements for each project:
 - kantropos:
   - Docker (with Docker Compose)
   - a `db.env`, `qdrant.env`, `rag.env`, `keycloak.env`, `academiccloud.env`, `corpora.yml` and `config.yml` in the root directory (see templates)
-  - a `corpora` directory containing a corpus. You can use the `Sample_corpus` in our [Google Drive](https://drive.google.com/drive/folders/1ioOBuir7jwsHuyc0jlKUCnXa1op8y3o9). Make sure to put the same name of the corpus you want to use into the `config.yml` under `retrieval` > `corpus`
+  - a `corpora` directory containing a corpus (see [Data indexed by the Corpus Updater](#data-indexed-by-the-corpus-updater)). You can use the `Sample_corpus` in our [Google Drive](https://drive.google.com/drive/folders/1ioOBuir7jwsHuyc0jlKUCnXa1op8y3o9). Make sure to put the same name of the corpus you want to use into the `config.yml` under `retrieval` > `corpus`
 - api: 
   - OpenJDK 17 (or higher)
   - Install dependencies with gradle??? (IntelliJ offered this)
@@ -65,7 +65,7 @@ find the credentials of the Kantropos *test* user there.
 
 If no collection exists on startup, RAG will trigger the Corpus Updater.
 The Corpus Updater will index the files that are located in the `corpora` directory configured in the `config.yml`.
-If a pdf file has no metadata entry in the database, the data is extracted from the `metadata.bib` in the corpus directory (if present). 
+The metadata to a pdf is extracted from the `metadata.bib` in the corpus directory and updated in the postgres database. 
 You can find the corpus used on staging (`sample-corpus`) and corresponding `metadata.bib` in our Google Drive.
 
 You can manually embed or update the indexed files:
@@ -80,7 +80,7 @@ You can manually embed or update the indexed files:
   You need to explicitly set the `corpus` for which you want to create the markdown files.
 - embed the corpus:
   ```sh
-  curl -X POST "http://localhost:8001/embeddings/{corpus}?embed_model_name=OpenAIEmbedding&fill_db_from_scratch=True"
+  curl -X POST "http://localhost:8001/embeddings/{corpus}?embed_model_name=OpenAIEmbedding&sync_mode=REPLACE"
   ```
   You need to explicitly set the `corpus` for which you want to trigger the embedding. 
   All query parameters (after `?`) can be omitted, if you want to use the default values. 
@@ -89,9 +89,8 @@ You can manually embed or update the indexed files:
   - `model_name: str`,
   - `embed_batch_size: int`,
   - `chunk_size: int`,
-  - `chunk_overlap: int`,
-  - `fill_db_from_scratch: bool` and
-  - `update_existing_metadata: bool`.
+  - `chunk_overlap: int`, and
+  - `sync_mode: SyncMode`, where either `INSERT`, `UPSERT` or `REPLACE` are possible sync modes.
   
   You can find the default values and descriptions in the `config.yml`.
 - update the metadata: You can update the metadata of a specific corpus without triggering the embedding:
@@ -146,7 +145,7 @@ The production server was provided by MPI and lies behind a VPM with 2-factor au
 
 - Merge `develop` into `main` to create the docker images and push them to gitlab
 - Update files if required:
-  - `.env` files and `config.yml`:  update the `.env` files and `config.yml` in the `/data/projects/kantropos` directory on the MPI server
+  - `.env` files, `corpora.yml` and `config.yml`:  update the `.env` files, `corpora.yml` and `config.yml` in the `/data/projects/kantropos` directory on the production server
   - Corpus: update the corpus files in `/data/projects/kantropos/corpora` (see [#2143](https://tree.taiga.io/project/integral-learning/us/2143?milestone=413556) for updating the corpus on staging)
   - Compose files: replace the changed compose files in `/data/projects/kantropos`
 - Log in to the gitlab registry:
