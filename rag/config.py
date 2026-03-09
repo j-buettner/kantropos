@@ -156,7 +156,7 @@ class LlmConfig:
             }
         )
 
-class FollowUpConfig:
+class DeepSearchConfig:
     max_questions: int
     model: str
     base_url: str
@@ -263,32 +263,32 @@ def load_llm_configs(llm_configurations: dict) -> LlmConfig:
         llm_configurations.get("context_template"),
     )
 
-def load_follow_up_configs(follow_up_configurations: dict) -> FollowUpConfig:
+def load_deep_search_configs(deep_search_configurations: dict) -> DeepSearchConfig:
     max_questions_key = "max_questions"
     model_key = "model"
     base_url_key = "base_url"
-    max_questions_value = follow_up_configurations.get(max_questions_key)
-    model_value = follow_up_configurations.get(model_key)
-    base_url_value = follow_up_configurations.get(base_url_key)
+    max_questions_value = deep_search_configurations.get(max_questions_key)
+    model_value = deep_search_configurations.get(model_key)
+    base_url_value = deep_search_configurations.get(base_url_key)
 
     if model_value is None:
         raise ValueError(
-            f"Missing mandatory follow-up configuration value: '{max_questions_key}' and '{model_key}' are required."
+            f"Missing mandatory deep search configuration value: '{max_questions_key}' and '{model_key}' are required."
         )
     if not model_value == "gpt-3.5-turbo" and base_url_value is None:
         raise ValueError(
-            f"Missing mandatory follow-up configuration value: '{base_url_key}' is required when using {model_value} as llm."
+            f"Missing mandatory deep search configuration value: '{base_url_key}' is required when using {model_value} as llm."
         )
 
-    return FollowUpConfig(
+    return DeepSearchConfig(
         max_questions_value,
         model_value,
         base_url_value,
-        follow_up_configurations.get("temperature"),
-        follow_up_configurations.get("max_tokens"),
-        follow_up_configurations.get("request_timeout"),
-        follow_up_configurations.get("generate_questions_prompt"),
-        follow_up_configurations.get("synthesis_prompt")
+        deep_search_configurations.get("temperature"),
+        deep_search_configurations.get("max_tokens"),
+        deep_search_configurations.get("request_timeout"),
+        deep_search_configurations.get("generate_questions_prompt"),
+        deep_search_configurations.get("synthesis_prompt")
     )
 
 
@@ -296,6 +296,6 @@ with open("config.yml", "r") as file:
     configs = yaml.safe_load(file)
 retrieval_configs = load_retrieval_configs(configs.get("retrieval", {}))
 llm_configs = load_llm_configs(configs.get("llm", {}))
-follow_up_configs = load_follow_up_configs(configs.get("follow_up", {}))
+deep_search_configs = load_deep_search_configs(configs.get("deep_search", {}))
 with open("corpora.yml", "r", encoding="utf-8") as file:
     corpora_data = yaml.safe_load(file)

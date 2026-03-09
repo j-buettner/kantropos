@@ -26,9 +26,11 @@ class ClientHelper(ABC):
         pass
 
     @abstractmethod
-    def delete_collection_by_name(
-        self, collection_name: str
-    ) -> QdrantVectorStore:
+    def delete_collection_by_name(self, collection_name: str) -> QdrantVectorStore:
+        pass
+
+    @abstractmethod
+    def get_existing_doc_ids(self, collection_name: str) -> set[str]:
         pass
 
     def connect_db(self):
@@ -48,12 +50,9 @@ class QdrantHelper(ClientHelper):
         )
 
     def get_vector_store(self, collection_name: str) -> QdrantVectorStore:
-        if not (self.vector_store is None):
-            return self.vector_store
-        else:
-            self.vector_store = QdrantVectorStore(
-                client=self.client, collection_name=collection_name
-            )
+        self.vector_store = QdrantVectorStore(
+            client=self.client, collection_name=collection_name
+        )
         return self.vector_store
 
     def collection_exists(self, collection_name: str):
@@ -72,6 +71,26 @@ class QdrantHelper(ClientHelper):
         self.client.delete_collection(collection_name)
         self.vector_store = None
         return self.get_vector_store(collection_name)
+
+    def get_existing_doc_ids(self, collection_name: str) -> set[str]:
+        existing_ids = set()
+        offset = None
+
+        while True:
+            points, offset = self.client.scroll(
+                collection_name=collection_name,
+                offset=offset,
+                with_payload=["ref_doc_id"],
+                with_vectors=False,
+            )
+
+            for point in points:
+                existing_ids.add(point.payload.get("ref_doc_id"))
+
+            if offset is None:
+                break
+
+        return existing_ids
 
 
 helper = QdrantHelper()
@@ -97,6 +116,10 @@ def delete_collection_by_name(
     collection_name: str,
 ) -> QdrantVectorStore:
     return helper.delete_collection_by_name(collection_name)
+
+
+def get_existing_doc_ids(collection_name: str) -> set[str]:
+    return helper.get_existing_doc_ids(collection_name)
 
 
 def connect_db():
