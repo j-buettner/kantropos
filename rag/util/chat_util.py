@@ -1,7 +1,7 @@
 import json
 import re
 
-from config import corpora_data, llm_configs, retrieval_configs, follow_up_configs
+from config import corpora_data, llm_configs, retrieval_configs, deep_search_configs
 from llama_index.core import VectorStoreIndex, get_response_synthesizer
 from llama_index.core.base.llms.types import ChatMessage
 from llama_index.core.memory import ChatMemoryBuffer
@@ -174,9 +174,9 @@ async def generate_follow_up_questions(request_body: dict):
     question = request_body.get("question", "")
     answer = request_body.get("answer", "")
     context_summary = request_body.get("context_summary", "")
-    query = follow_up_configs.generate_questions_prompt.format(initial_query=question, initial_answer=answer, context_text=context_summary, max_questions=follow_up_configs.max_questions)
+    query = deep_search_configs.generate_questions_prompt.format(initial_query=question, initial_answer=answer, context_text=context_summary, max_questions=deep_search_configs.max_questions)
 
-    result = await follow_up_configs.llm.acomplete(query)
+    result = await deep_search_configs.llm.acomplete(query)
     return result
 
 def parse_follow_up_questions(response: str) -> list[dict[str, str]]:
@@ -204,7 +204,7 @@ def extract_follow_up_questions(response: str, potential_questions: list[dict[st
         return []
 
     valid_questions = []
-    for question in potential_questions[:follow_up_configs.max_questions]:
+    for question in potential_questions[:deep_search_configs.max_questions]:
         print(
             f"Debug - question object: {question}, isinstance(question, dict): {isinstance(question, dict)}, 'question' in question: {'question' in question if isinstance(question, dict) else 'N/A'}, 'justification' in question: {'justification' in question if isinstance(question, dict) else 'N/A'}")
         if isinstance(question, dict) and 'question' in question and 'justification' in question:
@@ -228,7 +228,7 @@ async def synthesize_final_answer(request_body: dict):
     question = request_body.get("question", "")
     answer = request_body.get("answer", "")
     follow_up = request_body.get("followUp", "")
-    query = follow_up_configs.synthesis_prompt.format(original_query=question, original_answer=answer, follow_up_section=follow_up)
+    query = deep_search_configs.synthesis_prompt.format(original_query=question, original_answer=answer, follow_up_section=follow_up)
 
-    result = await follow_up_configs.llm.acomplete(query)
+    result = await deep_search_configs.llm.acomplete(query)
     return result
