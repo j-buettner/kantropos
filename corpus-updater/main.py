@@ -7,9 +7,9 @@ import traceback
 from config import SyncMode, embed_configs
 from fastapi import FastAPI, Path, Query, Response
 from llama_index.core import StorageContext, VectorStoreIndex
-from llama_index.core.node_parser import SentenceSplitter
 from llama_index.embeddings.ollama import OllamaEmbedding
 from llama_index.embeddings.openai import OpenAIEmbedding
+from util.llama_index_util import CustomSentenceSplitter
 
 if importlib.util.find_spec("llama_index.embeddings.huggingface") is not None:
     from llama_index.embeddings.huggingface import HuggingFaceEmbedding
@@ -17,16 +17,10 @@ if importlib.util.find_spec("llama_index.embeddings.huggingface") is not None:
     HAS_HUGGINGFACE_EMBEDDING = True
 else:
     HAS_HUGGINGFACE_EMBEDDING = False
-from util.database_util import (
-    collection_exists,
-    connect_db,
-    create_client,
-    delete_collection_by_name,
-    disconnect_db,
-    get_existing_doc_ids,
-    get_vector_store,
-    print_collection_details,
-)
+from util.database_util import (collection_exists, connect_db, create_client,
+                                delete_collection_by_name, disconnect_db,
+                                get_existing_doc_ids, get_vector_store,
+                                print_collection_details)
 from util.document_util import get_documents_from_directory
 from util.markdown_util import create_markdown_files
 from util.metadata_util import MetadataUpdater
@@ -134,7 +128,7 @@ async def embed(
 
         documents = get_documents_from_directory(corpus)
         transformations = [
-            SentenceSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
+            CustomSentenceSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
         ]
         metadata_updater = MetadataUpdater(corpus)
         metadata_updater.connect_to_db()
