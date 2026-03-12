@@ -15,3 +15,21 @@ services:
     image: registry.gitlab.com/integral-learning/kantropos/kantropos/webapp-uol:production
     labels:
       caddy: rag4uol.university-of-labour.de
+
+  rag:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: [ "0" ]
+              capabilities: [ gpu ]
+
+  corpus-updater:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: [ "0" ]
+              capabilities: [ gpu ]
