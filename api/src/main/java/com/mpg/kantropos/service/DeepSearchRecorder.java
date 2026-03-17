@@ -4,6 +4,7 @@ import com.mpg.kantropos.exception.ExchangeNotFoundException;
 import com.mpg.kantropos.model.DeepSearch;
 import com.mpg.kantropos.model.Exchange;
 import com.mpg.kantropos.repository.ExchangeRepository;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,10 +35,12 @@ public class DeepSearchRecorder {
   }
 
   @Transactional(propagation = Propagation.REQUIRES_NEW)
-  public void saveSynthesizedAnswer(Long exchangeId, String synthesizedAnswer) {
+  public void saveSynthesizedAnswer(
+      Long exchangeId, String synthesizedAnswer, Optional<String> thinking) {
     var exchange = getExchange(exchangeId);
     var deepSearch = getDeepSearch(exchange);
     deepSearch.setSynthesizedAnswer(synthesizedAnswer);
+    thinking.ifPresent(deepSearch::setThinking);
     exchangeRepository.save(exchange);
   }
 

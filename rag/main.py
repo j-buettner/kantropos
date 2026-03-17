@@ -85,7 +85,8 @@ async def get_synthesized_final_answer(request: Request, response: Response):
     try:
         request_body = await request.json()
         result = await synthesize_final_answer(request_body)
-        return {"answer": remove_think_block(result.text)}
+        answer, thinking = remove_think_block(result.text)
+        return {"answer": answer, "thinking": thinking}
     except Exception as e:
         response.status_code = http.HTTPStatus.INTERNAL_SERVER_ERROR
         error_trace = traceback.format_exc()
