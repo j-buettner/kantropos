@@ -173,11 +173,14 @@ public class DialogueService {
     try {
       var jsonNodeRoot = objectMapper.readTree(response);
       var answer = jsonNodeRoot.path("response").asText();
+      var thinkingNode = jsonNodeRoot.path("thinking");
+      var thinking = Optional.ofNullable(thinkingNode.isNull() ? null : thinkingNode.asText());
       var corpus = jsonNodeRoot.path("corpus").asText();
       var sourceNodes = extractSourceNodes(jsonNodeRoot.get("source_nodes"), corpus);
       var llmConfig = getLlmConfig(jsonNodeRoot.get("llm_config"));
       var retrievalConfig = getRetrievalConfig(jsonNodeRoot.get("retrieval_config"));
       var exchange = new Exchange(question, answer, new ArrayList<>(List.of(corpus)), sourceNodes);
+      thinking.ifPresent(exchange::setThinking);
       llmConfig.ifPresent(exchange::setLlmConfig);
       retrievalConfig.ifPresent(exchange::setRetrievalConfig);
       return exchange;

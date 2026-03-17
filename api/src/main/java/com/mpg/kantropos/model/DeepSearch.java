@@ -23,6 +23,9 @@ public class DeepSearch {
   @Column(columnDefinition = "TEXT")
   private String synthesizedAnswer;
 
+  @Column(columnDefinition = "TEXT")
+  private String thinking;
+
   public DeepSearch() {}
 
   public Long getId() {
@@ -45,7 +48,15 @@ public class DeepSearch {
     return synthesizedAnswer;
   }
 
+  public String getThinking() {
+    return thinking;
+  }
+
   public void setSynthesizedAnswer(String synthesizedAnswer) {
     this.synthesizedAnswer = synthesizedAnswer;
+  }
+
+  public void setThinking(String thinking) {
+    this.thinking = thinking;
   }
 }
