@@ -49,7 +49,8 @@ public class DeepSearchRunner {
     var synthesizedAnswer =
         ragRedirectService.synthesizeAnswer(
             exchange.getQuestion(), exchange.getAnswer(), getFollowUpContext(followUps));
-    deepSearchRecorder.saveSynthesizedAnswer(exchange.getId(), synthesizedAnswer.answer());
+    deepSearchRecorder.saveSynthesizedAnswer(
+        exchange.getId(), synthesizedAnswer.answer(), synthesizedAnswer.thinking());
     deepSearchListener.onSynthesizedAnswerReady().accept(synthesizedAnswer);
   }
 

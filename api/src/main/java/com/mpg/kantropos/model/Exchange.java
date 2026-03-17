@@ -21,6 +21,9 @@ public class Exchange {
   @Column(columnDefinition = "TEXT")
   private String answer;
 
+  @Column(columnDefinition = "TEXT")
+  private String thinking;
+
   @ElementCollection private Collection<String> corpora = new ArrayList<>();
 
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
@@ -55,6 +58,10 @@ public class Exchange {
     return answer;
   }
 
+  public String getThinking() {
+    return thinking;
+  }
+
   public Collection<String> getCorpora() {
     return corpora;
   }
@@ -69,6 +76,10 @@ public class Exchange {
 
   public Optional<RetrievalConfig> getRetrievalConfig() {
     return Optional.ofNullable(retrievalConfig);
+  }
+
+  public void setThinking(String thinking) {
+    this.thinking = thinking;
   }
 
   public void setLlmConfig(LlmConfig llmConfig) {

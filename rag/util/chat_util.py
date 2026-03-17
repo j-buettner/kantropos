@@ -1,5 +1,6 @@
 import json
 import re
+from typing import Optional, Tuple
 
 from config import corpora_data, llm_configs, retrieval_configs, deep_search_configs
 from llama_index.core import VectorStoreIndex, get_response_synthesizer
@@ -86,7 +87,7 @@ def initialize_vector_store_index(corpus: str) -> VectorStoreIndex:
 
 def chat_result_to_json_string(chat_result, corpus):
     try:
-        response = json.dumps(chat_result.response, default=lambda o: o.__dict__)
+        response, thinking = remove_think_block(chat_result.response)
         source_nodes = json.dumps(
             chat_result.source_nodes, default=lambda o: o.__dict__
         )
@@ -105,7 +106,9 @@ def chat_result_to_json_string(chat_result, corpus):
         merged = (
             "{"
             + '"response":'
-            + response
+            + json.dumps(response, default=lambda o: o.__dict__)
+            + ', "thinking":'
+            + json.dumps(thinking, default=lambda o: o.__dict__)
             + ', "corpus":"'
             + corpus
             + '", "source_nodes":'
@@ -180,7 +183,7 @@ async def generate_follow_up_questions(request_body: dict):
     return result
 
 def parse_follow_up_questions(response: str) -> list[dict[str, str]]:
-    cleaned_text = remove_think_block(response)
+    cleaned_text = remove_think_block(response)[0]
     json_start = cleaned_text.find('[')
     json_end = cleaned_text.rfind(']') + 1
 
@@ -216,13 +219,16 @@ def extract_follow_up_questions(response: str, potential_questions: list[dict[st
     print(f"Generated {len(valid_questions)} valid follow-up questions")
     return valid_questions
 
-def remove_think_block(response: str) -> str:
-    think_start = response.find('<think>')
-    think_end = response.find('</think>')
-    if 0 <= think_start < think_end:
-        print("Removed <think> tags from response")
-        return response[:think_start] + response[think_end + 8:]
-    return response
+
+def remove_think_block(full_response: str) -> Tuple[str, Optional[str]]:
+    response = full_response
+    thinking = None
+    match = re.search(r"<think>(.*?)</think>\s*", full_response, flags=re.DOTALL)
+    if match:
+        thinking = match.group(1).strip()
+        response = response.replace(match.group(), "").strip()
+    return response, thinking
+
 
 async def synthesize_final_answer(request_body: dict):
     question = request_body.get("question", "")
